@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/bm-core",
+  "crates/bm-protocol",
+  "crates/bm-worldgen",
+  "crates/bm-map",
+  "crates/bm-storage",
+  "crates/bm-sync",
+  "crates/bm-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.83"
+license = "GPL-3.0-only"
+repository = "https://github.com/Neon-MC/basalt-map"
+authors = ["Neon-MC"]
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "allow"
+
+[workspace.dependencies]
+# Crates internas
+bm-core = { path = "crates/bm-core" }
+bm-protocol = { path = "crates/bm-protocol" }
+bm-worldgen = { path = "crates/bm-worldgen" }
+bm-map = { path = "crates/bm-map" }
+bm-storage = { path = "crates/bm-storage" }
+bm-sync = { path = "crates/bm-sync" }
+
+# Dependências externas (compatíveis com MSRV 1.83 e CI stable)
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+slint = { version = "1.9", default-features = false }
+slint-build = "1.9"

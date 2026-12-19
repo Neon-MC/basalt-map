@@ -1,0 +1,38 @@
+# Rust
+/target/
+Cargo.lock
+
+# Slint / Android
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/app/src/main/jniLibs/
+/android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Secrets & local configs
+.env
+.env.*
+*.token
+local.config.toml
+
+# Node / Addon TS
+/addon/node_modules/
+/addon/dist/
+*.mcpack
+*.mcaddon
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Runtime cache / data
+/data/
+/cache/
