@@ -1,0 +1,16 @@
+[package]
+name = "bm-map"
+description = "Motor 2D de tiles RGBA, câmera (pan/zoom), composição seed+deltas e cache LRU"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bm-core.workspace = true
+bm-worldgen.workspace = true
