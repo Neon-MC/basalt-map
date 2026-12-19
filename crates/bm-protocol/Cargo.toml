@@ -1,0 +1,18 @@
+[package]
+name = "bm-protocol"
+description = "Protocolo JSON versionado v1 entre addon Basalt, relay opcional e app basalt-map"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bm-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
