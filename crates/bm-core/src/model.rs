@@ -105,7 +105,10 @@ mod tests {
     #[test]
     fn parses_positive_and_negative_seeds() {
         assert_eq!("0".parse::<Seed>().unwrap(), Seed(0));
-        assert_eq!("-1234567890123".parse::<Seed>().unwrap(), Seed(-1234567890123));
+        assert_eq!(
+            "-1234567890123".parse::<Seed>().unwrap(),
+            Seed(-1234567890123)
+        );
         assert!("not-a-number".parse::<Seed>().is_err());
     }
 }

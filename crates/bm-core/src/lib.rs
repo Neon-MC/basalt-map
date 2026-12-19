@@ -9,7 +9,7 @@ pub mod dimension;
 pub mod error;
 pub mod model;
 
-pub use coords::{BlockPos, ChunkPos, TilePos, CHUNK_SIZE, TILE_CHUNKS, TILE_BLOCKS};
+pub use coords::{BlockPos, ChunkPos, TilePos, CHUNK_SIZE, TILE_BLOCKS, TILE_CHUNKS};
 pub use dimension::Dimension;
 pub use error::{CoreError, Result};
 pub use model::{BlockDelta, MapLayer, PlayerState, Seed, Waypoint};

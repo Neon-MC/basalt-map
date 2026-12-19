@@ -74,8 +74,14 @@ mod tests {
 
     #[test]
     fn parses_bedrock_and_short_dimension_names() {
-        assert_eq!("minecraft:overworld".parse::<Dimension>().unwrap(), Dimension::Overworld);
-        assert_eq!("Overworld".parse::<Dimension>().unwrap(), Dimension::Overworld);
+        assert_eq!(
+            "minecraft:overworld".parse::<Dimension>().unwrap(),
+            Dimension::Overworld
+        );
+        assert_eq!(
+            "Overworld".parse::<Dimension>().unwrap(),
+            Dimension::Overworld
+        );
         assert_eq!("nether".parse::<Dimension>().unwrap(), Dimension::Nether);
         assert_eq!("TheEnd".parse::<Dimension>().unwrap(), Dimension::TheEnd);
         assert!("custom:void".parse::<Dimension>().is_err());

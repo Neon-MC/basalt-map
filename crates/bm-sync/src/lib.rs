@@ -177,6 +177,9 @@ mod tests {
         assert_eq!(processed, 2);
         assert_eq!(state.connection, ConnectionState::Connected);
         assert_eq!(state.seed, Some(Seed(999)));
-        assert_eq!(state.dirty_tiles, vec![(Dimension::Overworld, TilePos::new(1, -1))]);
+        assert_eq!(
+            state.dirty_tiles,
+            vec![(Dimension::Overworld, TilePos::new(1, -1))]
+        );
     }
 }
