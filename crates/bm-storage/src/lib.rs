@@ -1,14 +1,20 @@
-//! Persistência local de configurações, waypoints e alterações de blocos (deltas).
+//! Persistência local de configurações, waypoints, deltas e cache de tiles.
 //!
-//! Usa traits para que testes usem memória pura e a build Android/desktop use
-//! armazenamento em arquivo dentro do diretório privado do aplicativo.
+//! Usa traits e estruturas enxutas para que testes usem memória pura e a build
+//! Android/desktop persista no diretório privado do aplicativo com escrita atômica.
+
+pub mod fs_util;
+pub mod tile_cache;
 
 use bm_core::{BlockDelta, BlockPos, Dimension, Seed, TilePos, Waypoint};
+use fs_util::atomic_write;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use thiserror::Error;
+
+pub use tile_cache::{FileTileDiskCache, RAW_TILE_BYTES};
 
 /// Erros de leitura/gravação no armazenamento local.
 #[derive(Debug, Error)]
@@ -20,6 +26,15 @@ pub enum StorageError {
     /// Erro ao serializar ou ler JSON.
     #[error("erro de JSON: {0}")]
     Json(#[from] serde_json::Error),
+
+    /// Tamanho inválido de buffer RGBA ao salvar tile em disco.
+    #[error("tamanho de tile inválido: esperado {expected} bytes, recebido {actual}")]
+    InvalidTileSize {
+        /// Tamanho esperado em bytes.
+        expected: usize,
+        /// Tamanho recebido em bytes.
+        actual: usize,
+    },
 }
 
 /// Modo de conexão salvo pelo usuário.
@@ -56,7 +71,7 @@ pub trait SettingsStore: Send + Sync {
     fn save(&mut self, settings: &AppSettings) -> Result<(), StorageError>;
 }
 
-/// Armazenamento JSON simples em arquivo local.
+/// Armazenamento JSON atômico em arquivo local.
 #[derive(Clone, Debug)]
 pub struct FileSettingsStore {
     path: PathBuf,
@@ -79,12 +94,8 @@ impl SettingsStore for FileSettingsStore {
     }
 
     fn save(&mut self, settings: &AppSettings) -> Result<(), StorageError> {
-        if let Some(parent) = self.path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let raw = serde_json::to_string_pretty(settings)?;
-        fs::write(&self.path, raw)?;
-        Ok(())
+        let raw = serde_json::to_vec_pretty(settings)?;
+        atomic_write(&self.path, &raw)
     }
 }
 
@@ -121,6 +132,11 @@ impl InMemoryDeltaStore {
             .collect()
     }
 
+    /// Exporta todos os deltas armazenados.
+    pub fn all(&self) -> Vec<BlockDelta> {
+        self.entries.values().cloned().collect()
+    }
+
     /// Cursor temporal do último delta aplicado.
     pub const fn last_timestamp_ms(&self) -> Option<i64> {
         self.last_timestamp_ms
@@ -137,9 +153,62 @@ impl InMemoryDeltaStore {
     }
 }
 
+/// Persistência JSON atômica dos deltas em disco, mantendo índice LWW em memória.
+#[derive(Clone, Debug)]
+pub struct FileDeltaStore {
+    path: PathBuf,
+    inner: InMemoryDeltaStore,
+}
+
+impl FileDeltaStore {
+    /// Abre ou inicializa o store de deltas no caminho informado.
+    pub fn open(path: impl Into<PathBuf>) -> Result<Self, StorageError> {
+        let path = path.into();
+        let mut inner = InMemoryDeltaStore::default();
+        if path.exists() {
+            let raw = fs::read_to_string(&path)?;
+            let loaded: Vec<BlockDelta> = serde_json::from_str(&raw)?;
+            for delta in loaded {
+                inner.upsert(delta);
+            }
+        }
+        Ok(Self { path, inner })
+    }
+
+    /// Aplica um delta no índice em memória.
+    pub fn upsert(&mut self, delta: BlockDelta) -> bool {
+        self.inner.upsert(delta)
+    }
+
+    /// Persiste todos os deltas no arquivo JSON usando escrita atômica.
+    pub fn flush(&self) -> Result<(), StorageError> {
+        let raw = serde_json::to_vec(&self.inner.all())?;
+        atomic_write(&self.path, &raw)
+    }
+
+    /// Retorna todos os deltas que pertencem a um tile específico.
+    pub fn for_tile(&self, dimension: Dimension, tile: TilePos) -> Vec<BlockDelta> {
+        self.inner.for_tile(dimension, tile)
+    }
+
+    /// Caminho do arquivo JSON.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_file(name: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!("bm_storage_{name}_{nanos}.json"))
+    }
 
     #[test]
     fn delta_store_uses_last_write_wins() {
@@ -151,7 +220,6 @@ mod tests {
             block_id: "minecraft:dirt".to_string(),
             updated_at_ms: 200,
         }));
-        // Mais antigo deve ser ignorado.
         assert!(!store.upsert(BlockDelta {
             dimension: Dimension::Overworld,
             pos,
@@ -162,5 +230,45 @@ mod tests {
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].block_id, "minecraft:dirt");
         assert_eq!(store.last_timestamp_ms(), Some(200));
+    }
+
+    #[test]
+    fn file_settings_store_persists_waypoints() {
+        let path = temp_file("settings");
+        let mut store = FileSettingsStore::new(&path);
+        let settings = AppSettings {
+            seed: Some(Seed(-777)),
+            waypoints: vec![Waypoint {
+                id: "wp_1".to_string(),
+                name: "Base".to_string(),
+                dimension: Dimension::Overworld,
+                pos: BlockPos::new(100, 64, -200),
+                color_rgba: 0x3BA5_5DFF,
+            }],
+            ..AppSettings::default()
+        };
+        store.save(&settings).unwrap();
+        assert_eq!(store.load().unwrap(), settings);
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn file_delta_store_flushes_and_reloads() {
+        let path = temp_file("deltas");
+        let mut store = FileDeltaStore::open(&path).unwrap();
+        let pos = BlockPos::new(12, 65, -8);
+        assert!(store.upsert(BlockDelta {
+            dimension: Dimension::Overworld,
+            pos,
+            block_id: "minecraft:oak_planks".to_string(),
+            updated_at_ms: 500,
+        }));
+        store.flush().unwrap();
+
+        let reloaded = FileDeltaStore::open(&path).unwrap();
+        let found = reloaded.for_tile(Dimension::Overworld, pos.tile());
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].block_id, "minecraft:oak_planks");
+        let _ = fs::remove_file(path);
     }
 }
