@@ -10,10 +10,11 @@
 - [x] Documentação técnica, ADRs e `AGENTS.md` / `CLAUDE.md`
 
 ## Fase 1 — Mapa interativo real e persistência
-- [ ] Pan/zoom fluido com gestos de toque (incluindo pinça de 2 dedos) no `MapView`
-- [ ] Renderização de múltiplos tiles visíveis (com worker thread + fila de prioridade)
-- [ ] Cache em disco de tiles e deltas (`bm-storage`)
-- [ ] CRUD completo de waypoints locais na UI Slint
+- [x] Pan por arraste (1 dedo / mouse) e zoom (`+`/`-`) no `MapView` (gesto de pinça de 2 dedos pendente)
+- [x] Renderização de múltiplos tiles visíveis com `TileWorker` em background e fila prioritária (`TileRequestQueue`)
+- [x] Cache em disco atômico de tiles (`FileTileDiskCache`) e deltas (`FileDeltaStore`) em `bm-storage`
+- [x] CRUD completo de waypoints locais persistidos na UI Slint (`WaypointsView` + `FileSettingsStore`)
+- [ ] Gesto de pinça com 2 dedos no Android e renderização incremental de overlays (jogadores/waypoints no canvas)
 
 ## Fase 2 — Sincronização real e Addon Basalt
 - [ ] Implementar `SyncTransport` real (WebSocket/HTTPS) em `bm-sync`

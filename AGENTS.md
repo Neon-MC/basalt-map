@@ -63,6 +63,6 @@ cargo check -p bm-app --features desktop
 
 - Gerador Bedrock real pela seed (atualmente usa `PlaceholderWorldGenerator` determinístico).
 - Cliente HTTP/WebSocket real em `bm-sync` (atualmente usa apenas o trait `SyncTransport` + `MockTransport`).
-- Gestos de pinça/arraste multitoque completos no `MapView`.
-- Persistência em disco de tiles e `Android Keystore` para tokens.
+- Gesto de pinça com 2 dedos no `MapView` e desenho de pinos de jogadores/waypoints sobre o canvas.
+- `Android Keystore` para armazenamento seguro de tokens e passagem do `filesDir` via JNI.
 - Implementação do addon TypeScript em `addon/` adaptado para o protocolo `v1`.

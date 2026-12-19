@@ -5,8 +5,8 @@
 | `bm-core` | Tipos puros de domínio (`BlockPos`, `ChunkPos`, `TilePos`, `Dimension`, `Seed`, `BlockDelta`, `PlayerState`, `Waypoint`, `MapLayer`, `CoreError`). | Nenhuma | Qualquer |
 | `bm-protocol` | Envelope JSON versionado (`PROTOCOL_VERSION = 1`), `AuthToken` (com `Debug` mascarado), `ServerMessage`, `ClientMessage` e decodificação validada. | `bm-core` | Qualquer |
 | `bm-worldgen` | Trait `WorldGenerator`, `SurfaceSample` e `PlaceholderWorldGenerator` determinístico para destravar desenvolvimento antes da integração do gerador Bedrock real. | `bm-core` | Qualquer |
-| `bm-map` | `TileBuffer` (`256×256` RGBA), `Camera` (projeção tela ↔ mundo, clamp de zoom), `TileCache` (LRU em memória) e `compose_tile` (seed + deltas). | `bm-core`, `bm-worldgen` | Qualquer |
-| `bm-storage` | `AppSettings`, `ConnectionMode`, trait `SettingsStore`, `FileSettingsStore` (JSON local) e `InMemoryDeltaStore` com ordenação LWW. | `bm-core` | Qualquer |
+| `bm-map` | `TileBuffer` (`256×256` RGBA, `from_raw`), `Camera` (projeção tela ↔ mundo, clamp de zoom), `TileCache` (LRU com `peek` O(1)), `TileRequestQueue` (prioridade por proximidade), `visible_tiles`, `compose_viewport` e `compose_tile`. | `bm-core`, `bm-worldgen` | Qualquer |
+| `bm-storage` | `AppSettings`, `ConnectionMode`, `SettingsStore`, `FileSettingsStore` (escrita atômica), `InMemoryDeltaStore`, `FileDeltaStore` (LWW em disco) e `FileTileDiskCache` (tiles RGBA crus em disco). | `bm-core` | Qualquer |
 | `bm-sync` | `ConnectionState`, `SyncConfig`, trait `SyncTransport`, `SyncState` (`apply`, `poll_all`) e rastreamento de `dirty_tiles`. | `bm-core`, `bm-protocol`, `bm-storage` | Qualquer |
 | `bm-app` | Interface Slint (`ui/`), `AppController`, binário desktop (`--features desktop`) e entrypoint Android `cdylib` (`--features android`). | Todas acima | Desktop / Android |
 
