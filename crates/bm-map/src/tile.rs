@@ -69,6 +69,11 @@ impl TileBuffer {
         ]))
     }
 
+    /// Constrói um `TileBuffer` a partir de bytes RGBA crus validando o tamanho.
+    pub fn from_raw(pixels: Vec<u8>) -> Option<Self> {
+        (pixels.len() == TILE_SIDE * TILE_SIDE * 4).then_some(Self { pixels })
+    }
+
     /// Acesso somente-leitura aos bytes RGBA (pronto para envio a `slint::SharedPixelBuffer`).
     pub fn as_bytes(&self) -> &[u8] {
         &self.pixels

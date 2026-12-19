@@ -22,6 +22,11 @@ impl TileCache {
         }
     }
 
+    /// Retorna o tile armazenado sem alterar a ordem LRU.
+    pub fn peek(&self, key: &TileKey) -> Option<&TileBuffer> {
+        self.entries.get(key)
+    }
+
     /// Retorna o tile armazenado, promovendo-o como mais recentemente usado.
     pub fn get(&mut self, key: &TileKey) -> Option<&TileBuffer> {
         if self.entries.contains_key(key) {
