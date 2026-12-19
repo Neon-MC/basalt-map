@@ -1,0 +1,113 @@
+import { LineEdit, ScrollView, Switch } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { ActionButton, AppCard } from "../components/primitives.slint";
+
+export component SettingsView inherits ScrollView {
+    in-out property <string> endpoint-input: "wss://seu-relay.exemplo/ws";
+    in-out property <string> token-input: "";
+    in-out property <string> seed-input: "0";
+    in-out property <int> connection-mode: 0; // 0 = Relay, 1 = LAN
+
+    callback apply-seed(string);
+
+    VerticalLayout {
+        padding: Theme.space-lg;
+        spacing: Theme.space-md;
+
+        Text {
+            text: "Configurações";
+            color: Theme.text;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        AppCard {
+            VerticalLayout {
+                padding: Theme.space-lg;
+                spacing: Theme.space-md;
+
+                Text {
+                    text: "Conexão com o Servidor Basalt";
+                    color: Theme.text;
+                    font-size: 14px;
+                    font-weight: 700;
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    ActionButton {
+                        label: "Relay (Internet)";
+                        active: root.connection-mode == 0;
+                        clicked => { root.connection-mode = 0; }
+                    }
+                    ActionButton {
+                        label: "LAN Direta";
+                        active: root.connection-mode == 1;
+                        clicked => { root.connection-mode = 1; }
+                    }
+                }
+
+                Text { text: "Endpoint"; color: Theme.text-muted; font-size: 12px; }
+                LineEdit {
+                    text <=> root.endpoint-input;
+                    placeholder-text: "wss://relay.exemplo/ws ou http://192.168.0.10:8000";
+                }
+
+                Text { text: "Token de pareamento"; color: Theme.text-muted; font-size: 12px; }
+                LineEdit {
+                    text <=> root.token-input;
+                    input-type: password;
+                    placeholder-text: "Cole o token do addon";
+                }
+            }
+        }
+
+        AppCard {
+            VerticalLayout {
+                padding: Theme.space-lg;
+                spacing: Theme.space-md;
+
+                Text {
+                    text: "Geração pela Seed (Local)";
+                    color: Theme.text;
+                    font-size: 14px;
+                    font-weight: 700;
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    LineEdit {
+                        horizontal-stretch: 1;
+                        text <=> root.seed-input;
+                        placeholder-text: "Ex.: -123456789";
+                    }
+                    ActionButton {
+                        width: 96px;
+                        label: "Aplicar";
+                        active: true;
+                        clicked => { root.apply-seed(root.seed-input); }
+                    }
+                }
+            }
+        }
+
+        AppCard {
+            VerticalLayout {
+                padding: Theme.space-lg;
+                spacing: Theme.space-sm;
+
+                Text {
+                    text: "Camadas";
+                    color: Theme.text;
+                    font-size: 14px;
+                    font-weight: 700;
+                }
+
+                Switch { text: "Terreno pela seed"; checked: true; }
+                Switch { text: "Alterações ao vivo (deltas)"; checked: true; }
+                Switch { text: "Jogadores online"; checked: true; }
+                Switch { text: "Estruturas (em breve)"; checked: false; enabled: false; }
+            }
+        }
+    }
+}

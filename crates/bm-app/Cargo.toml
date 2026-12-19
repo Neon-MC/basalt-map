@@ -1,0 +1,40 @@
+[package]
+name = "bm-app"
+description = "Aplicativo Rust + Slint (Desktop e Android) do basalt-map"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+build = "build.rs"
+
+[lib]
+name = "basalt_map_app"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "basalt-map"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[features]
+default = []
+desktop = ["slint/backend-winit", "slint/renderer-femtovg", "slint/std", "slint/compat-1-2"]
+android = ["slint/backend-android-activity-06", "slint/renderer-femtovg", "slint/std", "slint/compat-1-2"]
+
+[lints]
+workspace = true
+
+[dependencies]
+bm-core.workspace = true
+bm-map.workspace = true
+bm-protocol.workspace = true
+bm-storage.workspace = true
+bm-sync.workspace = true
+bm-worldgen.workspace = true
+slint.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

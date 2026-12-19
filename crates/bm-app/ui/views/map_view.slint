@@ -1,0 +1,132 @@
+import { Theme } from "../theme.slint";
+import { ActionButton, AppCard } from "../components/primitives.slint";
+
+export component MapView inherits Rectangle {
+    in property <image> map-image;
+    in property <string> coords-text: "X: 0  Z: 0";
+    in property <string> zoom-text: "1.00x";
+    in property <int> active-dimension: 0;
+    in property <string> status-text: "Offline (seed local)";
+
+    callback select-dimension(int);
+    callback zoom-by(float);
+    callback recenter();
+
+    background: #0b0d10;
+    clip: true;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.map-image;
+        image-fit: contain;
+        image-rendering: pixelated;
+    }
+
+    // Barra superior de status e seletor de dimensão.
+    VerticalLayout {
+        padding: Theme.space-md;
+        alignment: space-between;
+
+        HorizontalLayout {
+            alignment: space-between;
+            spacing: Theme.space-sm;
+
+            AppCard {
+                height: 36px;
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    alignment: center;
+                    spacing: 8px;
+
+                    Rectangle {
+                        width: 8px;
+                        height: 8px;
+                        border-radius: 4px;
+                        background: Theme.text-muted;
+                    }
+
+                    Text {
+                        text: root.status-text;
+                        color: Theme.text;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 4px;
+                ActionButton {
+                    width: 78px;
+                    label: "Overworld";
+                    active: root.active-dimension == 0;
+                    clicked => { root.select-dimension(0); }
+                }
+                ActionButton {
+                    width: 62px;
+                    label: "Nether";
+                    active: root.active-dimension == 1;
+                    clicked => { root.select-dimension(1); }
+                }
+                ActionButton {
+                    width: 48px;
+                    label: "End";
+                    active: root.active-dimension == 2;
+                    clicked => { root.select-dimension(2); }
+                }
+            }
+        }
+
+        // HUD inferior com coordenadas e controles de zoom.
+        HorizontalLayout {
+            alignment: space-between;
+            spacing: Theme.space-sm;
+
+            AppCard {
+                height: 38px;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 10px;
+                    alignment: center;
+
+                    Text {
+                        text: root.coords-text;
+                        color: Theme.text;
+                        font-size: 13px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    Text {
+                        text: root.zoom-text;
+                        color: Theme.text-muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 6px;
+                ActionButton {
+                    width: 40px;
+                    label: "-";
+                    clicked => { root.zoom-by(0.5); }
+                }
+                ActionButton {
+                    width: 40px;
+                    label: "+";
+                    clicked => { root.zoom-by(2.0); }
+                }
+                ActionButton {
+                    width: 78px;
+                    label: "Centralizar";
+                    clicked => { root.recenter(); }
+                }
+            }
+        }
+    }
+}

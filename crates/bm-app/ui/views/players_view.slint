@@ -1,0 +1,37 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { AppCard } from "../components/primitives.slint";
+
+export component PlayersView inherits ScrollView {
+    VerticalLayout {
+        padding: Theme.space-lg;
+        spacing: Theme.space-md;
+
+        Text {
+            text: "Jogadores Online";
+            color: Theme.text;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        AppCard {
+            VerticalLayout {
+                padding: Theme.space-lg;
+                spacing: 6px;
+
+                Text {
+                    text: "Nenhum jogador conectado no momento.";
+                    color: Theme.text;
+                    font-size: 14px;
+                }
+
+                Text {
+                    text: "Configure o token e o endpoint (Relay ou LAN) na aba Config para receber posições em tempo real do servidor Basalt.";
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,68 @@
+import { Theme } from "../theme.slint";
+
+export component AppCard inherits Rectangle {
+    background: Theme.surface;
+    border-color: Theme.border;
+    border-width: 1px;
+    border-radius: Theme.radius-md;
+}
+
+export component ActionButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 36px;
+    border-radius: Theme.radius-sm;
+    background: root.active ? Theme.accent : (touch.pressed ? Theme.surface-alt : Theme.surface);
+    border-width: 1px;
+    border-color: root.active ? Theme.accent : Theme.border;
+
+    Text {
+        text: root.label;
+        color: Theme.text;
+        font-size: 13px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component NavTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 52px;
+    background: root.selected ? Theme.surface-alt : transparent;
+    border-radius: Theme.radius-sm;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+
+        Rectangle {
+            height: 3px;
+            width: 24px;
+            border-radius: 2px;
+            background: root.selected ? Theme.accent : transparent;
+            horizontal-stretch: 0;
+        }
+
+        Text {
+            text: root.label;
+            color: root.selected ? Theme.text : Theme.text-muted;
+            font-size: 12px;
+            font-weight: root.selected ? 700 : 500;
+            horizontal-alignment: center;
+        }
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}

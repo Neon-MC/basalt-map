@@ -1,0 +1,46 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { ActionButton, AppCard } from "../components/primitives.slint";
+
+export component WaypointsView inherits ScrollView {
+    VerticalLayout {
+        padding: Theme.space-lg;
+        spacing: Theme.space-md;
+
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: "Waypoints";
+                color: Theme.text;
+                font-size: 18px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+            ActionButton {
+                width: 96px;
+                label: "+ Novo";
+                active: true;
+            }
+        }
+
+        AppCard {
+            VerticalLayout {
+                padding: Theme.space-lg;
+                spacing: 6px;
+
+                Text {
+                    text: "Nenhum marcador salvo ainda.";
+                    color: Theme.text;
+                    font-size: 14px;
+                }
+
+                Text {
+                    text: "Waypoints locais serão persistidos via bm-storage nas próximas etapas.";
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}

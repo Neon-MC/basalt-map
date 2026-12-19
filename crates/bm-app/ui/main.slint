@@ -1,0 +1,103 @@
+import { Theme } from "theme.slint";
+import { NavTab } from "components/primitives.slint";
+import { MapView } from "views/map_view.slint";
+import { PlayersView } from "views/players_view.slint";
+import { WaypointsView } from "views/waypoints_view.slint";
+import { SettingsView } from "views/settings_view.slint";
+
+export component MainWindow inherits Window {
+    title: "Basalt Map";
+    preferred-width: 412px;
+    preferred-height: 820px;
+    background: Theme.bg;
+
+    in property <image> map-image;
+    in property <string> coords-text: "X: 0  Z: 0";
+    in property <string> zoom-text: "1.00x";
+    in property <int> active-dimension: 0;
+    in property <string> status-text: "Offline (seed local)";
+    in-out property <string> seed-input: "0";
+    property <int> active-tab: 0;
+
+    callback select-dimension(int);
+    callback zoom-by(float);
+    callback recenter();
+    callback apply-seed(string);
+
+    VerticalLayout {
+        // Conteúdo da aba ativa.
+        Rectangle {
+            vertical-stretch: 1;
+
+            if root.active-tab == 0: MapView {
+                width: 100%;
+                height: 100%;
+                map-image: root.map-image;
+                coords-text: root.coords-text;
+                zoom-text: root.zoom-text;
+                active-dimension: root.active-dimension;
+                status-text: root.status-text;
+                select-dimension(idx) => { root.select-dimension(idx); }
+                zoom-by(factor) => { root.zoom-by(factor); }
+                recenter => { root.recenter(); }
+            }
+
+            if root.active-tab == 1: PlayersView {
+                width: 100%;
+                height: 100%;
+            }
+
+            if root.active-tab == 2: WaypointsView {
+                width: 100%;
+                height: 100%;
+            }
+
+            if root.active-tab == 3: SettingsView {
+                width: 100%;
+                height: 100%;
+                seed-input <=> root.seed-input;
+                apply-seed(raw) => { root.apply-seed(raw); }
+            }
+        }
+
+        // Barra de navegação inferior mobile-first.
+        Rectangle {
+            height: 60px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 4px;
+                alignment: space-around;
+
+                NavTab {
+                    horizontal-stretch: 1;
+                    label: "Mapa";
+                    selected: root.active-tab == 0;
+                    clicked => { root.active-tab = 0; }
+                }
+                NavTab {
+                    horizontal-stretch: 1;
+                    label: "Jogadores";
+                    selected: root.active-tab == 1;
+                    clicked => { root.active-tab = 1; }
+                }
+                NavTab {
+                    horizontal-stretch: 1;
+                    label: "Waypoints";
+                    selected: root.active-tab == 2;
+                    clicked => { root.active-tab = 2; }
+                }
+                NavTab {
+                    horizontal-stretch: 1;
+                    label: "Config";
+                    selected: root.active-tab == 3;
+                    clicked => { root.active-tab = 3; }
+                }
+            }
+        }
+    }
+}
