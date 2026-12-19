@@ -5,59 +5,160 @@
 
 #![allow(missing_docs)]
 
-use bm_core::{Dimension, Seed, TilePos};
-use bm_map::{compose_tile, Camera, TileCache, TileKey, TILE_SIDE};
+mod worker;
+
+use bm_core::{BlockPos, Dimension, Seed, Waypoint, TILE_BLOCKS};
+use bm_map::{compose_viewport, Camera, TileCache, TileKey, TileRequestQueue};
+use bm_storage::{AppSettings, FileSettingsStore, FileTileDiskCache, SettingsStore};
 use bm_sync::SyncState;
-use bm_worldgen::PlaceholderWorldGenerator;
-use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer};
+use slint::{
+    ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, Timer, TimerMode, VecModel,
+};
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::time::Duration;
+use worker::{TileJob, TileWorker};
 
 slint::include_modules!();
+
+const VIEWPORT_W: u32 = 384;
+const VIEWPORT_H: u32 = 512;
+const MAX_IN_FLIGHT_JOBS: usize = 4;
+
+fn default_data_dir() -> PathBuf {
+    #[cfg(target_os = "android")]
+    {
+        std::env::temp_dir().join("basalt_map")
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        PathBuf::from("data")
+    }
+}
 
 /// Estado principal da aplicação coordenado pela thread de UI.
 pub struct AppController {
     camera: Camera,
     dimension: Dimension,
     seed: Seed,
+    show_terrain: bool,
     cache: TileCache,
+    queue: TileRequestQueue,
+    in_flight: usize,
+    worker: TileWorker,
     sync: SyncState,
-    generator: PlaceholderWorldGenerator,
+    settings_store: FileSettingsStore,
+    settings: AppSettings,
+    next_waypoint_id: u64,
 }
 
 impl AppController {
-    /// Cria o estado inicial com um tile de demonstração da seed `0`.
+    /// Inicializa o estado, carrega preferências locais e inicia a worker thread de tiles.
     pub fn new() -> Self {
+        let data_dir = default_data_dir();
+        let settings_store = FileSettingsStore::new(data_dir.join("settings.json"));
+        let settings = settings_store.load().unwrap_or_default();
+        let seed = settings.seed.unwrap_or(Seed(0));
+        let disk_cache = FileTileDiskCache::new(data_dir.join("tile_cache"));
+        let next_waypoint_id = settings
+            .waypoints
+            .iter()
+            .filter_map(|wp| wp.id.strip_prefix("wp_")?.parse::<u64>().ok())
+            .max()
+            .unwrap_or(0)
+            + 1;
+
         Self {
             camera: Camera::default(),
             dimension: Dimension::Overworld,
-            seed: Seed(0),
-            cache: TileCache::new(64),
+            seed,
+            show_terrain: true,
+            cache: TileCache::new(128),
+            queue: TileRequestQueue::default(),
+            in_flight: 0,
+            worker: TileWorker::spawn(disk_cache),
             sync: SyncState::default(),
-            generator: PlaceholderWorldGenerator,
+            settings_store,
+            settings,
+            next_waypoint_id,
         }
     }
 
-    /// Renderiza o tile central atual em um `slint::Image` RGBA.
-    pub fn render_center_image(&mut self) -> Image {
-        let tile_pos = TilePos::new(0, 0);
-        let key = TileKey::new(self.seed, self.dimension, tile_pos);
+    fn dispatch_pending(&mut self) {
+        let center_tx = self.camera.center_x / f64::from(TILE_BLOCKS);
+        let center_tz = self.camera.center_z / f64::from(TILE_BLOCKS);
 
-        if self.cache.get(&key).is_none() {
-            let deltas = self.sync.deltas.for_tile(self.dimension, tile_pos);
-            let buffer = compose_tile(&self.generator, key, &deltas);
-            self.cache.insert(key, buffer);
+        while self.in_flight < MAX_IN_FLIGHT_JOBS {
+            let Some(key) = self.queue.pop_nearest(center_tx, center_tz) else {
+                break;
+            };
+            let deltas = self.sync.deltas.for_tile(key.dimension, key.pos);
+            if self.worker.submit(TileJob { key, deltas }) {
+                self.in_flight += 1;
+            } else {
+                self.queue.mark_done(&key);
+                break;
+            }
         }
+    }
 
-        let tile = self.cache.get(&key).expect("tile acabou de ser inserido");
+    fn poll_worker(&mut self, window: &MainWindow) {
+        let completed = self.worker.drain_ready();
+        if completed.is_empty() {
+            return;
+        }
+        for item in completed {
+            self.in_flight = self.in_flight.saturating_sub(1);
+            self.queue.mark_done(&item.key);
+            self.cache.insert(item.key, item.buffer);
+        }
+        self.dispatch_pending();
+        self.sync_ui(window);
+    }
+
+    fn render_viewport(&mut self) -> Image {
+        let frame = compose_viewport(
+            &self.camera,
+            self.seed,
+            self.dimension,
+            &mut self.cache,
+            VIEWPORT_W,
+            VIEWPORT_H,
+            self.show_terrain,
+        );
+
+        for pos in frame.missing_tiles {
+            self.queue
+                .enqueue(TileKey::new(self.seed, self.dimension, pos));
+        }
+        self.dispatch_pending();
+
         let pixel_buffer = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-            tile.as_bytes(),
-            TILE_SIDE as u32,
-            TILE_SIDE as u32,
+            &frame.pixels,
+            frame.width,
+            frame.height,
         );
         Image::from_rgba8(pixel_buffer)
     }
 
+    fn sync_waypoints(&self, window: &MainWindow) {
+        let items: Vec<WaypointItem> = self
+            .settings
+            .waypoints
+            .iter()
+            .map(|wp| WaypointItem {
+                id: wp.id.clone().into(),
+                name: wp.name.clone().into(),
+                dimension: wp.dimension.label().into(),
+                coords: format!("X: {}  Z: {}", wp.pos.x, wp.pos.z).into(),
+            })
+            .collect();
+        window.set_waypoints(ModelRc::new(VecModel::from(items)));
+    }
+
     fn sync_ui(&mut self, window: &MainWindow) {
-        window.set_map_image(self.render_center_image());
+        window.set_map_image(self.render_viewport());
         window.set_coords_text(
             format!(
                 "X: {:.0}  Z: {:.0}",
@@ -72,6 +173,17 @@ impl AppController {
             Dimension::TheEnd => 2,
         });
         window.set_seed_input(self.seed.to_string().into());
+        window.set_status_text(
+            if self.in_flight > 0 || self.queue.pending_len() > 0 {
+                format!(
+                    "Renderizando {} tile(s)...",
+                    self.in_flight + self.queue.pending_len()
+                )
+            } else {
+                "Offline (seed local)".to_string()
+            }
+            .into(),
+        );
     }
 }
 
@@ -81,12 +193,29 @@ impl Default for AppController {
     }
 }
 
-/// Constrói a janela Slint e conecta callbacks básicos.
+/// Constrói a janela Slint e conecta callbacks de mapa, seed, camadas e waypoints.
 pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
     let window = MainWindow::new()?;
-    let controller = std::rc::Rc::new(std::cell::RefCell::new(AppController::new()));
+    let controller = Rc::new(RefCell::new(AppController::new()));
 
-    controller.borrow_mut().sync_ui(&window);
+    {
+        let mut state = controller.borrow_mut();
+        state.sync_waypoints(&window);
+        state.sync_ui(&window);
+    }
+
+    let timer = Timer::default();
+    {
+        let ctrl = controller.clone();
+        let handle = window.as_weak();
+        timer.start(TimerMode::Repeated, Duration::from_millis(24), move || {
+            if let Some(win) = handle.upgrade() {
+                ctrl.borrow_mut().poll_worker(&win);
+            }
+        });
+    }
+    // Mantém o timer vivo enquanto a aplicação rodar.
+    std::mem::forget(timer);
 
     {
         let ctrl = controller.clone();
@@ -98,7 +227,22 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
                 _ => Dimension::Overworld,
             };
             let mut state = ctrl.borrow_mut();
-            state.dimension = dim;
+            if state.dimension != dim {
+                state.dimension = dim;
+                state.queue.clear_pending();
+            }
+            if let Some(win) = handle.upgrade() {
+                state.sync_ui(&win);
+            }
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        let handle = window.as_weak();
+        window.on_pan_by(move |dx, dy| {
+            let mut state = ctrl.borrow_mut();
+            state.camera.pan_by_pixels(f64::from(dx), f64::from(dy));
             if let Some(win) = handle.upgrade() {
                 state.sync_ui(&win);
             }
@@ -131,16 +275,98 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
     }
 
     {
-        let ctrl = controller;
+        let ctrl = controller.clone();
         let handle = window.as_weak();
         window.on_apply_seed(move |raw| {
             if let Ok(seed) = raw.as_str().parse::<Seed>() {
                 let mut state = ctrl.borrow_mut();
                 state.seed = seed;
+                state.settings.seed = Some(seed);
+                let _ = state.settings_store.save(&state.settings);
                 state.cache.clear();
+                state.queue.clear_pending();
                 if let Some(win) = handle.upgrade() {
                     state.sync_ui(&win);
                 }
+            }
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        let handle = window.as_weak();
+        window.on_toggle_terrain(move |enabled| {
+            let mut state = ctrl.borrow_mut();
+            state.show_terrain = enabled;
+            if let Some(win) = handle.upgrade() {
+                state.sync_ui(&win);
+            }
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        let handle = window.as_weak();
+        window.on_add_waypoint(move |name, raw_x, raw_z| {
+            let clean_name = name.trim();
+            if clean_name.is_empty() {
+                return;
+            }
+            let (Ok(x), Ok(z)) = (raw_x.trim().parse::<i32>(), raw_z.trim().parse::<i32>()) else {
+                return;
+            };
+            let mut state = ctrl.borrow_mut();
+            let id = format!("wp_{}", state.next_waypoint_id);
+            state.next_waypoint_id += 1;
+            let dim = state.dimension;
+            state.settings.waypoints.push(Waypoint {
+                id,
+                name: clean_name.to_string(),
+                dimension: dim,
+                pos: BlockPos::new(x, 64, z),
+                color_rgba: 0x3BA5_5DFF,
+            });
+            let _ = state.settings_store.save(&state.settings);
+            if let Some(win) = handle.upgrade() {
+                state.sync_waypoints(&win);
+            }
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        let handle = window.as_weak();
+        window.on_remove_waypoint(move |id| {
+            let mut state = ctrl.borrow_mut();
+            state.settings.waypoints.retain(|wp| wp.id != id.as_str());
+            let _ = state.settings_store.save(&state.settings);
+            if let Some(win) = handle.upgrade() {
+                state.sync_waypoints(&win);
+            }
+        });
+    }
+
+    {
+        let ctrl = controller;
+        let handle = window.as_weak();
+        window.on_focus_waypoint(move |id| {
+            let mut state = ctrl.borrow_mut();
+            let Some(wp) = state
+                .settings
+                .waypoints
+                .iter()
+                .find(|wp| wp.id == id.as_str())
+                .cloned()
+            else {
+                return;
+            };
+            state.dimension = wp.dimension;
+            state.camera.center_x = f64::from(wp.pos.x);
+            state.camera.center_z = f64::from(wp.pos.z);
+            state.queue.clear_pending();
+            if let Some(win) = handle.upgrade() {
+                win.set_active_tab(0);
+                state.sync_ui(&win);
             }
         });
     }

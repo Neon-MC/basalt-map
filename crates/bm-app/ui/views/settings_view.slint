@@ -9,6 +9,7 @@ export component SettingsView inherits ScrollView {
     in-out property <int> connection-mode: 0; // 0 = Relay, 1 = LAN
 
     callback apply-seed(string);
+    callback toggle-terrain(bool);
 
     VerticalLayout {
         padding: Theme.space-lg;
@@ -103,7 +104,11 @@ export component SettingsView inherits ScrollView {
                     font-weight: 700;
                 }
 
-                Switch { text: "Terreno pela seed"; checked: true; }
+                Switch {
+                    text: "Terreno pela seed";
+                    checked: true;
+                    toggled => { root.toggle-terrain(self.checked); }
+                }
                 Switch { text: "Alterações ao vivo (deltas)"; checked: true; }
                 Switch { text: "Jogadores online"; checked: true; }
                 Switch { text: "Estruturas (em breve)"; checked: false; enabled: false; }

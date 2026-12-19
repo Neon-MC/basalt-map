@@ -8,7 +8,11 @@ export component MapView inherits Rectangle {
     in property <int> active-dimension: 0;
     in property <string> status-text: "Offline (seed local)";
 
+    property <length> last-drag-x: 0px;
+    property <length> last-drag-y: 0px;
+
     callback select-dimension(int);
+    callback pan-by(float, float);
     callback zoom-by(float);
     callback recenter();
 
@@ -19,8 +23,31 @@ export component MapView inherits Rectangle {
         width: 100%;
         height: 100%;
         source: root.map-image;
-        image-fit: contain;
+        image-fit: cover;
         image-rendering: pixelated;
+    }
+
+    // Área de arraste (1 dedo / mouse) abaixo dos controles do HUD.
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.last-drag-x = self.mouse-x;
+                root.last-drag-y = self.mouse-y;
+            }
+        }
+        moved => {
+            if self.pressed {
+                let dx = (self.mouse-x - root.last-drag-x) / 1px;
+                let dy = (self.mouse-y - root.last-drag-y) / 1px;
+                root.last-drag-x = self.mouse-x;
+                root.last-drag-y = self.mouse-y;
+                if dx != 0 || dy != 0 {
+                    root.pan-by(dx, dy);
+                }
+            }
+        }
     }
 
     // Barra superior de status e seletor de dimensão.

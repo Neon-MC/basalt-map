@@ -2,8 +2,10 @@ import { Theme } from "theme.slint";
 import { NavTab } from "components/primitives.slint";
 import { MapView } from "views/map_view.slint";
 import { PlayersView } from "views/players_view.slint";
-import { WaypointsView } from "views/waypoints_view.slint";
+import { WaypointItem, WaypointsView } from "views/waypoints_view.slint";
 import { SettingsView } from "views/settings_view.slint";
+
+export { WaypointItem }
 
 export component MainWindow inherits Window {
     title: "Basalt Map";
@@ -16,13 +18,19 @@ export component MainWindow inherits Window {
     in property <string> zoom-text: "1.00x";
     in property <int> active-dimension: 0;
     in property <string> status-text: "Offline (seed local)";
+    in property <[WaypointItem]> waypoints: [];
     in-out property <string> seed-input: "0";
-    property <int> active-tab: 0;
+    in-out property <int> active-tab: 0;
 
     callback select-dimension(int);
+    callback pan-by(float, float);
     callback zoom-by(float);
     callback recenter();
     callback apply-seed(string);
+    callback toggle-terrain(bool);
+    callback add-waypoint(string, string, string);
+    callback remove-waypoint(string);
+    callback focus-waypoint(string);
 
     VerticalLayout {
         // Conteúdo da aba ativa.
@@ -38,6 +46,7 @@ export component MainWindow inherits Window {
                 active-dimension: root.active-dimension;
                 status-text: root.status-text;
                 select-dimension(idx) => { root.select-dimension(idx); }
+                pan-by(dx, dy) => { root.pan-by(dx, dy); }
                 zoom-by(factor) => { root.zoom-by(factor); }
                 recenter => { root.recenter(); }
             }
@@ -50,6 +59,10 @@ export component MainWindow inherits Window {
             if root.active-tab == 2: WaypointsView {
                 width: 100%;
                 height: 100%;
+                waypoints: root.waypoints;
+                add-waypoint(name, x, z) => { root.add-waypoint(name, x, z); }
+                remove-waypoint(id) => { root.remove-waypoint(id); }
+                focus-waypoint(id) => { root.focus-waypoint(id); }
             }
 
             if root.active-tab == 3: SettingsView {
@@ -57,6 +70,7 @@ export component MainWindow inherits Window {
                 height: 100%;
                 seed-input <=> root.seed-input;
                 apply-seed(raw) => { root.apply-seed(raw); }
+                toggle-terrain(enabled) => { root.toggle-terrain(enabled); }
             }
         }
 
