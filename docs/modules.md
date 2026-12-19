@@ -1,0 +1,23 @@
+# Módulos do Workspace
+
+| Crate | Responsabilidade | Dependências internas | Plataforma |
+|---|---|---|---|
+| `bm-core` | Tipos puros de domínio (`BlockPos`, `ChunkPos`, `TilePos`, `Dimension`, `Seed`, `BlockDelta`, `PlayerState`, `Waypoint`, `MapLayer`, `CoreError`). | Nenhuma | Qualquer |
+| `bm-protocol` | Envelope JSON versionado (`PROTOCOL_VERSION = 1`), `AuthToken` (com `Debug` mascarado), `ServerMessage`, `ClientMessage` e decodificação validada. | `bm-core` | Qualquer |
+| `bm-worldgen` | Trait `WorldGenerator`, `SurfaceSample` e `PlaceholderWorldGenerator` determinístico para destravar desenvolvimento antes da integração do gerador Bedrock real. | `bm-core` | Qualquer |
+| `bm-map` | `TileBuffer` (`256×256` RGBA), `Camera` (projeção tela ↔ mundo, clamp de zoom), `TileCache` (LRU em memória) e `compose_tile` (seed + deltas). | `bm-core`, `bm-worldgen` | Qualquer |
+| `bm-storage` | `AppSettings`, `ConnectionMode`, trait `SettingsStore`, `FileSettingsStore` (JSON local) e `InMemoryDeltaStore` com ordenação LWW. | `bm-core` | Qualquer |
+| `bm-sync` | `ConnectionState`, `SyncConfig`, trait `SyncTransport`, `SyncState` (`apply`, `poll_all`) e rastreamento de `dirty_tiles`. | `bm-core`, `bm-protocol`, `bm-storage` | Qualquer |
+| `bm-app` | Interface Slint (`ui/`), `AppController`, binário desktop (`--features desktop`) e entrypoint Android `cdylib` (`--features android`). | Todas acima | Desktop / Android |
+
+## Direção de dependências
+
+```text
+bm-app ──► bm-map ──► bm-worldgen ──► bm-core
+  │          └──────────────────────────▲
+  ├──► bm-sync ──► bm-protocol ─────────┤
+  │      └────────► bm-storage ─────────┘
+  └──► bm-core
+```
+
+Qualquer nova crate deve respeitar esse grafo acíclico.
