@@ -1,0 +1,15 @@
+[package]
+name = "bm-worldgen"
+description = "Contrato de geração de mapa pela seed (pronto para plugar gerador Bedrock real)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bm-core.workspace = true
