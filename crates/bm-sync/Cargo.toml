@@ -1,0 +1,18 @@
+[package]
+name = "bm-sync"
+description = "Cliente de sincronização e estado de sessão entre addon/relay e app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bm-core.workspace = true
+bm-protocol.workspace = true
+bm-storage.workspace = true
+thiserror.workspace = true
