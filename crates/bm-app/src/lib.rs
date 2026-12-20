@@ -279,7 +279,8 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
         let handle = window.as_weak();
         window.on_apply_seed(move |raw| {
             if let Ok(seed) = raw.as_str().parse::<Seed>() {
-                let mut state = ctrl.borrow_mut();
+                let mut guard = ctrl.borrow_mut();
+                let state = &mut *guard;
                 state.seed = seed;
                 state.settings.seed = Some(seed);
                 let _ = state.settings_store.save(&state.settings);
@@ -315,7 +316,8 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let (Ok(x), Ok(z)) = (raw_x.trim().parse::<i32>(), raw_z.trim().parse::<i32>()) else {
                 return;
             };
-            let mut state = ctrl.borrow_mut();
+            let mut guard = ctrl.borrow_mut();
+            let state = &mut *guard;
             let id = format!("wp_{}", state.next_waypoint_id);
             state.next_waypoint_id += 1;
             let dim = state.dimension;
@@ -337,7 +339,8 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
         let ctrl = controller.clone();
         let handle = window.as_weak();
         window.on_remove_waypoint(move |id| {
-            let mut state = ctrl.borrow_mut();
+            let mut guard = ctrl.borrow_mut();
+            let state = &mut *guard;
             state.settings.waypoints.retain(|wp| wp.id != id.as_str());
             let _ = state.settings_store.save(&state.settings);
             if let Some(win) = handle.upgrade() {
