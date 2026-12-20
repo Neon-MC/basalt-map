@@ -32,6 +32,18 @@ jobs:
       - name: Unit tests (core crates)
         run: cargo test --workspace --exclude bm-app
 
+      - name: Clippy (bm-sync WebSocket transport)
+        run: cargo clippy -p bm-sync --features ws --all-targets -- -D warnings
+
+      - name: Unit tests (bm-sync WebSocket transport)
+        run: cargo test -p bm-sync --features ws
+
+      - name: Upload lockfile (temporary)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock-after-ws
+          path: Cargo.lock
+
   desktop-check:
     name: Slint Desktop Check
     runs-on: ubuntu-latest
