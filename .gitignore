@@ -1,6 +1,5 @@
 # Rust
 /target/
-Cargo.lock
 
 # Slint / Android
 /android/.gradle/

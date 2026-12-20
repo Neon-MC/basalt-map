@@ -3,6 +3,7 @@ import { ActionButton, AppCard } from "../components/primitives.slint";
 
 export component MapView inherits Rectangle {
     in property <image> map-image;
+    in property <image> overlay-image;
     in property <string> coords-text: "X: 0  Z: 0";
     in property <string> zoom-text: "1.00x";
     in property <int> active-dimension: 0;
@@ -10,21 +11,37 @@ export component MapView inherits Rectangle {
 
     property <length> last-drag-x: 0px;
     property <length> last-drag-y: 0px;
+    property <bool> pinching: false;
 
     callback select-dimension(int);
     callback pan-by(float, float);
     callback zoom-by(float);
     callback recenter();
+    callback pinch-start(float, float);
+    callback pinch-update(float, float, float);
+    callback pinch-end();
+    callback viewport-resized(float, float);
 
     background: #0b0d10;
     clip: true;
+
+    // Mantém a viewport e o overlay no mesmo tamanho lógico da área do mapa.
+    changed width => { root.viewport-resized(root.width / 1px, root.height / 1px); }
+    changed height => { root.viewport-resized(root.width / 1px, root.height / 1px); }
 
     Image {
         width: 100%;
         height: 100%;
         source: root.map-image;
-        image-fit: cover;
+        image-fit: fill;
         image-rendering: pixelated;
+    }
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.overlay-image;
+        image-fit: fill;
     }
 
     // Área de arraste (1 dedo / mouse) abaixo dos controles do HUD.
@@ -38,7 +55,7 @@ export component MapView inherits Rectangle {
             }
         }
         moved => {
-            if self.pressed {
+            if self.pressed && !root.pinching {
                 let dx = (self.mouse-x - root.last-drag-x) / 1px;
                 let dy = (self.mouse-y - root.last-drag-y) / 1px;
                 root.last-drag-x = self.mouse-x;
@@ -47,6 +64,28 @@ export component MapView inherits Rectangle {
                     root.pan-by(dx, dy);
                 }
             }
+        }
+    }
+
+    // Pinça com 2 dedos: o Rust guarda o zoom e o ponto do mundo sob o centro
+    // no início e aplica a escala acumulada mantendo esse ponto fixo. Rotação é ignorada.
+    pinch := ScaleRotateGestureHandler {
+        width: 100%;
+        height: 100%;
+        started => {
+            root.pinching = true;
+            root.pinch-start(pinch.center.x / 1px, pinch.center.y / 1px);
+        }
+        updated => {
+            root.pinch-update(pinch.scale, pinch.center.x / 1px, pinch.center.y / 1px);
+        }
+        ended => {
+            root.pinching = false;
+            root.pinch-end();
+        }
+        cancelled => {
+            root.pinching = false;
+            root.pinch-end();
         }
     }
 

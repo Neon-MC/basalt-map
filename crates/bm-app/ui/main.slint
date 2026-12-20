@@ -14,6 +14,7 @@ export component MainWindow inherits Window {
     background: Theme.bg;
 
     in property <image> map-image;
+    in property <image> overlay-image;
     in property <string> coords-text: "X: 0  Z: 0";
     in property <string> zoom-text: "1.00x";
     in property <int> active-dimension: 0;
@@ -26,6 +27,10 @@ export component MainWindow inherits Window {
     callback pan-by(float, float);
     callback zoom-by(float);
     callback recenter();
+    callback pinch-start(float, float);
+    callback pinch-update(float, float, float);
+    callback pinch-end();
+    callback viewport-resized(float, float);
     callback apply-seed(string);
     callback toggle-terrain(bool);
     callback add-waypoint(string, string, string);
@@ -41,6 +46,7 @@ export component MainWindow inherits Window {
                 width: 100%;
                 height: 100%;
                 map-image: root.map-image;
+                overlay-image: root.overlay-image;
                 coords-text: root.coords-text;
                 zoom-text: root.zoom-text;
                 active-dimension: root.active-dimension;
@@ -49,6 +55,10 @@ export component MainWindow inherits Window {
                 pan-by(dx, dy) => { root.pan-by(dx, dy); }
                 zoom-by(factor) => { root.zoom-by(factor); }
                 recenter => { root.recenter(); }
+                pinch-start(x, y) => { root.pinch-start(x, y); }
+                pinch-update(scale, x, y) => { root.pinch-update(scale, x, y); }
+                pinch-end => { root.pinch-end(); }
+                viewport-resized(width, height) => { root.viewport-resized(width, height); }
             }
 
             if root.active-tab == 1: PlayersView {

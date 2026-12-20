@@ -6,7 +6,7 @@ Este documento orienta agentes de IA que forem desenvolver, revisar ou documenta
 
 - **Objetivo:** aplicativo Android nativo em **Rust + Slint** que substitui o WebMap tradicional para servidores **Basalt (Minecraft Bedrock)**, combinando geração local pela `seed` (estilo Chunkbase) com atualizações incrementais ao vivo (deltas de blocos + jogadores).
 - **Licença:** `GPL-3.0-only`. Não introduza dependências ou trechos de código incompatíveis com GPLv3.
-- **MSRV atual:** Rust `1.83`, `edition = "2021"`, `slint = "1.9"` (mantido compatível com toolchains `1.83+` e CI `stable`).
+- **MSRV atual:** Rust `1.95` (exigida pelo Slint `1.19.1` fixado em `Cargo.lock`; o mínimo declarado no workspace é `slint = "1.16"`, que exige Rust `1.88`), `edition = "2021"` e CI `stable`.
 
 ## 2. Mapa de crates e regra de dependência
 
@@ -63,7 +63,7 @@ cargo check -p bm-app --features desktop
 
 - Gerador Bedrock real pela seed (atualmente usa `PlaceholderWorldGenerator` determinístico).
 - Cliente HTTP/WebSocket real em `bm-sync` (atualmente usa apenas o trait `SyncTransport` + `MockTransport`).
-- Gesto de pinça com 2 dedos no `MapView` e desenho de pinos de jogadores/waypoints sobre o canvas.
+- Pinça nativa no Android (o backend `android-activity` do Slint 1.19.1 ainda não sintetiza eventos de pinça; ver ADR 0008).
 - `Android Keystore` para armazenamento seguro de tokens e passagem do `filesDir` via JNI.
 - Implementação do addon TypeScript em `addon/` adaptado para o protocolo `v1`.
 

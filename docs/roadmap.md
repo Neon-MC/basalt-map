@@ -14,7 +14,8 @@
 - [x] Renderização de múltiplos tiles visíveis com `TileWorker` em background e fila prioritária (`TileRequestQueue`)
 - [x] Cache em disco atômico de tiles (`FileTileDiskCache`) e deltas (`FileDeltaStore`) em `bm-storage`
 - [x] CRUD completo de waypoints locais persistidos na UI Slint (`WaypointsView` + `FileSettingsStore`)
-- [ ] Gesto de pinça com 2 dedos no Android e renderização incremental de overlays (jogadores/waypoints no canvas)
+- [x] Zoom ancorado e pinça no `MapView` (`ScaleRotateGestureHandler`) e overlay RGBA de jogadores/waypoints no canvas (`compose_overlay`)
+- [ ] Validar a pinça em aparelho Android real (o backend `android-activity` do Slint ainda não sintetiza eventos de pinça; ver ADR 0008)
 
 ## Fase 2 — Sincronização real e Addon Basalt
 - [ ] Implementar `SyncTransport` real (WebSocket/HTTPS) em `bm-sync`
