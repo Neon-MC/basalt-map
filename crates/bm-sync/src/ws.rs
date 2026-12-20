@@ -110,8 +110,15 @@ impl SyncTransport for WebSocketTransport {
     }
 }
 
-fn run(url: &str, mut outgoing: tokio_mpsc::UnboundedReceiver<String>, incoming: mpsc::Sender<Incoming>) {
-    let runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+fn run(
+    url: &str,
+    mut outgoing: tokio_mpsc::UnboundedReceiver<String>,
+    incoming: mpsc::Sender<Incoming>,
+) {
+    let runtime = match tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+    {
         Ok(runtime) => runtime,
         Err(err) => {
             let _ = incoming.send(Incoming::Error(format!(
