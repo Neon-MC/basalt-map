@@ -105,7 +105,9 @@ mod tests {
         let loaded = cache.load(Seed(42), Dimension::Overworld, pos).unwrap();
         assert_eq!(loaded, data);
 
-        cache.invalidate(Seed(42), Dimension::Overworld, pos).unwrap();
+        cache
+            .invalidate(Seed(42), Dimension::Overworld, pos)
+            .unwrap();
         assert!(cache.load(Seed(42), Dimension::Overworld, pos).is_none());
 
         let _ = fs::remove_dir_all(dir);

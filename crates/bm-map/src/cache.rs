@@ -38,22 +38,19 @@ impl TileCache {
 
     /// Insere ou substitui um tile, despejando o mais antigo se exceder a capacidade.
     pub fn insert(&mut self, key: TileKey, tile: TileBuffer) {
-        if self.entries.contains_key(&key) {
-            self.entries.insert(key, tile);
+        if self.entries.insert(key, tile).is_some() {
             self.touch(&key);
             return;
         }
 
-        while self.entries.len() >= self.capacity {
+        self.order.push_back(key);
+        while self.entries.len() > self.capacity {
             if let Some(oldest) = self.order.pop_front() {
                 self.entries.remove(&oldest);
             } else {
                 break;
             }
         }
-
-        self.entries.insert(key, tile);
-        self.order.push_back(key);
     }
 
     /// Invalida um tile específico (ex.: após receber um novo `BlockDelta`).
