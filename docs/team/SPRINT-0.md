@@ -28,7 +28,7 @@ Relatório preparado pelo Tech Lead.
 
 - `basalt-worldgen` no repositório do Basalt: GPL-3.0-only, Rust edição 2024, cerca de 47 mil linhas em 115 arquivos (Overworld, Nether, End, estruturas, árvores, ruído). O README do Basalt ainda diz que Nether e End não existem, embora o crate já tenha os módulos; tratar com cautela.
 - Dependências: `basalt-protocol`, `bytes`, `flate2`, `md-5`, `serde`, `serde_json`. Nenhuma puxa OpenSSL.
-- Falta decidir entre depender, copiar subset 2D ou portar, com benchmark em ARM64 e comparação com a seed 1.26.70. É o ADR 0006.
+- Falta decidir entre depender, copiar subset 2D ou portar, com benchmark em ARM64 e comparação com a seed 1.26.70. A análise está no rascunho `docs/adr/0006-avaliacao-basalt-worldgen.md`: recomendação preliminar é copiar o subset 2D, condicionada ao experimento com protótipo.
 
 ## Addon & Relay
 
@@ -52,8 +52,8 @@ Relatório preparado pelo Tech Lead.
 ## UI & Mapa: plano técnico para pinça e overlays
 
 - Estado atual: `map_view.slint` tem um único `TouchArea` com arraste por um ponteiro e botões de zoom; o mapa chega como uma única `slint::Image` composta por `compose_viewport`. Não existe camada de overlay; o status e os waypoints já são propriedades Slint.
-- Pinça: o `TouchArea` do Slint foi feito para um ponteiro. É preciso confirmar na versão resolvida se há suporte a múltiplos toques; se não houver, capturar os dois dedos na camada Android nativa e expor distância e ponto médio ao Rust. O zoom deve manter fixo o ponto entre os dedos (ajustar `Camera` para ancorar no ponto médio, não só no centro).
+- Pinça: o `TouchArea` do Slint cobre um só dedo. O Slint 1.16 trouxe o `ScaleRotateGestureHandler`, que reconhece pinça com dois dedos e expõe `scale` (fator acumulado) e `center` (ponto médio entre os dedos). Como o `Cargo.toml` pede `slint = "1.9"` e não há `Cargo.lock`, o CI já resolveu 1.19.1; o Plano deve fixar a versão mínima em 1.16+ e versionar o `Cargo.lock` para não depender de sorte (mudança de dependência, exige ADR). O zoom deve manter fixo o ponto entre os dedos (ajustar `Camera` para ancorar no ponto médio, não só no centro).
 - Overlays: desenhar jogadores e waypoints numa camada RGBA composta em `bm-map` (puro, testável) sobre o tile, ou como uma única camada vetorial reposicionada por projeção da `Camera`. Nunca um widget Slint por jogador ou chunk.
 - Atualização: só redesenhar overlay quando `camera`, `players`, `waypoints` ou `SyncState` mudarem, evitando recompor tiles a cada quadro; o timer atual de 24 ms já existe para o worker.
 - Tela: ligar status de conexão, lista de jogadores e dimensão ao `SyncState` real (hoje são estado local de UI).
-- Falta: confirmar multi-toque no Slint e custo por quadro em aparelho real (precisa de APK).
+- Falta: confirmar o gesto com dois dedos em aparelho real (precisa de APK) e custo por quadro.
