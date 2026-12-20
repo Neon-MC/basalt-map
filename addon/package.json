@@ -1,0 +1,18 @@
+{
+  "name": "basalt-map-addon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Behavior pack Basalt que envia world_info, deltas e jogadores ao relay do basalt-map",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "build": "esbuild src/main.ts --bundle --format=esm --platform=neutral --target=es2022 --external:@minecraft/server --external:@minecraft/server-net --outfile=dist/scripts/main.js && cp manifest.json dist/manifest.json",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0"
+  }
+}

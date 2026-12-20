@@ -51,3 +51,24 @@ jobs:
 
       - name: Check bm-app (desktop)
         run: cargo check -p bm-app --features desktop
+
+  addon-check:
+    name: Addon TypeScript Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: addon
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: addon/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, tests and bundle
+        run: npm run check
