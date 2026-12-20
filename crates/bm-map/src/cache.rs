@@ -38,8 +38,7 @@ impl TileCache {
 
     /// Insere ou substitui um tile, despejando o mais antigo se exceder a capacidade.
     pub fn insert(&mut self, key: TileKey, tile: TileBuffer) {
-        if self.entries.contains_key(&key) {
-            self.entries.insert(key, tile);
+        if self.entries.insert(key, tile).is_some() {
             self.touch(&key);
             return;
         }
