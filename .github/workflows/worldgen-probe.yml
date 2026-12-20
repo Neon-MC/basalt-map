@@ -1,0 +1,51 @@
+name: Worldgen Probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Seed i64 usada na amostragem"
+        required: true
+        default: "123456789"
+      size:
+        description: "Lado da grade (256 = 65.536 amostras)"
+        required: true
+        default: "256"
+
+jobs:
+  probe:
+    name: Measure basalt-worldgen on ARM-compatible reference
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Clone Basalt (worldgen source and 1.26.70 data)
+        run: |
+          git clone --depth 1 https://gitlab.com/basalt-software/basalt-bds-software .cache/basalt-bds-software
+          git -C .cache/basalt-bds-software fetch --depth 1 origin a85923541eb3812819766b291ecb054bbf460924
+          git -C .cache/basalt-bds-software checkout --detach FETCH_HEAD
+          ls .cache/basalt-bds-software/data/1.26.70/biome_ids.json
+          du -sh .cache/basalt-bds-software/data/1.26.70
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: experiments/worldgen-probe
+
+      - name: Build
+        run: cargo build --release --manifest-path experiments/worldgen-probe/Cargo.toml
+
+      - name: Run probe
+        run: |
+          mkdir -p experiments/worldgen-probe/out
+          ./experiments/worldgen-probe/target/release/worldgen-probe \
+            "${{ inputs.seed }}" \
+            .cache/basalt-bds-software/data/1.26.70 \
+            "${{ inputs.size }}" \
+            | tee experiments/worldgen-probe/out/result.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldgen-probe-result
+          path: experiments/worldgen-probe/out/result.json
