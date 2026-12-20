@@ -37,10 +37,10 @@ pub fn visible_tiles(camera: &Camera, view_w: f64, view_h: f64) -> Vec<TilePos> 
     }
 
     tiles.sort_by(|a, b| {
-        let da = (f64::from(a.x) + 0.5 - center_tx).powi(2)
-            + (f64::from(a.z) + 0.5 - center_tz).powi(2);
-        let db = (f64::from(b.x) + 0.5 - center_tx).powi(2)
-            + (f64::from(b.z) + 0.5 - center_tz).powi(2);
+        let da =
+            (f64::from(a.x) + 0.5 - center_tx).powi(2) + (f64::from(a.z) + 0.5 - center_tz).powi(2);
+        let db =
+            (f64::from(b.x) + 0.5 - center_tx).powi(2) + (f64::from(b.z) + 0.5 - center_tz).powi(2);
         da.total_cmp(&db)
     });
 
@@ -172,7 +172,15 @@ mod tests {
         let key = TileKey::new(Seed(5), Dimension::Overworld, TilePos::new(0, 0));
         cache.insert(key, compose_tile(&PlaceholderWorldGenerator, key, &[]));
 
-        let frame = compose_viewport(&cam, Seed(5), Dimension::Overworld, &mut cache, 64, 64, true);
+        let frame = compose_viewport(
+            &cam,
+            Seed(5),
+            Dimension::Overworld,
+            &mut cache,
+            64,
+            64,
+            true,
+        );
         assert_eq!(frame.pixels.len(), 64 * 64 * 4);
         assert!(!frame.missing_tiles.contains(&TilePos::new(0, 0)));
         assert!(frame.missing_tiles.contains(&TilePos::new(-1, -1)));
