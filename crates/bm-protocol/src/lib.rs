@@ -187,9 +187,7 @@ pub fn decode_server_message(json: &str) -> Result<Envelope<ServerMessage>, Prot
 }
 
 /// Codifica um envelope do app para envio, respeitando o tamanho máximo de quadro.
-pub fn encode_client_message(
-    envelope: &Envelope<ClientMessage>,
-) -> Result<String, ProtocolError> {
+pub fn encode_client_message(envelope: &Envelope<ClientMessage>) -> Result<String, ProtocolError> {
     let raw = serde_json::to_string(envelope)?;
     if raw.len() > MAX_FRAME_BYTES {
         return Err(ProtocolError::FrameTooLarge {
@@ -265,11 +263,8 @@ mod tests {
                 updated_at_ms: i as i64,
             })
             .collect();
-        let raw = serde_json::to_string(&Envelope::new(
-            1,
-            ServerMessage::DeltaBatch { deltas },
-        ))
-        .unwrap();
+        let raw =
+            serde_json::to_string(&Envelope::new(1, ServerMessage::DeltaBatch { deltas })).unwrap();
         assert!(matches!(
             decode_server_message(&raw),
             Err(ProtocolError::BatchTooLarge { .. })

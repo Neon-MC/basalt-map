@@ -436,7 +436,9 @@ mod tests {
         ]);
         state.poll_all(&mut transport, &config, 3).unwrap();
 
-        let stored = state.deltas.for_tile(Dimension::Overworld, TilePos::new(1, -1));
+        let stored = state
+            .deltas
+            .for_tile(Dimension::Overworld, TilePos::new(1, -1));
         assert_eq!(stored.len(), 1);
         assert_eq!(stored[0].block_id, "minecraft:stone");
         assert_eq!(state.dirty_tiles.len(), 1);
