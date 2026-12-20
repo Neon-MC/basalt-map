@@ -11,11 +11,19 @@ authors.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Transporte WebSocket/WSS real (ADR 0007). Fora do padrão para o APK não
+# compilar rustls/ring até o app ligar a sessão; CI testa com `--features ws`.
+ws = ["dep:tokio", "dep:tokio-tungstenite", "dep:futures-util"]
+
 [dependencies]
 bm-core.workspace = true
 bm-protocol.workspace = true
 bm-storage.workspace = true
 thiserror.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"], optional = true }
+tokio = { version = "1", features = ["rt", "net", "time", "sync"], optional = true }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"], optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true
