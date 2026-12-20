@@ -7,8 +7,10 @@
 
 mod worker;
 
-use bm_core::{BlockPos, Dimension, Seed, Waypoint, TILE_BLOCKS};
-use bm_map::{compose_viewport, Camera, TileCache, TileKey, TileRequestQueue};
+use bm_core::{BlockPos, Dimension, PlayerState, Seed, Waypoint, TILE_BLOCKS};
+use bm_map::{
+    compose_overlay, compose_viewport, Camera, PinchAnchor, TileCache, TileKey, TileRequestQueue,
+};
 use bm_storage::{AppSettings, FileSettingsStore, FileTileDiskCache, SettingsStore};
 use bm_sync::SyncState;
 use slint::{
@@ -22,9 +24,26 @@ use worker::{TileJob, TileWorker};
 
 slint::include_modules!();
 
-const VIEWPORT_W: u32 = 384;
-const VIEWPORT_H: u32 = 512;
+const DEFAULT_VIEWPORT_W: u32 = 384;
+const DEFAULT_VIEWPORT_H: u32 = 512;
+const MAX_VIEWPORT_DIM: u32 = 2048;
 const MAX_IN_FLIGHT_JOBS: usize = 4;
+
+fn viewport_dim(value: f32) -> Option<u32> {
+    (value.is_finite() && value >= 1.0).then(|| (value.round() as u32).clamp(1, MAX_VIEWPORT_DIM))
+}
+
+/// Entradas que determinam a camada de overlay; enquanto não mudarem, a imagem
+/// já composta é reaproveitada.
+#[derive(Clone, Debug, PartialEq)]
+struct OverlayInputs {
+    camera: Camera,
+    dimension: Dimension,
+    width: u32,
+    height: u32,
+    players: Vec<PlayerState>,
+    waypoints: Vec<Waypoint>,
+}
 
 fn default_data_dir() -> PathBuf {
     #[cfg(target_os = "android")]
@@ -51,6 +70,11 @@ pub struct AppController {
     settings_store: FileSettingsStore,
     settings: AppSettings,
     next_waypoint_id: u64,
+    viewport_w: u32,
+    viewport_h: u32,
+    pinch_anchor: Option<PinchAnchor>,
+    overlay_image: Image,
+    overlay_inputs: Option<OverlayInputs>,
 }
 
 impl AppController {
@@ -82,6 +106,11 @@ impl AppController {
             settings_store,
             settings,
             next_waypoint_id,
+            viewport_w: DEFAULT_VIEWPORT_W,
+            viewport_h: DEFAULT_VIEWPORT_H,
+            pinch_anchor: None,
+            overlay_image: Image::default(),
+            overlay_inputs: None,
         }
     }
 
@@ -123,8 +152,8 @@ impl AppController {
             self.seed,
             self.dimension,
             &mut self.cache,
-            VIEWPORT_W,
-            VIEWPORT_H,
+            self.viewport_w,
+            self.viewport_h,
             self.show_terrain,
         );
 
@@ -157,8 +186,44 @@ impl AppController {
         window.set_waypoints(ModelRc::new(VecModel::from(items)));
     }
 
+    fn sync_overlay(&mut self) {
+        let inputs = OverlayInputs {
+            camera: self.camera,
+            dimension: self.dimension,
+            width: self.viewport_w,
+            height: self.viewport_h,
+            players: self.sync.players.clone(),
+            waypoints: self.settings.waypoints.clone(),
+        };
+        if self.overlay_inputs.as_ref() == Some(&inputs) {
+            return;
+        }
+        let frame = compose_overlay(
+            &inputs.camera,
+            inputs.dimension,
+            &inputs.players,
+            &inputs.waypoints,
+            inputs.width,
+            inputs.height,
+        );
+        let pixel_buffer = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+            &frame.pixels,
+            frame.width,
+            frame.height,
+        );
+        self.overlay_image = Image::from_rgba8(pixel_buffer);
+        self.overlay_inputs = Some(inputs);
+    }
+
+    /// Recompõe a camada de overlay somente se as entradas mudaram.
+    fn refresh_overlay(&mut self, window: &MainWindow) {
+        self.sync_overlay();
+        window.set_overlay_image(self.overlay_image.clone());
+    }
+
     fn sync_ui(&mut self, window: &MainWindow) {
         window.set_map_image(self.render_viewport());
+        self.refresh_overlay(window);
         window.set_coords_text(
             format!(
                 "X: {:.0}  Z: {:.0}",
@@ -229,6 +294,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let mut state = ctrl.borrow_mut();
             if state.dimension != dim {
                 state.dimension = dim;
+                state.pinch_anchor = None;
                 state.queue.clear_pending();
             }
             if let Some(win) = handle.upgrade() {
@@ -268,6 +334,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
         window.on_recenter(move || {
             let mut state = ctrl.borrow_mut();
             state.camera = Camera::default();
+            state.pinch_anchor = None;
             if let Some(win) = handle.upgrade() {
                 state.sync_ui(&win);
             }
@@ -286,6 +353,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
                 let _ = state.settings_store.save(&state.settings);
                 state.cache.clear();
                 state.queue.clear_pending();
+                state.pinch_anchor = None;
                 if let Some(win) = handle.upgrade() {
                     state.sync_ui(&win);
                 }
@@ -331,6 +399,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let _ = state.settings_store.save(&state.settings);
             if let Some(win) = handle.upgrade() {
                 state.sync_waypoints(&win);
+                state.refresh_overlay(&win);
             }
         });
     }
@@ -345,12 +414,13 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let _ = state.settings_store.save(&state.settings);
             if let Some(win) = handle.upgrade() {
                 state.sync_waypoints(&win);
+                state.refresh_overlay(&win);
             }
         });
     }
 
     {
-        let ctrl = controller;
+        let ctrl = controller.clone();
         let handle = window.as_weak();
         window.on_focus_waypoint(move |id| {
             let mut state = ctrl.borrow_mut();
@@ -371,6 +441,71 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
                 win.set_active_tab(0);
                 state.sync_ui(&win);
             }
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        let handle = window.as_weak();
+        window.on_viewport_resized(move |width, height| {
+            let (Some(width), Some(height)) = (viewport_dim(width), viewport_dim(height)) else {
+                return;
+            };
+            let mut guard = ctrl.borrow_mut();
+            let state = &mut *guard;
+            if state.viewport_w == width && state.viewport_h == height {
+                return;
+            }
+            state.viewport_w = width;
+            state.viewport_h = height;
+            state.pinch_anchor = None;
+            if let Some(win) = handle.upgrade() {
+                state.sync_ui(&win);
+            }
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        window.on_pinch_start(move |x, y| {
+            let mut guard = ctrl.borrow_mut();
+            let state = &mut *guard;
+            state.pinch_anchor = Some(state.camera.begin_pinch(
+                f64::from(x),
+                f64::from(y),
+                f64::from(state.viewport_w),
+                f64::from(state.viewport_h),
+            ));
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        let handle = window.as_weak();
+        window.on_pinch_update(move |scale, x, y| {
+            let mut guard = ctrl.borrow_mut();
+            let state = &mut *guard;
+            let Some(anchor) = state.pinch_anchor else {
+                return;
+            };
+            state.camera.apply_pinch(
+                &anchor,
+                f64::from(scale),
+                f64::from(x),
+                f64::from(y),
+                f64::from(state.viewport_w),
+                f64::from(state.viewport_h),
+            );
+            if let Some(win) = handle.upgrade() {
+                state.sync_ui(&win);
+            }
+        });
+    }
+
+    {
+        let ctrl = controller.clone();
+        window.on_pinch_end(move || {
+            ctrl.borrow_mut().pinch_anchor = None;
         });
     }
 
