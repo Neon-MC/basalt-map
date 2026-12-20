@@ -35,3 +35,7 @@ Thumbs.db
 # Runtime cache / data
 /data/
 /cache/
+
+# Experimentos locais
+/.cache/
+experiments/worldgen-probe/target/

@@ -1,0 +1,15 @@
+[package]
+name = "worldgen-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Crate de experimento, fora do workspace principal: a dependência aponta para um
+# clone do basalt-bds-software baixado pelo workflow manual.
+[workspace]
+
+[dependencies]
+basalt-worldgen = { path = "../../.cache/basalt-bds-software/crates/basalt-worldgen" }
+
+[profile.release]
+debug = false
