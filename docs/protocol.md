@@ -83,3 +83,14 @@ Keepalive periódico:
 - Em Rust, tokens são sempre encapsulados em `AuthToken`, cuja implementação de `Debug` imprime `AuthToken([REDACTED])`.
 - Nunca grave tokens em commits, logs ou crash reports.
 - Em produção no Android, o armazenamento definitivo deverá usar o **Android Keystore** (substituindo o campo em arquivo JSON do `FileSettingsStore` inicial).
+
+## Regras de sessão e limites (ADR 0007)
+
+- **Cursor (`since_timestamp_ms`):** o app envia no `hello` o maior `updated_at_ms` de delta já aplicado; na primeira conexão o campo é omitido. O servidor deve reenviar deltas com `updated_at_ms` maior que o cursor.
+- **Ordem:** deltas valem por LWW em `(dimension, pos)`; vence o maior `updated_at_ms` e empate é ignorado. A ordem de chegada não importa.
+- **Lote:** no máximo **1024 deltas** por `delta_batch`. Acima disso o app rejeita com `BatchTooLarge` e encerra a sessão.
+- **Quadro:** no máximo **1 MiB** por mensagem JSON. Acima disso o app rejeita com `FrameTooLarge` e encerra a sessão.
+- **Heartbeat:** o servidor envia `heartbeat` a cada ~15 s. O app tolera até 45 s sem nenhuma mensagem; depois disso considera a sessão morta e reconecta.
+- **Reconexão:** backoff exponencial de 1 s, dobrando até o teto de 30 s; o primeiro `world_info` ou `heartbeat` recebido zera o contador.
+- **Troca de mundo:** um novo `world_info` com seed diferente faz o app descartar deltas, tiles sujos, jogadores e cursor antes de aplicar os dados novos.
+- **Erro de decodificação:** a primeira mensagem inválida encerra a sessão e agenda reconexão; mensagens não são ignoradas em silêncio.

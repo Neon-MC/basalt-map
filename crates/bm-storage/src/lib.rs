@@ -107,11 +107,13 @@ pub struct InMemoryDeltaStore {
 }
 
 impl InMemoryDeltaStore {
-    /// Aplica um delta apenas se ele for mais novo (ou igual) ao já registrado.
+    /// Aplica um delta apenas se ele for mais novo que o já registrado (LWW).
+    ///
+    /// Empates no mesmo `updated_at_ms` são ignorados (ADR 0007).
     pub fn upsert(&mut self, delta: BlockDelta) -> bool {
         let key = (delta.dimension, delta.pos);
         if let Some(existing) = self.entries.get(&key) {
-            if delta.updated_at_ms < existing.updated_at_ms {
+            if delta.updated_at_ms <= existing.updated_at_ms {
                 return false;
             }
         }
@@ -230,6 +232,14 @@ mod tests {
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].block_id, "minecraft:dirt");
         assert_eq!(store.last_timestamp_ms(), Some(200));
+        assert!(!store.upsert(BlockDelta {
+            dimension: Dimension::Overworld,
+            pos,
+            block_id: "minecraft:stone".to_string(),
+            updated_at_ms: 200,
+        }));
+        let found = store.for_tile(Dimension::Overworld, pos.tile());
+        assert_eq!(found[0].block_id, "minecraft:dirt");
     }
 
     #[test]

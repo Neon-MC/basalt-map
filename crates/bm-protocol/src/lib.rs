@@ -15,6 +15,12 @@ use thiserror::Error;
 /// Versão atual do protocolo JSON.
 pub const PROTOCOL_VERSION: u16 = 1;
 
+/// Quantidade máxima de deltas aceita em uma única mensagem `delta_batch`.
+pub const MAX_DELTAS_PER_BATCH: usize = 1024;
+
+/// Tamanho máximo, em bytes, de um quadro JSON recebido ou enviado.
+pub const MAX_FRAME_BYTES: usize = 1024 * 1024;
+
 /// Erros de codificação, versão ou validação do protocolo.
 #[derive(Debug, Error)]
 pub enum ProtocolError {
@@ -29,6 +35,24 @@ pub enum ProtocolError {
     /// Token vazio ou muito curto.
     #[error("token de autenticação inválido")]
     InvalidToken,
+
+    /// Lote com mais deltas do que o limite do protocolo.
+    #[error("lote grande demais: {found} deltas (máximo {max})")]
+    BatchTooLarge {
+        /// Quantidade recebida.
+        found: usize,
+        /// Limite permitido.
+        max: usize,
+    },
+
+    /// Quadro JSON acima do tamanho máximo.
+    #[error("quadro grande demais: {found} bytes (máximo {max})")]
+    FrameTooLarge {
+        /// Tamanho recebido.
+        found: usize,
+        /// Limite permitido.
+        max: usize,
+    },
 }
 
 /// Token de pareamento entre addon Basalt, relay e aplicativo.
@@ -135,11 +159,43 @@ pub enum ClientMessage {
     RequestSnapshot,
 }
 
-/// Decodifica e valida a versão de um envelope recebido em JSON.
+/// Valida limites de tamanho e de lote de uma carga útil do servidor.
+fn validate_server_payload(payload: &ServerMessage) -> Result<(), ProtocolError> {
+    match payload {
+        ServerMessage::DeltaBatch { deltas } if deltas.len() > MAX_DELTAS_PER_BATCH => {
+            Err(ProtocolError::BatchTooLarge {
+                found: deltas.len(),
+                max: MAX_DELTAS_PER_BATCH,
+            })
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Decodifica e valida a versão e os limites de um envelope recebido em JSON.
 pub fn decode_server_message(json: &str) -> Result<Envelope<ServerMessage>, ProtocolError> {
+    if json.len() > MAX_FRAME_BYTES {
+        return Err(ProtocolError::FrameTooLarge {
+            found: json.len(),
+            max: MAX_FRAME_BYTES,
+        });
+    }
     let envelope: Envelope<ServerMessage> = serde_json::from_str(json)?;
     envelope.validate()?;
+    validate_server_payload(&envelope.payload)?;
     Ok(envelope)
+}
+
+/// Codifica um envelope do app para envio, respeitando o tamanho máximo de quadro.
+pub fn encode_client_message(envelope: &Envelope<ClientMessage>) -> Result<String, ProtocolError> {
+    let raw = serde_json::to_string(envelope)?;
+    if raw.len() > MAX_FRAME_BYTES {
+        return Err(ProtocolError::FrameTooLarge {
+            found: raw.len(),
+            max: MAX_FRAME_BYTES,
+        });
+    }
+    Ok(raw)
 }
 
 #[cfg(test)]
@@ -178,6 +234,49 @@ mod tests {
         assert!(matches!(
             decode_server_message(raw),
             Err(ProtocolError::UnsupportedVersion(99))
+        ));
+    }
+
+    #[test]
+    fn encodes_client_hello_with_cursor() {
+        let token = AuthToken::parse("bm_secret_token_123456").unwrap();
+        let envelope = Envelope::new(
+            1_700_000_000_000,
+            ClientMessage::Hello {
+                token,
+                since_timestamp_ms: Some(42),
+            },
+        );
+        let raw = encode_client_message(&envelope).unwrap();
+        assert!(raw.contains(r#""type":"hello""#));
+        assert!(raw.contains(r#""since_timestamp_ms":42"#));
+    }
+
+    #[test]
+    fn rejects_batch_above_limit() {
+        use bm_core::BlockDelta;
+        let deltas = (0..=MAX_DELTAS_PER_BATCH)
+            .map(|i| BlockDelta {
+                dimension: Dimension::Overworld,
+                pos: BlockPos::new(i as i32, 64, 0),
+                block_id: "minecraft:stone".to_string(),
+                updated_at_ms: i as i64,
+            })
+            .collect();
+        let raw =
+            serde_json::to_string(&Envelope::new(1, ServerMessage::DeltaBatch { deltas })).unwrap();
+        assert!(matches!(
+            decode_server_message(&raw),
+            Err(ProtocolError::BatchTooLarge { .. })
+        ));
+    }
+
+    #[test]
+    fn rejects_frame_above_limit() {
+        let raw = " ".repeat(MAX_FRAME_BYTES + 1);
+        assert!(matches!(
+            decode_server_message(&raw),
+            Err(ProtocolError::FrameTooLarge { .. })
         ));
     }
 }
