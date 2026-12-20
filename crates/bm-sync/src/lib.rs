@@ -462,7 +462,7 @@ mod tests {
             other => panic!("esperado hello, veio {other:?}"),
         }
 
-        state.tick(&mut transport, &config, 100).unwrap();
+        state.send_hello(&mut transport, &config, 100).unwrap();
         let sent = transport.outgoing.last().unwrap();
         assert!(sent.contains(r#""type":"hello""#));
         assert!(sent.contains(r#""since_timestamp_ms":42"#));
