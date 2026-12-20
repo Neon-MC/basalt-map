@@ -66,3 +66,11 @@ cargo check -p bm-app --features desktop
 - Gesto de pinça com 2 dedos no `MapView` e desenho de pinos de jogadores/waypoints sobre o canvas.
 - `Android Keystore` para armazenamento seguro de tokens e passagem do `filesDir` via JNI.
 - Implementação do addon TypeScript em `addon/` adaptado para o protocolo `v1`.
+
+## 7. Equipe multiagente
+
+- Papéis e donos de pasta: Tech Lead (docs/, contratos), Worldgen (bm-worldgen), Sync & Protocolo (bm-protocol, bm-sync), Addon & Relay (addon/, relay/), UI & Mapa (bm-app, bm-map), Android/CI/QA (android/, .github/).
+- Cada agente trabalha em seu próprio worktree e branch curta; PR obrigatório; só o Tech Lead faz merge.
+- Mudança de contrato (bm-core, bm-protocol, grafo de dependência) exige ADR aprovado antes do código.
+- Compilação e testes só no GitHub Actions; o agente só considera a tarefa pronta com o PR verde (`gh pr checks`).
+- Quadro de tarefas em `docs/team/BOARD.md` ou GitHub Issues. Relatório curto ao fim de cada tarefa.
