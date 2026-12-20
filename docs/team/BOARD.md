@@ -4,16 +4,17 @@ Atualizado pelo Tech Lead. Uma linha por tarefa: dono, branch e status.
 Branch da tarefa: `feat/<escopo>`, `fix/<escopo>`, `docs/<escopo>` ou `chore/<escopo>`.
 Só o Tech Lead aprova e faz merge (`gh pr merge --squash`) depois do CI verde.
 
-## Em andamento — Sprint 0
+## Sprint 0 — concluído (ver `docs/team/SPRINT-0.md`)
 
-| Tarefa | Dono | Branch | Status | Bloqueio |
+| Tarefa | Dono | Branch / PR | Status | Bloqueio |
 |---|---|---|---|---|
-| Quadro da equipe e seção 7 do `AGENTS.md` | Tech Lead | `docs/team-board` | PR aberto | Nenhum |
-| Revisar CI, `android.yml` e wrapper do Gradle | Android, CI & QA | a definir | Análise | Nenhum |
-| ADR 0006: avaliar `basalt-worldgen` | Worldgen | a definir | Análise | Nenhum |
-| Viabilidade da API de plugins do Basalt | Addon & Relay | a definir | Análise | Nenhum |
-| Lacunas de `docs/protocol.md` vs `bm-protocol` | Sync & Protocolo | a definir | Análise | Nenhum |
-| Plano técnico de pinça e overlays | UI & Mapa | a definir | Análise | Nenhum |
+| Revisar CI, `android.yml` e wrapper do Gradle | Android, CI & QA | PRs #3 e #4 | CI verde e APK gerado; wrapper, `workflow_dispatch` e cache pendentes | Agente fora do ar (provedor) |
+| ADR 0006: avaliar `basalt-worldgen` | Worldgen | a definir | Análise parcial (tamanho, licença, dependências) | Agente fora do ar (provedor) |
+| Viabilidade da API de plugins do Basalt | Addon & Relay | relatório em `SPRINT-0.md` | Concluída pelo Tech Lead | Agente fora do ar (provedor) |
+| Lacunas de `docs/protocol.md` vs `bm-protocol` | Sync & Protocolo | relatório em `SPRINT-0.md` | Concluída pelo Tech Lead | Agente fora do ar (provedor) |
+| Plano técnico de pinça e overlays | UI & Mapa | relatório em `SPRINT-0.md` | Esboço pelo Tech Lead | Agente fora do ar (provedor) |
+
+Sprints 0 já integrados: PR #1 (board e regras), PR #2 (build da `main`), PR #3 e PR #4 (workflow Android).
 
 ## Planejado — Sprint 1 (depende de aprovação do Tech Lead)
 
