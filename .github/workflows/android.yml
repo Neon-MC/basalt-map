@@ -32,7 +32,15 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Cache cargo-ndk
+        id: cargo-ndk-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-ndk
+          key: ${{ runner.os }}-cargo-ndk-${{ hashFiles('**/Cargo.lock') }}
+
       - name: Install cargo-ndk
+        if: steps.cargo-ndk-cache.outputs.cache-hit != 'true'
         run: cargo install --locked cargo-ndk
 
       - name: Build Rust cdylib (arm64-v8a)
@@ -45,10 +53,13 @@ jobs:
           cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs \
             build --release -p bm-app --lib --no-default-features --features android
 
-      - name: Build Debug APK with Gradle
-        run: |
-          cd android
-          gradle assembleDebug
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Build Debug APK with Gradle wrapper
+        working-directory: android
+        run: ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
