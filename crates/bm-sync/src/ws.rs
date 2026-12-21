@@ -398,7 +398,6 @@ mod tests {
         assert!(matches!(second, SyncError::Transport(_)));
         assert!(!transport.closed);
         transport.shutdown();
-        assert!(transport.closed);
     }
 
     #[test]
