@@ -366,9 +366,10 @@ mod tests {
 
         // A thread reconecta sozinha e a mensagem enviada durante a queda é entregue.
         transport.send_raw("depois do fechamento").unwrap();
-        let echoed_after = poll_until(&mut transport, |result| {
-            matches!(result, Ok(Some(text)) if text == "depois do fechamento")
-        })
+        let echoed_after = poll_until(
+            &mut transport,
+            |result| matches!(result, Ok(Some(text)) if text == "depois do fechamento"),
+        )
         .unwrap();
         assert_eq!(echoed_after, "depois do fechamento");
         assert!(connections.load(Ordering::SeqCst) >= 2);

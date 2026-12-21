@@ -597,7 +597,9 @@ mod tests {
         state.poll_all(&mut transport, &config, 1_010).unwrap();
         assert_eq!(state.last_delta_timestamp_ms, Some(42));
 
-        transport.errors.push_back("conexão encerrada pelo servidor".to_string());
+        transport
+            .errors
+            .push_back("conexão encerrada pelo servidor".to_string());
         let err = state.poll_all(&mut transport, &config, 2_000).unwrap_err();
         assert!(matches!(err, SyncError::Transport(_)));
         assert!(matches!(state.connection, ConnectionState::Error(_)));
@@ -613,7 +615,9 @@ mod tests {
 
         // A resposta reencontra a sessão, avança o cursor e zera o backoff.
         transport.incoming.push_back(world_info(3_050, 5));
-        transport.incoming.push_back(batch(3_100, vec![delta(301, "minecraft:dirt", 50)]));
+        transport
+            .incoming
+            .push_back(batch(3_100, vec![delta(301, "minecraft:dirt", 50)]));
         state.poll_all(&mut transport, &config, 3_100).unwrap();
         assert_eq!(state.connection, ConnectionState::Connected);
         assert_eq!(state.last_delta_timestamp_ms, Some(50));
@@ -635,7 +639,9 @@ mod tests {
         ]);
         state.poll_all(&mut transport, &config, 5).unwrap();
 
-        let tile = state.deltas.for_tile(Dimension::Overworld, TilePos::new(1, -1));
+        let tile = state
+            .deltas
+            .for_tile(Dimension::Overworld, TilePos::new(1, -1));
         assert_eq!(tile.len(), 2);
         let first = tile.iter().find(|d| d.pos.x == 300).unwrap();
         assert_eq!(first.block_id, "minecraft:dirt");
