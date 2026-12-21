@@ -66,7 +66,6 @@ impl WorldGenerator for PlaceholderWorldGenerator {
     }
 }
 
-
 /// Esqueleto do amostrador 2D Bedrock, disponível somente com `basalt-2d`.
 ///
 /// A implementação real do ruído e dos biomas ainda não foi portada. Este tipo
@@ -92,7 +91,7 @@ mod tests {
     fn basalt_2d_prototype_reference_mapping_is_sane() {
         let sample = Basalt2dPrototype.sample_surface(Seed(123456789), Dimension::Overworld, 0, 0);
         assert!((0..=u16::MAX).contains(&sample.biome_id));
-        assert!(( -64..=320).contains(&sample.height));
+        assert!((-64..=320).contains(&sample.height));
         assert_ne!(sample.base_color_rgba, 0);
     }
 
