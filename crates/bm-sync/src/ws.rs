@@ -146,9 +146,8 @@ fn run(
                 Either::Left((outgoing_message, _)) => match outgoing_message {
                     Some(text) => {
                         if let Err(err) = sink.send(Message::Text(text.into())).await {
-                            let _ = incoming.send(Incoming::Error(format!(
-                                "falha ao enviar: {err}"
-                            )));
+                            let _ =
+                                incoming.send(Incoming::Error(format!("falha ao enviar: {err}")));
                             return;
                         }
                     }
@@ -165,9 +164,8 @@ fn run(
                     }
                     Some(Ok(Message::Ping(payload))) => {
                         if let Err(err) = sink.send(Message::Pong(payload)).await {
-                            let _ = incoming.send(Incoming::Error(format!(
-                                "falha ao responder ping: {err}"
-                            )));
+                            let _ = incoming
+                                .send(Incoming::Error(format!("falha ao responder ping: {err}")));
                             return;
                         }
                     }
@@ -179,9 +177,7 @@ fn run(
                     }
                     Some(Ok(_)) => {}
                     Some(Err(err)) => {
-                        let _ = incoming.send(Incoming::Error(format!(
-                            "erro de WebSocket: {err}"
-                        )));
+                        let _ = incoming.send(Incoming::Error(format!("erro de WebSocket: {err}")));
                         return;
                     }
                 },
