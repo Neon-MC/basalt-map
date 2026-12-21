@@ -2,6 +2,17 @@ name: Android Build
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publicar o APK em GitHub Releases para teste manual em aparelho"
+        type: boolean
+        required: false
+        default: false
+      release_tag:
+        description: "Tag da release (obrigatória se publicar; ex.: android-test-20261221)"
+        type: string
+        required: false
+        default: ""
   pull_request:
     branches: [main]
     paths:
@@ -14,6 +25,9 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
   ANDROID_NDK_VERSION: "27.2.12479018"
@@ -23,6 +37,23 @@ jobs:
     name: Build APK (arm64-v8a)
     runs-on: ubuntu-latest
     steps:
+      - name: Validate manual release request
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+        shell: bash
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Publicação de APK só é permitida a partir da branch main."
+            exit 1
+          fi
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; then
+            echo "::error::release_tag inválida: use letras, números, ponto, hífen ou sublinhado (até 64 caracteres)."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
@@ -86,3 +117,59 @@ jobs:
         with:
           name: basalt-map-arm64-v8a-debug
           path: android/app/build/outputs/apk/debug/*.apk
+
+  publish-release:
+    name: Publish APK to GitHub Releases
+    needs: build-apk
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.publish_release == true &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: basalt-map-arm64-v8a-debug
+          path: dist
+
+      - name: Create prerelease with APK and checksum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release_tag }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find dist -maxdepth 1 -type f -name '*.apk' | sort)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "::error::Esperado exatamente um APK no artifact, encontrados ${#apks[@]}."
+            exit 1
+          fi
+          apk="dist/basalt-map-${TAG}-arm64-v8a-debug.apk"
+          mv "${apks[0]}" "$apk"
+          checksum="${apk}.sha256"
+          (cd dist && sha256sum "$(basename "$apk")" > "$(basename "$checksum")")
+
+          if gh api "repos/${REPO}/git/ref/tags/${TAG}" >/dev/null 2>&1 || \
+             gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "::error::Já existe tag ou release com o nome ${TAG}; escolha outra release_tag."
+            exit 1
+          fi
+
+          cat > notes.md <<EOF
+          APK de teste manual (debug, arm64-v8a), gerado a partir da branch main.
+
+          - Commit: \`${SHA}\`
+          - Workflow: ${RUN_URL}
+          - Integridade: use o arquivo \`.sha256\` para conferir o APK antes de instalar.
+
+          Este é um build de validação em aparelho, não uma versão estável.
+          EOF
+          gh release create "$TAG" --repo "$REPO" --target "$SHA" \
+            --title "APK de teste ${TAG}" --notes-file notes.md --prerelease \
+            "$apk" "$checksum"

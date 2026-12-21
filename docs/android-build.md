@@ -38,7 +38,23 @@ O APK será gerado em `android/app/build/outputs/apk/debug/`.
 
 ## Build automatizado no GitHub Actions
 
-O workflow [`.github/workflows/android.yml`](../.github/workflows/android.yml) executa exatamente esses passos via `workflow_dispatch` ou ao publicar uma tag `v*`, anexando o APK como artifact.
+O workflow [`.github/workflows/android.yml`](../.github/workflows/android.yml) executa exatamente esses passos em pull requests que tocam código Android/nativo, em tags `v*` e via `workflow_dispatch`. Nessas execuções automáticas o APK fica apenas como artifact do run, sem publicar nada.
+
+### Publicar um APK para teste manual em aparelho
+
+A publicação em **GitHub Releases** é opt-in e existe só para quando um APK precisa de validação manual em um Android real:
+
+1. Abra **Actions → Android Build → Run workflow**.
+2. Escolha a branch **`main`** (a publicação é recusada em qualquer outra branch).
+3. Marque **`publish_release`** e informe uma **`release_tag`** curta e única, por exemplo `android-test-20261221-pinca` (letras, números, `.`, `_` ou `-`, até 64 caracteres).
+4. Rode o workflow. Depois que o build e a verificação do APK passarem, o job `Publish APK to GitHub Releases` cria uma **prerelease** em **Releases** com:
+   - `basalt-map-<release_tag>-arm64-v8a-debug.apk`
+   - o `.sha256` correspondente
+   - commit, link do run e aviso de que é um build debug de validação.
+
+PRs, pushes para a `main` e tags `v*` nunca publicam em Releases. Se a tag já existir, o job de publicação falha sem sobrescrever nada; basta rodar de novo com outra `release_tag`. A permissão de escrita (`contents: write`) fica restrita ao job de publicação, enquanto o build continua com permissão somente de leitura.
+
+Para instalar no aparelho, baixe o APK na página da release, opcionalmente confira o SHA256 e habilite a instalação de fontes desconhecidas para o navegador/gerenciador de arquivos. O APK é debug, arm64-v8a e exige Android compatível com o `minSdk` do projeto.
 
 ## Próximos ajustes previstos para Android
 
