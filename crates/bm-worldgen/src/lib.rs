@@ -66,9 +66,34 @@ impl WorldGenerator for PlaceholderWorldGenerator {
     }
 }
 
+/// Esqueleto do amostrador 2D Bedrock, disponível somente com `basalt-2d`.
+///
+/// A implementação real do ruído e dos biomas ainda não foi portada. Este tipo
+/// mantém o contrato estável e expõe o ponto de integração para o protótipo.
+#[cfg(feature = "basalt-2d")]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Basalt2dPrototype;
+
+#[cfg(feature = "basalt-2d")]
+impl WorldGenerator for Basalt2dPrototype {
+    fn sample_surface(&self, seed: Seed, dimension: Dimension, x: i32, z: i32) -> SurfaceSample {
+        // Temporary reference mapping: deterministic and explicitly not Bedrock-faithful.
+        PlaceholderWorldGenerator.sample_surface(seed, dimension, x, z)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "basalt-2d")]
+    #[test]
+    fn basalt_2d_prototype_reference_mapping_is_sane() {
+        let sample = Basalt2dPrototype.sample_surface(Seed(123456789), Dimension::Overworld, 0, 0);
+        assert!((0..=u16::MAX).contains(&sample.biome_id));
+        assert!((-64..=320).contains(&sample.height));
+        assert_ne!(sample.base_color_rgba, 0);
+    }
 
     #[test]
     fn placeholder_generator_is_deterministic() {
