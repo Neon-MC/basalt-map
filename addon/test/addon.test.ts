@@ -166,11 +166,11 @@ test("DeltaBacklog guarda a versão mais nova por posição e filtra pelo cursor
   backlog.push(make(1, 5, "minecraft:bedrock"));
   assert.equal(backlog.since(0).find((d) => d.pos.x === 1)?.block_id, "minecraft:gold_block");
 
-  // Lotação descarta a posição inserida há mais tempo (posição 1, depois 2).
+  // Atualizar a posição 1 a torna a mais recente; na lotação sai a posição 2.
   backlog.push(make(3, 40, "minecraft:sand"));
   assert.deepEqual(
     backlog.since(0).map((d) => d.pos.x),
-    [2, 3],
+    [1, 3],
   );
 });
 
