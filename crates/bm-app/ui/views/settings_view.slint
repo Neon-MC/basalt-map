@@ -10,6 +10,7 @@ export component SettingsView inherits ScrollView {
 
     callback apply-seed(string);
     callback toggle-terrain(bool);
+    callback apply-connection(int, string, string);
 
     VerticalLayout {
         padding: Theme.space-lg;
@@ -59,6 +60,12 @@ export component SettingsView inherits ScrollView {
                     text <=> root.token-input;
                     input-type: password;
                     placeholder-text: "Cole o token do addon";
+                }
+
+                ActionButton {
+                    label: "Conectar / Salvar";
+                    active: true;
+                    clicked => { root.apply-connection(root.connection-mode, root.endpoint-input, root.token-input); }
                 }
             }
         }

@@ -31,7 +31,7 @@ bm-core.workspace = true
 bm-map.workspace = true
 bm-protocol.workspace = true
 bm-storage.workspace = true
-bm-sync.workspace = true
+bm-sync = { workspace = true, features = ["ws"] }
 bm-worldgen.workspace = true
 slint.workspace = true
 tracing.workspace = true
