@@ -347,11 +347,13 @@ impl SyncState {
 mod tests {
     use super::*;
     use bm_core::{BlockDelta, BlockPos};
+    use bm_protocol::{MAX_DELTAS_PER_BATCH, MAX_FRAME_BYTES};
     use std::collections::VecDeque;
 
     struct MockTransport {
         incoming: VecDeque<String>,
         outgoing: Vec<String>,
+        errors: VecDeque<String>,
         fail_send: bool,
     }
 
@@ -360,6 +362,7 @@ mod tests {
             Self {
                 incoming: messages.into_iter().collect(),
                 outgoing: Vec::new(),
+                errors: VecDeque::new(),
                 fail_send: false,
             }
         }
@@ -367,6 +370,9 @@ mod tests {
 
     impl SyncTransport for MockTransport {
         fn poll_raw(&mut self) -> Result<Option<String>, SyncError> {
+            if let Some(message) = self.errors.pop_front() {
+                return Err(SyncError::Transport(message));
+            }
             Ok(self.incoming.pop_front())
         }
 
@@ -577,5 +583,108 @@ mod tests {
         assert!(state.send_hello(&mut transport, &config, 500).is_err());
         assert!(matches!(state.connection, ConnectionState::Error(_)));
         assert_eq!(state.next_retry_at_ms, Some(1_500));
+    }
+
+    #[test]
+    fn transport_error_schedules_retry_and_hello_resends_cursor() {
+        let mut state = SyncState::default();
+        let mut config = test_config();
+        config.reconnect_initial_ms = 1_000;
+        let mut transport = MockTransport::with([
+            world_info(1_000, 5),
+            batch(1_010, vec![delta(300, "minecraft:stone", 42)]),
+        ]);
+        state.poll_all(&mut transport, &config, 1_010).unwrap();
+        assert_eq!(state.last_delta_timestamp_ms, Some(42));
+
+        transport.errors.push_back("conexão encerrada pelo servidor".to_string());
+        let err = state.poll_all(&mut transport, &config, 2_000).unwrap_err();
+        assert!(matches!(err, SyncError::Transport(_)));
+        assert!(matches!(state.connection, ConnectionState::Error(_)));
+        assert_eq!(state.next_retry_at_ms, Some(3_000));
+
+        // Antes da hora não reenvia; na hora, manda hello com o cursor salvo.
+        state.tick(&mut transport, &config, 2_999).unwrap();
+        assert!(transport.outgoing.is_empty());
+        state.tick(&mut transport, &config, 3_000).unwrap();
+        let hello = transport.outgoing.last().unwrap();
+        assert!(hello.contains(r#""type":"hello""#));
+        assert!(hello.contains(r#""since_timestamp_ms":42"#));
+
+        // A resposta reencontra a sessão, avança o cursor e zera o backoff.
+        transport.incoming.push_back(world_info(3_050, 5));
+        transport.incoming.push_back(batch(3_100, vec![delta(301, "minecraft:dirt", 50)]));
+        state.poll_all(&mut transport, &config, 3_100).unwrap();
+        assert_eq!(state.connection, ConnectionState::Connected);
+        assert_eq!(state.last_delta_timestamp_ms, Some(50));
+        assert_eq!(state.reconnect_attempts, 0);
+        assert_eq!(state.next_retry_at_ms, None);
+        assert!(!format!("{state:?}").contains("bm_secret_token_123456"));
+    }
+
+    #[test]
+    fn out_of_order_deltas_keep_the_latest_timestamp() {
+        let mut state = SyncState::default();
+        let config = test_config();
+        let mut transport = MockTransport::with([
+            world_info(1, 5),
+            batch(2, vec![delta(300, "minecraft:dirt", 100)]),
+            batch(3, vec![delta(300, "minecraft:stone", 50)]),
+            batch(4, vec![delta(301, "minecraft:stone", 50)]),
+            batch(5, vec![delta(301, "minecraft:diamond_block", 120)]),
+        ]);
+        state.poll_all(&mut transport, &config, 5).unwrap();
+
+        let tile = state.deltas.for_tile(Dimension::Overworld, TilePos::new(1, -1));
+        assert_eq!(tile.len(), 2);
+        let first = tile.iter().find(|d| d.pos.x == 300).unwrap();
+        assert_eq!(first.block_id, "minecraft:dirt");
+        assert_eq!(first.updated_at_ms, 100);
+        let second = tile.iter().find(|d| d.pos.x == 301).unwrap();
+        assert_eq!(second.block_id, "minecraft:diamond_block");
+        assert_eq!(second.updated_at_ms, 120);
+        assert_eq!(state.last_delta_timestamp_ms, Some(120));
+    }
+
+    #[test]
+    fn short_token_is_rejected_before_any_connection() {
+        assert!(AuthToken::parse("curto").is_err());
+        assert!(AuthToken::parse("").is_err());
+        let token = AuthToken::parse("bm_secret_token_123456").unwrap();
+        assert_eq!(format!("{token:?}"), "AuthToken([REDACTED])");
+    }
+
+    #[test]
+    fn oversized_batch_is_rejected_and_schedules_retry() {
+        let mut state = SyncState::default();
+        let config = test_config();
+        let deltas: Vec<BlockDelta> = (0..=MAX_DELTAS_PER_BATCH)
+            .map(|i| delta(i as i32, "minecraft:stone", 10))
+            .collect();
+        let mut transport = MockTransport::with([batch(1, deltas), world_info(2, 5)]);
+        let result = state.poll_all(&mut transport, &config, 100);
+        assert!(matches!(
+            result,
+            Err(SyncError::Protocol(ProtocolError::BatchTooLarge { .. }))
+        ));
+        assert!(matches!(state.connection, ConnectionState::Error(_)));
+        assert_eq!(state.next_retry_at_ms, Some(1_100));
+        assert_eq!(transport.incoming.len(), 1);
+        assert!(state.deltas.is_empty());
+    }
+
+    #[test]
+    fn oversized_frame_is_rejected_and_schedules_retry() {
+        let mut state = SyncState::default();
+        let config = test_config();
+        let raw = " ".repeat(MAX_FRAME_BYTES + 1);
+        let mut transport = MockTransport::with([raw]);
+        let result = state.poll_all(&mut transport, &config, 50);
+        assert!(matches!(
+            result,
+            Err(SyncError::Protocol(ProtocolError::FrameTooLarge { .. }))
+        ));
+        assert!(matches!(state.connection, ConnectionState::Error(_)));
+        assert_eq!(state.next_retry_at_ms, Some(1_050));
     }
 }
