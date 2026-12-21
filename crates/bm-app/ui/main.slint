@@ -1,11 +1,11 @@
 import { Theme } from "theme.slint";
 import { NavTab } from "components/primitives.slint";
 import { MapView } from "views/map_view.slint";
-import { PlayersView } from "views/players_view.slint";
+import { PlayerItem, PlayersView } from "views/players_view.slint";
 import { WaypointItem, WaypointsView } from "views/waypoints_view.slint";
 import { SettingsView } from "views/settings_view.slint";
 
-export { WaypointItem }
+export { PlayerItem, WaypointItem }
 
 export component MainWindow inherits Window {
     title: "Basalt Map";
@@ -20,6 +20,10 @@ export component MainWindow inherits Window {
     in property <int> active-dimension: 0;
     in property <string> status-text: "Offline (seed local)";
     in property <[WaypointItem]> waypoints: [];
+    in property <[PlayerItem]> players: [];
+    in-out property <string> endpoint-input: "";
+    in-out property <string> token-input: "";
+    in-out property <int> connection-mode: 0;
     in-out property <string> seed-input: "0";
     in-out property <int> active-tab: 0;
 
@@ -33,6 +37,7 @@ export component MainWindow inherits Window {
     callback viewport-resized(float, float);
     callback apply-seed(string);
     callback toggle-terrain(bool);
+    callback apply-connection(int, string, string);
     callback add-waypoint(string, string, string);
     callback remove-waypoint(string);
     callback focus-waypoint(string);
@@ -64,6 +69,7 @@ export component MainWindow inherits Window {
             if root.active-tab == 1: PlayersView {
                 width: 100%;
                 height: 100%;
+                players: root.players;
             }
 
             if root.active-tab == 2: WaypointsView {
@@ -79,8 +85,12 @@ export component MainWindow inherits Window {
                 width: 100%;
                 height: 100%;
                 seed-input <=> root.seed-input;
+                endpoint-input <=> root.endpoint-input;
+                token-input <=> root.token-input;
+                connection-mode <=> root.connection-mode;
                 apply-seed(raw) => { root.apply-seed(raw); }
                 toggle-terrain(enabled) => { root.toggle-terrain(enabled); }
+                apply-connection(mode, endpoint, token) => { root.apply-connection(mode, endpoint, token); }
             }
         }
 

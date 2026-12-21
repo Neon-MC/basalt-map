@@ -2,7 +2,15 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { AppCard } from "../components/primitives.slint";
 
+export struct PlayerItem {
+    id: string,
+    name: string,
+    dimension: string,
+    coords: string,
+}
+
 export component PlayersView inherits ScrollView {
+    in property <[PlayerItem]> players: [];
     VerticalLayout {
         padding: Theme.space-lg;
         spacing: Theme.space-md;
@@ -14,7 +22,7 @@ export component PlayersView inherits ScrollView {
             font-weight: 700;
         }
 
-        AppCard {
+        if root.players.length == 0: AppCard {
             VerticalLayout {
                 padding: Theme.space-lg;
                 spacing: 6px;
@@ -30,6 +38,24 @@ export component PlayersView inherits ScrollView {
                     color: Theme.text-muted;
                     font-size: 12px;
                     wrap: word-wrap;
+                }
+            }
+        }
+
+        for player in root.players: AppCard {
+            VerticalLayout {
+                padding: Theme.space-md;
+                spacing: 3px;
+                Text {
+                    text: player.name;
+                    color: Theme.text;
+                    font-size: 14px;
+                    font-weight: 600;
+                }
+                Text {
+                    text: player.dimension + " · " + player.coords;
+                    color: Theme.text-muted;
+                    font-size: 12px;
                 }
             }
         }
