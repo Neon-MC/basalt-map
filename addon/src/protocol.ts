@@ -109,8 +109,18 @@ export function encodeHeartbeat(nowMs: number): string {
   );
 }
 
-/** Interpreta uma mensagem recebida do relay (hello/request_snapshot do app). */
-export function parseClientRequest(raw: string): "resend" | null {
+/** Pedido válido vindo do app/relay para o addon. */
+export type ClientRequest =
+  | { kind: "hello"; sinceTimestampMs: number | null }
+  | { kind: "request_snapshot" };
+
+/**
+ * Valida e interpreta uma mensagem recebida do relay (hello/request_snapshot do app).
+ *
+ * Devolve `null` para versão diferente de 1, token ausente/curto, cursor inválido
+ * ou qualquer outro tipo de mensagem.
+ */
+export function parseClientRequest(raw: string): ClientRequest | null {
   let value: unknown;
   try {
     value = JSON.parse(raw);
@@ -120,10 +130,34 @@ export function parseClientRequest(raw: string): "resend" | null {
   if (typeof value !== "object" || value === null) {
     return null;
   }
-  const payload = (value as { payload?: unknown }).payload;
+  const envelope = value as { version?: unknown; payload?: unknown };
+  if (envelope.version !== PROTOCOL_VERSION) {
+    return null;
+  }
+  const payload = envelope.payload;
   if (typeof payload !== "object" || payload === null) {
     return null;
   }
-  const type = (payload as { type?: unknown }).type;
-  return type === "hello" || type === "request_snapshot" ? "resend" : null;
+  const message = payload as {
+    type?: unknown;
+    token?: unknown;
+    since_timestamp_ms?: unknown;
+  };
+  if (message.type === "request_snapshot") {
+    return { kind: "request_snapshot" };
+  }
+  if (message.type !== "hello") {
+    return null;
+  }
+  if (typeof message.token !== "string" || message.token.length < MIN_TOKEN_LENGTH) {
+    return null;
+  }
+  const since = message.since_timestamp_ms;
+  if (since === undefined || since === null) {
+    return { kind: "hello", sinceTimestampMs: null };
+  }
+  if (typeof since !== "number" || !Number.isFinite(since) || since < 0) {
+    return null;
+  }
+  return { kind: "hello", sinceTimestampMs: Math.trunc(since) };
 }

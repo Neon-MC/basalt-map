@@ -12,7 +12,7 @@ import {
   type BlockDelta,
   type PlayerSnapshotEntry,
 } from "./protocol.ts";
-import { DeltaQueue } from "./queue.ts";
+import { chunkDeltas, DeltaBacklog, DeltaQueue } from "./queue.ts";
 
 /** Ajuste local do addon. Nunca commite um token real. */
 export const CONFIG = {
@@ -32,6 +32,7 @@ const TICK_TICKS = 20; // 1 s
 const tickIntervalMs = TICK_TICKS * 50;
 
 const queue = new DeltaQueue(CONFIG.queueCapacity);
+const backlog = new DeltaBacklog(CONFIG.queueCapacity);
 let socket: WebSocket | null = null;
 let seedLiteral: string | null = null;
 let lastOpenAt = 0;
@@ -105,6 +106,19 @@ function pushDelta(dimension: string, pos: { x: number; y: number; z: number }, 
     updated_at_ms: now(),
   };
   queue.push(delta);
+  backlog.push(delta);
+}
+
+/** Reenvia o estado combinado com o pedido: world_info, snapshot e deltas após o cursor. */
+function resendState(sinceTimestampMs: number | null): void {
+  sendWorldInfo();
+  send(encodePlayerSnapshot(snapshotPlayers(), now()));
+  if (sinceTimestampMs === null) {
+    return;
+  }
+  for (const chunk of chunkDeltas(backlog.since(sinceTimestampMs), MAX_DELTAS_PER_BATCH)) {
+    send(encodeDeltaBatch(chunk, now()));
+  }
 }
 
 function registerBlockEvents(): void {
@@ -113,7 +127,9 @@ function registerBlockEvents(): void {
     pushDelta(event.dimension.id, event.block.location, event.block.typeId);
   });
   events.playerBreakBlock.subscribe((event) => {
-    pushDelta(event.dimension.id, event.block.location, event.block.typeId);
+    // Depois de quebrar, a posição fica vazia; as typings completas expõem o bloco
+    // original em brokenBlockPermutation, que o subset local não declara.
+    pushDelta(event.dimension.id, event.block.location, "minecraft:air");
   });
   events.blockExplode.subscribe((event) => {
     pushDelta(event.dimension.id, event.block.location, event.block.typeId);
@@ -183,13 +199,18 @@ function connect(at: number): void {
       }
     };
     ws.onmessage = (event) => {
-      if (parseClientRequest(event.data) === "resend") {
-        try {
-          sendWorldInfo();
-          send(encodePlayerSnapshot(snapshotPlayers(), now()));
-        } catch (error) {
-          console.warn(`[basalt-map] falha ao reenviar snapshot: ${String(error)}`);
+      const request = parseClientRequest(event.data);
+      if (request === null) {
+        return;
+      }
+      try {
+        if (request.kind === "hello") {
+          resendState(request.sinceTimestampMs);
+        } else {
+          resendState(null);
         }
+      } catch (error) {
+        console.warn(`[basalt-map] falha ao reenviar estado: ${String(error)}`);
       }
     };
     ws.onclose = () => {
