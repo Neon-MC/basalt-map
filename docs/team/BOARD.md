@@ -28,7 +28,21 @@ Sprints 0 já integrados: PR #1 (board e regras), PR #2 (build da `main`), PR #3
 
 Notas:
 - Contrato de sync e de pinça/overlays: ADRs 0007 e 0008 (PR #7).
-- `main` protegida: PR obrigatório, checks `Rust Core (fmt, clippy, test)`, `Slint Desktop Check` e `Addon TypeScript Check` verdes, sem force push nem exclusão.
+- `main` protegida: PR obrigatório, checks `Rust Core (fmt, clippy, test)`, `Slint Desktop Check`, `Addon TypeScript Check` e `bm-sync WebSocket Integration Tests` verdes, sem force push nem exclusão.
+
+## Sprint 2 — concluído
+
+| Tarefa | Dono | Branch / PR | Status | Pendência |
+|---|---|---|---|---|
+| Protótipo 2D do worldgen atrás de feature flag `basalt-2d` | Worldgen | PR #16 | Integrado; CI verde (esqueleto placeholder + números na ADR 0006) | Porte real do algoritmo Bedrock e medição em ARM/Android |
+| Reconexão do WebSocket com backoff 1–30 s e testes de limites | Sync & Protocolo / Tech Lead | PR #18 | Integrado; CI verde (retry com hello/cursor, LWW fora de ordem, token curto, lote >1024 e quadro >1 MiB) | Heartbeat de rede do app e validação WSS em aparelho real |
+| UI ligada ao `SyncState` real em thread de sync | UI & Mapa | PR #19 | Integrado; CI verde (status, jogadores, dimensão, seed, deltas e configurações) | Token ainda em settings; Keystore e gesto em aparelho real pendentes |
+| Validação do APK no CI e job dedicado de ws | Android, CI & QA | PR #17 | Integrado; CI verde (`unzip -l` + `aapt dump badging`, `bm-sync WebSocket Integration Tests`) | Teste em aparelho real |
+| Backlog por cursor, validação de hello e eventos de bloco no addon | Addon & Relay / Tech Lead | PR #20 | Integrado; CI verde (`DeltaBacklog` 4096, lotes de 1024, `playerBreakBlock` → `air`) | Validar no Basalt/BDS real; bloco original de break fora do subset de typings |
+
+Notas:
+- Proteção da `main` agora exige também `bm-sync WebSocket Integration Tests`; `Build APK (arm64-v8a)` roda em PRs que tocam `crates/`, `android/`, `Cargo.*` ou o workflow Android.
+- Itens de Sprint 2 sem código de produção do Worldgen: ver pendências acima.
 
 ## Regras
 
