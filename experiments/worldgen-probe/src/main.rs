@@ -46,7 +46,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             (x, z, height).hash(&mut height_hash);
         }
     }
-    let surfaces = u64::from(size) * u64::from(size);
+    let size_u64 = u64::try_from(size).map_err(|_| "size precisa ser positivo")?;
+    let surfaces = size_u64 * size_u64;
     let surface_ms = start.elapsed().as_secs_f64() * 1000.0;
 
     let mut biome_hash = DefaultHasher::new();
