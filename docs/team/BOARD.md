@@ -8,23 +8,27 @@ Só o Tech Lead aprova e faz merge (`gh pr merge --squash`) depois do CI verde.
 
 | Tarefa | Dono | Branch / PR | Status | Bloqueio |
 |---|---|---|---|---|
-| Revisar CI, `android.yml` e wrapper do Gradle | Android, CI & QA | PRs #3 e #4 | CI verde e APK gerado; wrapper, `workflow_dispatch` e cache pendentes | Agente fora do ar (provedor) |
-| ADR 0006: avaliar `basalt-worldgen` | Worldgen | a definir | Análise parcial (tamanho, licença, dependências) | Agente fora do ar (provedor) |
-| Viabilidade da API de plugins do Basalt | Addon & Relay | relatório em `SPRINT-0.md` | Concluída pelo Tech Lead | Agente fora do ar (provedor) |
-| Lacunas de `docs/protocol.md` vs `bm-protocol` | Sync & Protocolo | relatório em `SPRINT-0.md` | Concluída pelo Tech Lead | Agente fora do ar (provedor) |
-| Plano técnico de pinça e overlays | UI & Mapa | relatório em `SPRINT-0.md` | Esboço pelo Tech Lead | Agente fora do ar (provedor) |
+| Revisar CI, `android.yml` e wrapper do Gradle | Android, CI & QA | PRs #3, #4 e #9 | Concluída (wrapper, `workflow_dispatch`, cache e proteção da `main`) | Nenhum |
+| ADR 0006: avaliar `basalt-worldgen` | Worldgen | PR #6 | Concluída | Nenhum |
+| Viabilidade da API de plugins do Basalt | Addon & Relay | relatório em `SPRINT-0.md` | Concluída pelo Tech Lead | Nenhum |
+| Lacunas de `docs/protocol.md` vs `bm-protocol` | Sync & Protocolo | relatório em `SPRINT-0.md`, ADR 0007 (PR #7) | Concluída | Nenhum |
+| Plano técnico de pinça e overlays | UI & Mapa | relatório em `SPRINT-0.md`, ADR 0008 (PR #7) | Concluída | Nenhum |
 
 Sprints 0 já integrados: PR #1 (board e regras), PR #2 (build da `main`), PR #3 e PR #4 (workflow Android).
 
-## Planejado — Sprint 1 (depende de aprovação do Tech Lead)
+## Sprint 1 — em andamento
 
-| Tarefa | Dono | Branch | Status | Bloqueio |
+| Tarefa | Dono | Branch / PR | Status | Bloqueio |
 |---|---|---|---|---|
-| Transporte WebSocket + servidor falso nos testes | Sync & Protocolo | a definir | Planejado | Sprint 0 |
-| Esqueleto do addon com `world_info` e `heartbeat` | Addon & Relay | a definir | Planejado | Relatório de viabilidade |
-| Pinça de 2 dedos + overlays de jogadores e waypoints | UI & Mapa | a definir | Planejado | Sprint 0 |
-| Gradle wrapper + cache no CI | Android, CI & QA | a definir | Planejado | Sprint 0 |
-| Protótipo de bioma + altura atrás do trait | Worldgen | a definir | Planejado | ADR 0006 |
+| Transporte WebSocket/WSS atrás da feature `ws` | Sync & Protocolo | PR #13 | Integrado; CI verde | Ligar à sessão do `bm-app` e validar WSS em aparelho real |
+| Esqueleto do addon TypeScript e check no CI | Addon & Relay | PR #11 | Integrado; CI verde | Implementação do protocolo v1 pendente |
+| Pinça de 2 dedos e camada de overlays | UI & Mapa | PR #10 | Integrado; CI verde | Confirmar gesto em aparelho real |
+| Gradle wrapper, `workflow_dispatch` e cache | Android, CI & QA | PR #9 | Integrado; proteção da `main` ativada | Teste do APK em aparelho real |
+| Benchmark do `basalt-worldgen` | Worldgen | PR #6, PR #12, PR #14 | Probe 256×256 na `main` verde: 483,4 ms superfície, 102,5 ms bioma, pico de 24 MB | Decidir opção do ADR 0006; medir em ARM/Android real |
+
+Notas:
+- Contrato de sync e de pinça/overlays: ADRs 0007 e 0008 (PR #7).
+- `main` protegida: PR obrigatório, checks `Rust Core (fmt, clippy, test)`, `Slint Desktop Check` e `Addon TypeScript Check` verdes, sem force push nem exclusão.
 
 ## Regras
 
