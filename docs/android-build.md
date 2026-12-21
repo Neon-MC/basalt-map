@@ -12,14 +12,14 @@ O aplicativo usa **`NativeActivity`** (`android-activity` 0.6 via feature `slint
   ```sh
   cargo install --locked cargo-ndk
   ```
-- **JDK 17**, **Android SDK** (`platforms;android-35`, `build-tools;35.0.0`) e **NDK `27.2.12479018`**.
+- **JDK 17**, **Android SDK** (`platforms;android-35`, `build-tools;35.0.0`) e **NDK `30.0.16248370`**.
 - **Gradle** instalado (ou wrapper gerado via `gradle wrapper` em `android/`).
 
 ## Variáveis de ambiente
 
 ```sh
 export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
-export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/30.0.16248370"
 ```
 
 ## Compilar a biblioteca Rust e o APK
@@ -35,6 +35,8 @@ gradle assembleDebug
 ```
 
 O APK será gerado em `android/app/build/outputs/apk/debug/`.
+
+> **Compatibilidade de C++:** o backend Android do Slint usa Skia, cujas bibliotecas pré-compiladas do `skia-safe` 0.157 são geradas com o NDK 30 (clang 21). Use o mesmo NDK no build Rust para que `c++_static`/`libc++` forneçam símbolos como `std::__ndk1::__hash_memory`; com NDK 27 o `.so` fica com esse símbolo pendente e o app falha ao abrir com `UnsatisfiedLinkError`. O CI verifica com `llvm-nm` que não restam símbolos C++ (`_Z*`) indefinidos em `libbasalt_map_app.so`.
 
 ## Build automatizado no GitHub Actions
 
