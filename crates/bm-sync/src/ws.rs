@@ -356,7 +356,7 @@ mod tests {
         assert!(!echoed.contains("REDACTED"));
 
         transport.send_raw("bye").unwrap();
-        let closed = poll_until(&mut transport, |result| matches!(result, Err(_))).unwrap_err();
+        let closed = poll_until(&mut transport, |result| result.is_err()).unwrap_err();
         match closed {
             SyncError::Transport(message) => {
                 assert!(message.contains("encerrada pelo servidor"), "{message}");
@@ -385,7 +385,7 @@ mod tests {
         };
         let mut transport =
             WebSocketTransport::connect_with_backoff(format!("ws://{addr}/"), 20, 80).unwrap();
-        let first = poll_until(&mut transport, |result| matches!(result, Err(_))).unwrap_err();
+        let first = poll_until(&mut transport, |result| result.is_err()).unwrap_err();
         match first {
             SyncError::Transport(message) => {
                 assert!(message.contains("falha ao conectar"), "{message}");
@@ -394,7 +394,7 @@ mod tests {
         }
 
         // Não desiste após a primeira recusa: uma nova tentativa gera novo erro.
-        let second = poll_until(&mut transport, |result| matches!(result, Err(_))).unwrap_err();
+        let second = poll_until(&mut transport, |result| result.is_err()).unwrap_err();
         assert!(matches!(second, SyncError::Transport(_)));
         assert!(!transport.closed);
         transport.shutdown();
