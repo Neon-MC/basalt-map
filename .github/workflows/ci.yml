@@ -32,6 +32,12 @@ jobs:
       - name: Unit tests (core crates)
         run: cargo test --workspace --exclude bm-app
 
+      - name: Clippy (bm-sync WebSocket transport)
+        run: cargo clippy -p bm-sync --features ws --all-targets -- -D warnings
+
+      - name: Unit tests (bm-sync WebSocket transport)
+        run: cargo test -p bm-sync --features ws
+
   desktop-check:
     name: Slint Desktop Check
     runs-on: ubuntu-latest

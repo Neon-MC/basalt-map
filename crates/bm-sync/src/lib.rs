@@ -12,6 +12,11 @@ use bm_protocol::{
 use bm_storage::{ConnectionMode, InMemoryDeltaStore};
 use thiserror::Error;
 
+#[cfg(feature = "ws")]
+mod ws;
+#[cfg(feature = "ws")]
+pub use ws::WebSocketTransport;
+
 /// Intervalo esperado entre heartbeats do servidor, em milissegundos.
 pub const DEFAULT_HEARTBEAT_INTERVAL_MS: i64 = 15_000;
 /// Tempo sem nenhuma mensagem após o qual a sessão é considerada morta.
