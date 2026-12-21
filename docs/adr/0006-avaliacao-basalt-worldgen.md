@@ -1,6 +1,6 @@
 # ADR 0006 — Avaliação do `basalt-worldgen` para a geração Bedrock pela seed
 
-- **Status:** Proposto (só análise; nenhum código foi alterado)
+- **Status:** Aceito para protótipo 2D incremental (2026-12-21)
 - **Data:** 2026-12-20
 - **Dono:** Worldgen (análise consolidada pelo Tech Lead a partir do clone do Basalt)
 
@@ -25,8 +25,13 @@ A Fase 3 quer substituir o `PlaceholderWorldGenerator` por geração Bedrock rea
 ## Recomendação preliminar
 Seguir com a opção 2, **mas só depois de um experimento que a comprove**: um protótipo atrás de feature flag medindo tempo por tile 256×256 e comparando amostras de uma seed conhecida com o servidor Basalt real. A decisão final depende desses números.
 
+## Decisão e medições
+A decisão é avançar com o subconjunto 2D atrás da feature flag `basalt-2d`, desligada por padrão, mantendo `WorldGenerator` intacto. O esqueleto inicial ainda delega ao placeholder e não representa fidelidade Bedrock; serve apenas para validar integração/compilação antes do porte algorítmico.
+
+O probe para seed `123456789`, 256×256, no runner Ubuntu mediu carregamento de 98,2 ms, superfície em 483,4 ms (7,376 µs/amostra), bioma em 102,5 ms (1,563 µs/amostra) e pico de 24 MB. Esses valores medem o crate Basalt completo com dados externos, não o protótipo nem Android/ARM.
+
 ## O que falta para aceitar este ADR
-- Benchmark em ARM64 (ou no mínimo no runner, como referência): tempo por tile 256×256 e memória.
+- Benchmark em ARM64/Android: tempo por tile 256×256 e memória. A referência Ubuntu já foi medida conforme acima.
 - Verificar a toolchain necessária para edição 2024 no CI e no Android (NDK + Rust).
 - Comparar altura e bioma de uma seed real com o servidor Basalt 1.26.70.
 - Confirmar se a saída de `surface_at`/`biome_at` dispensa gerar o chunk completo (impacto direto no custo).

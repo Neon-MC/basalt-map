@@ -17,3 +17,7 @@ Este documento registra os projetos analisados durante o planejamento do `basalt
 
 - Como o `basalt-map` é licenciado sob **`GPL-3.0-only`**, ele é compatível tanto com o uso gratuito do **Slint (GPLv3)** quanto com eventual adaptação de código **`GPL-3.0-only`** (`basalt-worldgen`) e **`MIT`** (`cubiomes`, `MCBEStructureFinder`).
 - Sempre preserve os avisos de copyright originais ao adaptar qualquer algoritmo ou código externo.
+
+## Adapted code and attribution
+
+No `basalt-worldgen` or `helix-bedrock/worldgen` source has been copied into this repository yet. The `basalt-2d` feature currently exposes only a placeholder-backed integration skeleton. Any future adapted files must retain their original Helix/Basalt copyright headers and GPL-3.0-only notices.
