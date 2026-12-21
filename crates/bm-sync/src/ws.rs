@@ -4,6 +4,7 @@
 //! canais em memória. TLS usa `rustls` (sem OpenSSL). Habilitado pela feature `ws`.
 
 use crate::{SyncError, SyncTransport};
+use futures_util::future::{select, Either};
 use futures_util::{SinkExt, StreamExt};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::thread::JoinHandle;
@@ -137,53 +138,53 @@ fn run(
         };
         let (mut sink, mut source) = stream.split();
         loop {
-            tokio::select! {
-                outgoing_message = outgoing.recv() => {
-                    match outgoing_message {
-                        Some(text) => {
-                            if let Err(err) = sink.send(Message::Text(text.into())).await {
-                                let _ = incoming.send(Incoming::Error(format!(
-                                    "falha ao enviar: {err}"
-                                )));
-                                return;
-                            }
-                        }
-                        None => {
-                            let _ = tokio::time::timeout(CLOSE_TIMEOUT, sink.close()).await;
-                            return;
-                        }
-                    }
-                }
-                incoming_message = source.next() => {
-                    match incoming_message {
-                        Some(Ok(Message::Text(text))) => {
-                            if incoming.send(Incoming::Text(text.to_string())).is_err() {
-                                return;
-                            }
-                        }
-                        Some(Ok(Message::Ping(payload))) => {
-                            if let Err(err) = sink.send(Message::Pong(payload)).await {
-                                let _ = incoming.send(Incoming::Error(format!(
-                                    "falha ao responder ping: {err}"
-                                )));
-                                return;
-                            }
-                        }
-                        Some(Ok(Message::Close(_))) | None => {
-                            let _ = incoming.send(Incoming::Error(
-                                "conexão encerrada pelo servidor".to_string(),
-                            ));
-                            return;
-                        }
-                        Some(Ok(_)) => {}
-                        Some(Err(err)) => {
+            // `recv` e `next` são cancel-safe: descartar o ramo que não completou
+            // não perde mensagem alguma.
+            let next_outgoing = Box::pin(outgoing.recv());
+            let next_incoming = Box::pin(source.next());
+            match select(next_outgoing, next_incoming).await {
+                Either::Left((outgoing_message, _)) => match outgoing_message {
+                    Some(text) => {
+                        if let Err(err) = sink.send(Message::Text(text.into())).await {
                             let _ = incoming.send(Incoming::Error(format!(
-                                "erro de WebSocket: {err}"
+                                "falha ao enviar: {err}"
                             )));
                             return;
                         }
                     }
-                }
+                    None => {
+                        let _ = tokio::time::timeout(CLOSE_TIMEOUT, sink.close()).await;
+                        return;
+                    }
+                },
+                Either::Right((incoming_message, _)) => match incoming_message {
+                    Some(Ok(Message::Text(text))) => {
+                        if incoming.send(Incoming::Text(text.to_string())).is_err() {
+                            return;
+                        }
+                    }
+                    Some(Ok(Message::Ping(payload))) => {
+                        if let Err(err) = sink.send(Message::Pong(payload)).await {
+                            let _ = incoming.send(Incoming::Error(format!(
+                                "falha ao responder ping: {err}"
+                            )));
+                            return;
+                        }
+                    }
+                    Some(Ok(Message::Close(_))) | None => {
+                        let _ = incoming.send(Incoming::Error(
+                            "conexão encerrada pelo servidor".to_string(),
+                        ));
+                        return;
+                    }
+                    Some(Ok(_)) => {}
+                    Some(Err(err)) => {
+                        let _ = incoming.send(Incoming::Error(format!(
+                            "erro de WebSocket: {err}"
+                        )));
+                        return;
+                    }
+                },
             }
         }
     });
@@ -272,7 +273,7 @@ mod tests {
         let raw = bm_protocol::encode_client_message(&hello).unwrap();
         transport.send_raw(&raw).unwrap();
 
-        let echoed = poll_until(&mut transport, Option::is_some).unwrap();
+        let echoed = poll_until(&mut transport, |result| matches!(result, Ok(Some(_)))).unwrap();
         assert_eq!(echoed, raw);
         assert!(!echoed.contains("REDACTED"));
 
