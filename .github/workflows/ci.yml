@@ -48,6 +48,24 @@ jobs:
       - name: Test WebSocket transport integration scenarios
         run: cargo test -p bm-sync --features ws
 
+  basalt-2d-check:
+    name: Basalt 2D Feature Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy (basalt-2d feature)
+        run: cargo clippy -p bm-worldgen --features basalt-2d --all-targets -- -D warnings
+
+      - name: Test basalt-2d feature
+        run: cargo test -p bm-worldgen --features basalt-2d
+
   desktop-check:
     name: Slint Desktop Check
     runs-on: ubuntu-latest
