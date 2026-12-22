@@ -12,8 +12,8 @@ pub fn prefetch_ring(visible: &[TilePos], ring: usize) -> Vec<TilePos> {
     let mut set = HashSet::new();
     for &pos in visible {
         for r in 1..=ring {
-            for tz in pos.z - r as i32 ..= pos.z + r as i32 {
-                for tx in pos.x - r as i32 ..= pos.x + r as i32 {
+            for tz in pos.z - r as i32..=pos.z + r as i32 {
+                for tx in pos.x - r as i32..=pos.x + r as i32 {
                     if tx == pos.x && tz == pos.z {
                         continue;
                     }
