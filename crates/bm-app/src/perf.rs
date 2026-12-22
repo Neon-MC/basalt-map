@@ -232,6 +232,7 @@ mod enabled {
 // FrameProbe reexportado apenas quando a feature perf-probe está ligada; em builds
 // sem a feature o alias no-op é usado.
 pub use enabled::FrameProbe;
+#[cfg(feature = "perf-probe")]
 pub use enabled::PerfProbe;
 
 #[cfg(not(feature = "perf-probe"))]
