@@ -1,6 +1,6 @@
 //! Funções auxiliares para anel de prefetch ao redor dos tiles visíveis.
 
-use crate::tile::TilePos;
+use bm_core::TilePos;
 use std::collections::HashSet;
 
 /// Retorna todos os tiles do anel de `ring` camadas ao redor dos tiles visíveis.
