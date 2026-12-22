@@ -211,8 +211,10 @@ mod enabled {
             let frames = self.frames.take_window();
             let frame_avg = average_ms(frames.render_total, frames.render_count);
             let step_avg = average_ms(frames.interval_total, frames.interval_count);
+            let mem_mib = (cache_len * 262_144) as f64 / (1024.0 * 1024.0);
+            let capacity_mib = (cache_capacity * 262_144) as f64 / (1024.0 * 1024.0);
             let report = format!(
-                "pan {pan_per_s:.1}/s · zoom {zoom_per_s:.1}/s · pinça {pinch_per_s:.1}/s · sem_cache {}\ntiles {cache_len}/{cache_capacity} · compose_viewport 0 · compose_overlay 0\nsync_ui {ui_avg:.2}/{:.2} ms (avg/máx) · {} eventos\nquadro {frame_avg:.2}/{:.2} ms · passo {step_avg:.2}/{:.2} ms · {}q",
+                "pan {pan_per_s:.1}/s · zoom {zoom_per_s:.1}/s · pinça {pinch_per_s:.1}/s · sem_cache {}\ntiles {cache_len}/{cache_capacity} ({mem_mib:.1}/{capacity_mib:.1} MiB) · compose_viewport 0 · compose_overlay 0\nsync_ui {ui_avg:.2}/{:.2} ms (avg/máx) · {} eventos\nquadro {frame_avg:.2}/{:.2} ms · passo {step_avg:.2}/{:.2} ms · {}q",
                 self.stats.missing_views,
                 max_ms(self.stats.sync_ui_max),
                 self.stats.sync_calls,
