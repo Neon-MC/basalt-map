@@ -256,7 +256,7 @@ mod tests {
             SurfaceSample {
                 biome_id: 1,
                 height: 64,
-                base_color_rgba: 0x40_80_40FF,
+                base_color_rgba: 0x4080_40FF,
             }
         }
     }
@@ -271,8 +271,8 @@ mod tests {
         let tile = compose_tile(&generator, key, &[]);
         assert_eq!(generator.cells.load(Ordering::Relaxed), 65 * 65);
         assert_eq!(generator.blocks.load(Ordering::Relaxed), 0);
-        assert_eq!(tile.get_pixel(0, 0), Some(0x40_80_40FF));
-        assert_eq!(tile.get_pixel(255, 255), Some(0x40_80_40FF));
+        assert_eq!(tile.get_pixel(0, 0), Some(0x4080_40FF));
+        assert_eq!(tile.get_pixel(255, 255), Some(0x4080_40FF));
     }
 
     #[test]
