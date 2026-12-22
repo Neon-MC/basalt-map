@@ -21,6 +21,21 @@ pub struct SurfaceSample {
 pub trait WorldGenerator: Send + Sync {
     /// Amostra um único ponto `(block_x, block_z)` na dimensão informada.
     fn sample_surface(&self, seed: Seed, dimension: Dimension, x: i32, z: i32) -> SurfaceSample;
+
+    /// Amostra a célula 4×4 `(cell_x, cell_z)`, que cobre os blocos
+    /// `4*cell_x..4*cell_x+3` por `4*cell_z..4*cell_z+3`.
+    ///
+    /// O mapa usa esta amostra para pintar blocos de 4×4; implementações
+    /// aproximadas podem resolvê-la sem consultar cada bloco.
+    fn sample_surface_cell(
+        &self,
+        seed: Seed,
+        dimension: Dimension,
+        cell_x: i32,
+        cell_z: i32,
+    ) -> SurfaceSample {
+        self.sample_surface(seed, dimension, cell_x * 4, cell_z * 4)
+    }
 }
 
 /// Gerador determinístico leve usado enquanto o gerador Bedrock real não é integrado.

@@ -162,6 +162,22 @@ mod tests {
     }
 
     #[test]
+    fn min_zoom_keeps_visible_tiles_within_cache_on_phone_and_tablet() {
+        let cam = Camera {
+            pixels_per_block: Camera::MIN_ZOOM,
+            ..Camera::default()
+        };
+        for (w, h) in [(412.0, 820.0), (1024.0, 1366.0)] {
+            let tiles = visible_tiles(&cam, w, h);
+            assert!(
+                tiles.len() <= 128,
+                "zoom mínimo pediu {} tiles para {w}x{h}",
+                tiles.len()
+            );
+        }
+    }
+
+    #[test]
     fn compose_viewport_reports_missing_and_draws_cached_tiles() {
         let cam = Camera {
             center_x: 10.0,

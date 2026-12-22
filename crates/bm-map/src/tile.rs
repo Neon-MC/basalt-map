@@ -1,7 +1,7 @@
 //! Buffers de tile `256×256` RGBA e composição das camadas seed + deltas.
 
 use bm_core::{BlockDelta, Dimension, Seed, TilePos, TILE_BLOCKS};
-use bm_worldgen::WorldGenerator;
+use bm_worldgen::{SurfaceSample, WorldGenerator};
 
 /// Largura e altura de um tile em pixels (`256`, 1 pixel por bloco no zoom base).
 pub const TILE_SIDE: usize = TILE_BLOCKS as usize;
@@ -106,21 +106,52 @@ fn shade_terrain(rgba: u32, height: i16, northwest_height: i16) -> u32 {
     u32::from_be_bytes([shade(r), shade(g), shade(b), 255])
 }
 
+/// Lado de uma célula de amostragem em blocos.
+const CELL_BLOCKS: usize = 4;
+
+/// Células por lado de um tile (`256 / 4 = 64`).
+const CELLS_PER_SIDE: usize = TILE_SIDE / CELL_BLOCKS;
+
+/// Células por lado na grade de amostragem, incluindo a borda noroeste usada
+/// pelo sombreamento (`64 + 1 = 65`).
+const SAMPLE_GRID_SIDE: usize = CELLS_PER_SIDE + 1;
+
 /// Compõe um tile combinando a camada base da seed com os deltas pertencentes ao tile.
+///
+/// A base é amostrada numa grade de células 4×4 (com uma célula extra a noroeste
+/// para o sombreamento) e cada célula pinta um bloco de 4×4 pixels. Os deltas
+/// continuam sendo aplicados na resolução de 1 bloco.
 pub fn compose_tile(
     generator: &dyn WorldGenerator,
     key: TileKey,
     deltas: &[BlockDelta],
 ) -> TileBuffer {
     let (origin_x, origin_z) = key.pos.origin_block();
-    let mut buffer = TileBuffer::filled(0x0000_00FF);
+    let origin_cell_x = origin_x.div_euclid(CELL_BLOCKS as i32);
+    let origin_cell_z = origin_z.div_euclid(CELL_BLOCKS as i32);
+    let mut cells = [[None; SAMPLE_GRID_SIDE]; SAMPLE_GRID_SIDE];
 
+    for (gz, row) in cells.iter_mut().enumerate() {
+        let cell_z = origin_cell_z + gz as i32 - 1;
+        for (gx, slot) in row.iter_mut().enumerate() {
+            let cell_x = origin_cell_x + gx as i32 - 1;
+            *slot = Some(generator.sample_surface_cell(key.seed, key.dimension, cell_x, cell_z));
+        }
+    }
+
+    let cell_at = |row: usize, col: usize| -> SurfaceSample {
+        cells[row][col].expect("célula da grade sempre preenchida")
+    };
+
+    let mut buffer = TileBuffer::filled(0x0000_00FF);
     for lz in 0..TILE_SIDE {
-        let wz = origin_z + lz as i32;
+        let cz = lz / CELL_BLOCKS;
         for lx in 0..TILE_SIDE {
-            let wx = origin_x + lx as i32;
-            let sample = generator.sample_surface(key.seed, key.dimension, wx, wz);
-            let northwest = generator.sample_surface(key.seed, key.dimension, wx - 1, wz - 1);
+            let cx = lx / CELL_BLOCKS;
+            let sample = cell_at(cz + 1, cx + 1);
+            let nw_cx = if lx % CELL_BLOCKS == 0 { cx } else { cx + 1 };
+            let nw_cz = if lz % CELL_BLOCKS == 0 { cz } else { cz + 1 };
+            let northwest = cell_at(nw_cz, nw_cx);
             buffer.set_pixel(
                 lx,
                 lz,
@@ -143,7 +174,8 @@ pub fn compose_tile(
 mod tests {
     use super::*;
     use bm_core::BlockPos;
-    use bm_worldgen::{PlaceholderWorldGenerator, SurfaceSample};
+    use bm_worldgen::PlaceholderWorldGenerator;
+    use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct ControlledHeightGenerator {
         northwest_height: i16,
@@ -159,7 +191,7 @@ mod tests {
         ) -> SurfaceSample {
             SurfaceSample {
                 biome_id: 0,
-                height: if (x, z) == (9, 9) {
+                height: if (x, z) == (4, 4) {
                     self.northwest_height
                 } else {
                     64
@@ -187,13 +219,60 @@ mod tests {
             &[],
         );
 
-        let shadowed_pixel = shadowed.get_pixel(10, 10).unwrap();
-        let lit_pixel = lit.get_pixel(10, 10).unwrap();
+        let shadowed_pixel = shadowed.get_pixel(8, 8).unwrap();
+        let lit_pixel = lit.get_pixel(8, 8).unwrap();
         assert!(shadowed_pixel < lit_pixel);
         assert_eq!(shadowed_pixel & 0xFF, 255);
         assert_eq!(lit_pixel & 0xFF, 255);
         assert_ne!(shadowed_pixel >> 8, 0);
         assert_ne!(lit_pixel >> 8, 0xFF_FFFF);
+    }
+
+    struct GridCountingGenerator {
+        cells: AtomicUsize,
+        blocks: AtomicUsize,
+    }
+
+    impl WorldGenerator for GridCountingGenerator {
+        fn sample_surface(
+            &self,
+            _seed: Seed,
+            _dimension: Dimension,
+            _x: i32,
+            _z: i32,
+        ) -> SurfaceSample {
+            self.blocks.fetch_add(1, Ordering::Relaxed);
+            panic!("compose_tile não deve amostrar bloco a bloco no caminho do mapa");
+        }
+
+        fn sample_surface_cell(
+            &self,
+            _seed: Seed,
+            _dimension: Dimension,
+            _cell_x: i32,
+            _cell_z: i32,
+        ) -> SurfaceSample {
+            self.cells.fetch_add(1, Ordering::Relaxed);
+            SurfaceSample {
+                biome_id: 1,
+                height: 64,
+                base_color_rgba: 0x4080_40FF,
+            }
+        }
+    }
+
+    #[test]
+    fn compose_tile_samples_one_65_by_65_cell_grid() {
+        let key = TileKey::new(Seed(7), Dimension::Overworld, TilePos::new(0, 0));
+        let generator = GridCountingGenerator {
+            cells: AtomicUsize::new(0),
+            blocks: AtomicUsize::new(0),
+        };
+        let tile = compose_tile(&generator, key, &[]);
+        assert_eq!(generator.cells.load(Ordering::Relaxed), 65 * 65);
+        assert_eq!(generator.blocks.load(Ordering::Relaxed), 0);
+        assert_eq!(tile.get_pixel(0, 0), Some(0x4080_40FF));
+        assert_eq!(tile.get_pixel(255, 255), Some(0x4080_40FF));
     }
 
     #[test]

@@ -64,11 +64,10 @@ impl Basalt2dGenerator {
             .map(|cached| sample(&cached.generator, &cached.biome_ids))
     }
 
-    fn sample_overworld(&self, seed: Seed, x: i32, z: i32) -> Option<SurfaceSample> {
+    fn sample_overworld_cell(&self, seed: Seed, cell_x: i32, cell_z: i32) -> Option<SurfaceSample> {
         self.with_generator(seed.as_i64(), |generator, biome_ids| {
-            let raw_height = generator.surface_at(x, z);
+            let (biome_name, raw_height) = generator.approx_surface_cell(cell_x, cell_z);
             let height = raw_height.clamp(-64, 320) as i16;
-            let biome_name = generator.biome_at(x, raw_height, z);
             let biome_id = biome_ids.get(biome_name).copied().unwrap_or(0);
             SurfaceSample {
                 biome_id,
@@ -81,12 +80,22 @@ impl Basalt2dGenerator {
 
 impl WorldGenerator for Basalt2dGenerator {
     fn sample_surface(&self, seed: Seed, dimension: Dimension, x: i32, z: i32) -> SurfaceSample {
+        self.sample_surface_cell(seed, dimension, x.div_euclid(4), z.div_euclid(4))
+    }
+
+    fn sample_surface_cell(
+        &self,
+        seed: Seed,
+        dimension: Dimension,
+        cell_x: i32,
+        cell_z: i32,
+    ) -> SurfaceSample {
         if dimension == Dimension::Overworld {
-            if let Some(sample) = self.sample_overworld(seed, x, z) {
+            if let Some(sample) = self.sample_overworld_cell(seed, cell_x, cell_z) {
                 return sample;
             }
         }
-        PlaceholderWorldGenerator.sample_surface(seed, dimension, x, z)
+        PlaceholderWorldGenerator.sample_surface_cell(seed, dimension, cell_x, cell_z)
     }
 }
 
@@ -136,33 +145,67 @@ mod tests {
     use super::*;
 
     #[test]
-    fn matches_upstream_reference_on_reference_points() {
+    fn approx_cells_match_reference_biome_and_stay_near_real_surface() {
         let seed = 123_456_789_i64;
         let data = Path::new(vfs::ROOT);
         let reference = Generator::new(seed, data).expect("reference generator");
         let biome_ids = load_biome_ids(data).expect("biome ids");
         let adapter = Basalt2dGenerator::new();
-        let points = [
+        let cells = [
             (0, 0),
-            (16, 0),
-            (0, 16),
-            (-16, -16),
-            (100, 100),
-            (-250, 375),
-            (512, -512),
+            (4, 0),
+            (0, -4),
+            (-4, -4),
+            (25, 25),
+            (-63, 94),
+            (128, -128),
         ];
 
-        for (x, z) in points {
-            let sample = adapter.sample_surface(Seed(seed), Dimension::Overworld, x, z);
-            let height = reference.surface_at(x, z);
-            assert_eq!(i32::from(sample.height), height, "altura em ({x}, {z})");
-            let biome_name = reference.biome_at(x, height, z);
+        for (cell_x, cell_z) in cells {
+            let sample =
+                adapter.sample_surface_cell(Seed(seed), Dimension::Overworld, cell_x, cell_z);
+            let (biome_name, approx_y) = reference.approx_surface_cell(cell_x, cell_z);
+            assert_eq!(
+                i32::from(sample.height),
+                approx_y,
+                "altura em ({cell_x}, {cell_z})"
+            );
+            assert_eq!(
+                sample.height % 8,
+                0,
+                "altura aproximada alinhada em ({cell_x}, {cell_z})"
+            );
+            assert!((-64..=320).contains(&sample.height));
             assert_eq!(
                 sample.biome_id,
                 biome_ids.get(biome_name).copied().unwrap_or(0),
-                "bioma em ({x}, {z})"
+                "bioma em ({cell_x}, {cell_z})"
+            );
+            let upstream_biome = reference.biome_at(cell_x * 4, approx_y, cell_z * 4);
+            assert_eq!(
+                biome_name, upstream_biome,
+                "bioma upstream em ({cell_x}, {cell_z})"
             );
             assert_ne!(sample.base_color_rgba >> 8, 0);
+
+            let true_y = reference.surface_at(cell_x * 4, cell_z * 4);
+            assert!(
+                (approx_y - true_y).abs() <= 128,
+                "altura {approx_y} distante da superfície real {true_y} em ({cell_x}, {cell_z})"
+            );
+        }
+    }
+
+    #[test]
+    fn approx_cell_is_shared_by_all_blocks_of_the_cell() {
+        let adapter = Basalt2dGenerator::new();
+        let seed = Seed(123_456_789);
+        let cell = adapter.sample_surface_cell(seed, Dimension::Overworld, 25, -17);
+        for (dx, dz) in [(0, 0), (3, 0), (0, 3), (3, 3)] {
+            assert_eq!(
+                adapter.sample_surface(seed, Dimension::Overworld, 25 * 4 + dx, -17 * 4 + dz),
+                cell
+            );
         }
     }
 
