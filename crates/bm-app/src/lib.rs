@@ -17,6 +17,7 @@ use bm_storage::{
     AppSettings, ConnectionMode, FileSettingsStore, FileTileDiskCache, SettingsStore,
 };
 use bm_sync::{ConnectionState, SyncState};
+use perf::PerfProbe;
 use slint::{
     ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, Timer, TimerMode, VecModel,
 };
@@ -25,7 +26,6 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
-use perf::PerfProbe;
 use sync_worker::{SyncUpdate, SyncWorker};
 use worker::{TileJob, TileWorker};
 
@@ -250,10 +250,8 @@ impl AppController {
             self.show_terrain,
         );
         #[cfg(feature = "perf-probe")]
-        self.perf.record_compose_viewport(
-            compose_started.elapsed(),
-            frame.missing_tiles.len(),
-        );
+        self.perf
+            .record_compose_viewport(compose_started.elapsed(), frame.missing_tiles.len());
 
         for pos in frame.missing_tiles {
             self.queue

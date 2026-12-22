@@ -99,7 +99,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev \
+            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-0 \
             libwayland-dev libx11-dev libgl1-mesa-dev libgl1-mesa-dri libegl1 \
             pkg-config xvfb xdotool
 

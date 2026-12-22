@@ -132,14 +132,8 @@ mod enabled {
             let pan_per_s = self.stats.pan_events as f64 / seconds;
             let zoom_per_s = self.stats.zoom_events as f64 / seconds;
             let pinch_per_s = self.stats.pinch_events as f64 / seconds;
-            let vp_avg = average_ms(
-                self.stats.compose_viewport_total,
-                self.stats.render_calls,
-            );
-            let ov_avg = average_ms(
-                self.stats.compose_overlay_total,
-                self.stats.overlay_calls,
-            );
+            let vp_avg = average_ms(self.stats.compose_viewport_total, self.stats.render_calls);
+            let ov_avg = average_ms(self.stats.compose_overlay_total, self.stats.overlay_calls);
             let ui_avg = average_ms(self.stats.sync_ui_total, self.stats.sync_calls);
             let report = format!(
                 "pan {pan_per_s:.1}/s · zoom {zoom_per_s:.1}/s · pinça {pinch_per_s:.1}/s · tiles {cache_len} · sem_cache {}\ncompose_viewport {vp_avg:.2} ms (máx {:.2})\ncompose_overlay {ov_avg:.2} ms · sync_ui {ui_avg:.2} ms (máx {:.2})",
