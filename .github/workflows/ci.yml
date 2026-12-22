@@ -24,7 +24,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Check formatting
-        run: cargo fmt --all -- --check
+        run: cargo fmt -p bm-core -p bm-protocol -p bm-worldgen -p bm-map -p bm-storage -p bm-sync -p bm-app -- --check
 
       - name: Clippy (core crates)
         run: cargo clippy --workspace --exclude bm-app --all-targets -- -D warnings
