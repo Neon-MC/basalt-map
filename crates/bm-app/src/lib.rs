@@ -7,11 +7,13 @@
 
 mod perf;
 mod sync_worker;
+mod tile_store;
 mod worker;
 
 use bm_core::{BlockPos, Dimension, PlayerState, Seed, Waypoint, TILE_BLOCKS};
 use bm_map::{
-    compose_overlay, compose_viewport, Camera, PinchAnchor, TileCache, TileKey, TileRequestQueue,
+    recommended_cache_capacity, visible_tiles, Camera, PinchAnchor, TileBuffer, TileKey,
+    TileRequestQueue, TILE_SIDE,
 };
 use bm_storage::{
     AppSettings, ConnectionMode, FileSettingsStore, FileTileDiskCache, SettingsStore,
@@ -19,7 +21,8 @@ use bm_storage::{
 use bm_sync::{ConnectionState, SyncState};
 use perf::PerfProbe;
 use slint::{
-    ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, Timer, TimerMode, VecModel,
+    Color, ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, Timer,
+    TimerMode, VecModel,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -27,6 +30,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 use sync_worker::{SyncUpdate, SyncWorker};
+use tile_store::TileImageCache;
 use worker::{TileJob, TileWorker};
 
 slint::include_modules!();
@@ -35,19 +39,48 @@ const DEFAULT_VIEWPORT_W: u32 = 384;
 const DEFAULT_VIEWPORT_H: u32 = 512;
 const MAX_VIEWPORT_DIM: u32 = 2048;
 const MAX_IN_FLIGHT_JOBS: usize = 4;
+/// Anel de tiles considerado no dimensionamento do cache (reservado para o PASSO 2).
+const PREFETCH_RING_TILES: usize = 1;
+const PLAYER_RGBA: u32 = 0x3BA5_5DFF;
 
 fn viewport_dim(value: f32) -> Option<u32> {
     (value.is_finite() && value >= 1.0).then(|| (value.round() as u32).clamp(1, MAX_VIEWPORT_DIM))
 }
 
-/// Entradas que determinam a camada de overlay; enquanto não mudarem, a imagem
-/// já composta é reaproveitada.
+/// Capacidade do cache de imagens para a viewport atual, no zoom mínimo, já
+/// incluindo o anel de prefetch reservado para o PASSO 2.
+fn cache_capacity_for_viewport(width: u32, height: u32) -> usize {
+    recommended_cache_capacity(f64::from(width), f64::from(height), PREFETCH_RING_TILES)
+}
+
+/// Separa uma coordenada de mundo em índice de tile e posição local `[0, 256)`,
+/// evitando perda de precisão do `f32` do Slint em coordenadas muito distantes.
+fn split_world_coord(value: f64) -> (i32, f32) {
+    let tile_blocks = f64::from(TILE_BLOCKS);
+    let tile = (value / tile_blocks).floor();
+    let local = (value - tile * tile_blocks) as f32;
+    (tile as i32, local)
+}
+
+fn tile_image(buffer: &TileBuffer) -> Image {
+    let pixels = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+        buffer.as_bytes(),
+        TILE_SIDE as u32,
+        TILE_SIDE as u32,
+    );
+    Image::from_rgba8(pixels)
+}
+
+fn marker_color(rgba: u32) -> Color {
+    let [r, g, b, a] = rgba.to_be_bytes();
+    Color::from_rgba8(r, g, b, a)
+}
+
+/// Entradas que determinam os marcadores da camada de overlay; enquanto não
+/// mudarem, os modelos Slint de jogadores e waypoints são reaproveitados.
 #[derive(Clone, Debug, PartialEq)]
-struct OverlayInputs {
-    camera: Camera,
+struct OverlayKey {
     dimension: Dimension,
-    width: u32,
-    height: u32,
     players: Vec<PlayerState>,
     waypoints: Vec<Waypoint>,
 }
@@ -69,7 +102,9 @@ pub struct AppController {
     dimension: Dimension,
     seed: Seed,
     show_terrain: bool,
-    cache: TileCache,
+    tiles: TileImageCache,
+    map_tiles: Rc<VecModel<MapTile>>,
+    tile_model_keys: Vec<TileKey>,
     queue: TileRequestQueue,
     in_flight: usize,
     tile_revisions: HashMap<TileKey, u64>,
@@ -84,8 +119,7 @@ pub struct AppController {
     viewport_w: u32,
     viewport_h: u32,
     pinch_anchor: Option<PinchAnchor>,
-    overlay_image: Image,
-    overlay_inputs: Option<OverlayInputs>,
+    overlay_inputs: Option<OverlayKey>,
     sync_world_initialized: bool,
     status_ui_cache: Option<String>,
     dimension_ui_cache: Option<Dimension>,
@@ -116,13 +150,16 @@ impl AppController {
             .max()
             .unwrap_or(0)
             + 1;
+        let capacity = cache_capacity_for_viewport(DEFAULT_VIEWPORT_W, DEFAULT_VIEWPORT_H);
 
         Self {
             camera: Camera::default(),
             dimension: Dimension::Overworld,
             seed,
             show_terrain: true,
-            cache: TileCache::new(128),
+            tiles: TileImageCache::new(capacity),
+            map_tiles: Rc::new(VecModel::from(Vec::<MapTile>::new())),
+            tile_model_keys: Vec::new(),
             queue: TileRequestQueue::default(),
             in_flight: 0,
             tile_revisions: HashMap::new(),
@@ -137,7 +174,6 @@ impl AppController {
             viewport_w: DEFAULT_VIEWPORT_W,
             viewport_h: DEFAULT_VIEWPORT_H,
             pinch_anchor: None,
-            overlay_image: Image::default(),
             overlay_inputs: None,
             sync_world_initialized: false,
             status_ui_cache: None,
@@ -168,10 +204,77 @@ impl AppController {
     }
 
     fn tick_perf(&mut self, window: &MainWindow) {
-        if let Some(report) = self.perf.tick(self.cache.len()) {
+        if let Some(report) = self.perf.tick(self.tiles.len(), self.tiles.capacity()) {
             eprintln!("PERF {}", report.replace('\n', " | "));
             window.set_perf_text(report.into());
         }
+    }
+
+    fn remove_tile_from_model(&mut self, key: &TileKey) {
+        if let Some(idx) = self.tile_model_keys.iter().position(|k| k == key) {
+            self.tile_model_keys.remove(idx);
+            let _ = self.map_tiles.remove(idx);
+        }
+    }
+
+    fn insert_tile(&mut self, key: TileKey, image: Image) {
+        let evicted = self.tiles.insert(key, image.clone());
+        for old in evicted {
+            self.remove_tile_from_model(&old);
+        }
+        let item = MapTile {
+            tx: key.pos.x,
+            tz: key.pos.z,
+            img: image,
+        };
+        if let Some(idx) = self.tile_model_keys.iter().position(|k| *k == key) {
+            self.map_tiles.set_row_data(idx, item);
+        } else {
+            self.tile_model_keys.push(key);
+            self.map_tiles.push(item);
+        }
+    }
+
+    fn invalidate_tile(&mut self, key: &TileKey) {
+        if self.tiles.invalidate(key) {
+            self.remove_tile_from_model(key);
+        }
+    }
+
+    fn clear_tiles(&mut self) {
+        let _ = self.tiles.clear();
+        self.tile_model_keys.clear();
+        self.map_tiles.clear();
+    }
+
+    fn update_cache_capacity(&mut self) {
+        let capacity = cache_capacity_for_viewport(self.viewport_w, self.viewport_h);
+        let evicted = self.tiles.set_capacity(capacity);
+        for key in evicted {
+            self.remove_tile_from_model(&key);
+        }
+    }
+
+    /// Percorre os tiles visíveis: promove os já carregados na LRU e enfileira
+    /// apenas os ausentes. Alterar a câmera não modifica o modelo de tiles.
+    fn update_visible_tiles(&mut self) {
+        let visible = if self.show_terrain {
+            visible_tiles(&self.camera, f64::from(self.viewport_w), f64::from(self.viewport_h))
+        } else {
+            Vec::new()
+        };
+        let mut missing = 0usize;
+        for pos in visible {
+            let key = TileKey::new(self.seed, self.dimension, pos);
+            if self.tiles.contains(&key) {
+                self.tiles.touch(&key);
+            } else {
+                missing += 1;
+                self.queue.enqueue(key);
+            }
+        }
+        self.perf.record_visible_check(missing);
+        self.dispatch_pending();
     }
 
     fn poll_worker(&mut self, window: &MainWindow) {
@@ -191,14 +294,15 @@ impl AppController {
             self.queue.mark_done(&item.key);
             let submitted_revision = self.job_revisions.remove(&item.key).unwrap_or(0);
             let current_revision = *self.tile_revisions.get(&item.key).unwrap_or(&0);
-            if submitted_revision == current_revision {
-                self.cache.insert(item.key, item.buffer);
+            let current_world = item.key.seed == self.seed && item.key.dimension == self.dimension;
+            if submitted_revision == current_revision && current_world {
+                let image = tile_image(&item.buffer);
+                self.insert_tile(item.key, image);
                 self.tile_revisions.remove(&item.key);
-            } else {
+            } else if current_world {
                 self.queue.enqueue(item.key);
             }
         }
-        self.dispatch_pending();
         self.sync_ui(window);
     }
 
@@ -209,7 +313,7 @@ impl AppController {
             let settings_changed = self.settings.seed != Some(seed);
             self.settings.seed = Some(seed);
             if world_changed {
-                self.cache.clear();
+                self.clear_tiles();
                 self.queue.clear_pending();
             }
             if settings_changed {
@@ -218,12 +322,17 @@ impl AppController {
             }
         }
         if !self.sync_world_initialized && update.seed.is_some() {
-            self.dimension = update.default_dimension;
+            let new_dimension = update.default_dimension;
+            if new_dimension != self.dimension {
+                self.dimension = new_dimension;
+                self.clear_tiles();
+                self.queue.clear_pending();
+            }
             self.sync_world_initialized = true;
         }
         for (dimension, pos) in &update.dirty_tiles {
             let key = TileKey::new(self.seed, *dimension, *pos);
-            self.cache.invalidate(&key);
+            self.invalidate_tile(&key);
             if self.job_revisions.contains_key(&key) {
                 *self.tile_revisions.entry(key).or_default() += 1;
             }
@@ -235,36 +344,6 @@ impl AppController {
         self.sync.players = update.players;
         self.sync.deltas = update.deltas;
         self.sync.dirty_tiles = update.dirty_tiles;
-    }
-
-    fn render_viewport(&mut self) -> Image {
-        #[cfg(feature = "perf-probe")]
-        let compose_started = std::time::Instant::now();
-        let frame = compose_viewport(
-            &self.camera,
-            self.seed,
-            self.dimension,
-            &mut self.cache,
-            self.viewport_w,
-            self.viewport_h,
-            self.show_terrain,
-        );
-        #[cfg(feature = "perf-probe")]
-        self.perf
-            .record_compose_viewport(compose_started.elapsed(), frame.missing_tiles.len());
-
-        for pos in frame.missing_tiles {
-            self.queue
-                .enqueue(TileKey::new(self.seed, self.dimension, pos));
-        }
-        self.dispatch_pending();
-
-        let pixel_buffer = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-            &frame.pixels,
-            frame.width,
-            frame.height,
-        );
-        Image::from_rgba8(pixel_buffer)
     }
 
     fn sync_waypoints(&self, window: &MainWindow) {
@@ -282,50 +361,65 @@ impl AppController {
         window.set_waypoints(ModelRc::new(VecModel::from(items)));
     }
 
-    fn sync_overlay(&mut self) {
-        let inputs = OverlayInputs {
-            camera: self.camera,
+    /// Reconstrói os marcadores Slint apenas quando jogadores, waypoints ou a
+    /// dimensão ativa mudam; pan/zoom reposicionam os mesmos elementos.
+    fn sync_overlay_markers(&mut self, window: &MainWindow) {
+        let key = OverlayKey {
             dimension: self.dimension,
-            width: self.viewport_w,
-            height: self.viewport_h,
             players: self.sync.players.clone(),
             waypoints: self.settings.waypoints.clone(),
         };
-        if self.overlay_inputs.as_ref() == Some(&inputs) {
+        if self.overlay_inputs.as_ref() == Some(&key) {
             return;
         }
-        #[cfg(feature = "perf-probe")]
-        let overlay_started = std::time::Instant::now();
-        let frame = compose_overlay(
-            &inputs.camera,
-            inputs.dimension,
-            &inputs.players,
-            &inputs.waypoints,
-            inputs.width,
-            inputs.height,
-        );
-        #[cfg(feature = "perf-probe")]
-        self.perf.record_compose_overlay(overlay_started.elapsed());
-        let pixel_buffer = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-            &frame.pixels,
-            frame.width,
-            frame.height,
-        );
-        self.overlay_image = Image::from_rgba8(pixel_buffer);
-        self.overlay_inputs = Some(inputs);
+        let player_color = marker_color(PLAYER_RGBA);
+        let players: Vec<PlayerMarker> = key
+            .players
+            .iter()
+            .filter(|player| player.dimension == key.dimension)
+            .map(|player| {
+                let (tx, ox) = split_world_coord(player.x);
+                let (tz, oz) = split_world_coord(player.z);
+                PlayerMarker {
+                    tx,
+                    tz,
+                    ox,
+                    oz,
+                    color: player_color,
+                }
+            })
+            .collect();
+        let waypoints: Vec<WaypointMarker> = key
+            .waypoints
+            .iter()
+            .filter(|waypoint| waypoint.dimension == key.dimension)
+            .map(|waypoint| {
+                let (tx, ox) = split_world_coord(f64::from(waypoint.pos.x) + 0.5);
+                let (tz, oz) = split_world_coord(f64::from(waypoint.pos.z) + 0.5);
+                WaypointMarker {
+                    tx,
+                    tz,
+                    ox,
+                    oz,
+                    color: marker_color(waypoint.color_rgba),
+                }
+            })
+            .collect();
+        window.set_player_markers(ModelRc::new(VecModel::from(players)));
+        window.set_waypoint_markers(ModelRc::new(VecModel::from(waypoints)));
+        self.overlay_inputs = Some(key);
     }
 
-    /// Recompõe a camada de overlay somente se as entradas mudaram.
-    fn refresh_overlay(&mut self, window: &MainWindow) {
-        self.sync_overlay();
-        window.set_overlay_image(self.overlay_image.clone());
-    }
-
-    fn sync_ui(&mut self, window: &MainWindow) {
-        #[cfg(feature = "perf-probe")]
-        let sync_started = std::time::Instant::now();
-        window.set_map_image(self.render_viewport());
-        self.refresh_overlay(window);
+    /// Publica a câmera para o Slint; a projeção dos tiles e marcadores é feita
+    /// pelas bindings da UI sem recomposição de pixels.
+    fn sync_camera_props(&self, window: &MainWindow) {
+        let (camera_tx, camera_frac_x) = split_world_coord(self.camera.center_x);
+        let (camera_tz, camera_frac_z) = split_world_coord(self.camera.center_z);
+        window.set_camera_tx(camera_tx);
+        window.set_camera_frac_x(camera_frac_x);
+        window.set_camera_tz(camera_tz);
+        window.set_camera_frac_z(camera_frac_z);
+        window.set_zoom_ppb(self.camera.pixels_per_block as f32);
         window.set_coords_text(
             format!(
                 "X: {:.0}  Z: {:.0}",
@@ -334,6 +428,26 @@ impl AppController {
             .into(),
         );
         window.set_zoom_text(format!("{:.2}x", self.camera.pixels_per_block).into());
+    }
+
+    /// Caminho de arraste/zoom/pinça: sem `compose_viewport`, sem
+    /// `compose_overlay`, sem recriar imagens de tile.
+    fn sync_camera_interactive(&mut self, window: &MainWindow) {
+        #[cfg(feature = "perf-probe")]
+        let sync_started = std::time::Instant::now();
+        self.sync_camera_props(window);
+        self.update_visible_tiles();
+        #[cfg(feature = "perf-probe")]
+        self.perf.record_sync_ui(sync_started.elapsed());
+    }
+
+    fn sync_ui(&mut self, window: &MainWindow) {
+        #[cfg(feature = "perf-probe")]
+        let sync_started = std::time::Instant::now();
+        self.sync_camera_props(window);
+        window.set_show_terrain(self.show_terrain);
+        self.sync_overlay_markers(window);
+        self.update_visible_tiles();
         if self.dimension_ui_cache != Some(self.dimension) {
             window.set_active_dimension(match self.dimension {
                 Dimension::Overworld => 0,
@@ -403,8 +517,19 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
     let window = MainWindow::new()?;
     let controller = Rc::new(RefCell::new(AppController::new()));
 
+    #[cfg(feature = "perf-probe")]
+    {
+        let frame_probe = controller.borrow().perf.frame_probe();
+        let _ = window
+            .window()
+            .set_rendering_notifier(move |state, _api| frame_probe.on_rendering_state(state));
+    }
+
     {
         let mut state = controller.borrow_mut();
+        window.set_map_tiles(ModelRc::from(state.map_tiles.clone()));
+        window.set_player_markers(ModelRc::new(VecModel::from(Vec::<PlayerMarker>::new())));
+        window.set_waypoint_markers(ModelRc::new(VecModel::from(Vec::<WaypointMarker>::new())));
         window.set_endpoint_input(state.settings.endpoint_url.clone().into());
         window.set_token_input(state.settings.token.clone().into());
         window.set_connection_mode(match state.settings.mode {
@@ -450,6 +575,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
                 state.dimension = dim;
                 state.pinch_anchor = None;
                 state.queue.clear_pending();
+                state.clear_tiles();
             }
             if let Some(win) = handle.upgrade() {
                 state.sync_ui(&win);
@@ -465,7 +591,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             state.perf.record_pan_event();
             state.camera.pan_by_pixels(f64::from(dx), f64::from(dy));
             if let Some(win) = handle.upgrade() {
-                state.sync_ui(&win);
+                state.sync_camera_interactive(&win);
             }
         });
     }
@@ -479,7 +605,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let next = state.camera.pixels_per_block * f64::from(factor);
             state.camera.set_zoom(next);
             if let Some(win) = handle.upgrade() {
-                state.sync_ui(&win);
+                state.sync_camera_interactive(&win);
             }
         });
     }
@@ -492,7 +618,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             state.camera = Camera::default();
             state.pinch_anchor = None;
             if let Some(win) = handle.upgrade() {
-                state.sync_ui(&win);
+                state.sync_camera_interactive(&win);
             }
         });
     }
@@ -507,7 +633,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
                 state.seed = seed;
                 state.settings.seed = Some(seed);
                 let _ = state.settings_store.save(&state.settings);
-                state.cache.clear();
+                state.clear_tiles();
                 state.queue.clear_pending();
                 state.pinch_anchor = None;
                 if let Some(win) = handle.upgrade() {
@@ -595,7 +721,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let _ = state.settings_store.save(&state.settings);
             if let Some(win) = handle.upgrade() {
                 state.sync_waypoints(&win);
-                state.refresh_overlay(&win);
+                state.sync_ui(&win);
             }
         });
     }
@@ -610,7 +736,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let _ = state.settings_store.save(&state.settings);
             if let Some(win) = handle.upgrade() {
                 state.sync_waypoints(&win);
-                state.refresh_overlay(&win);
+                state.sync_ui(&win);
             }
         });
     }
@@ -629,10 +755,14 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             else {
                 return;
             };
-            state.dimension = wp.dimension;
+            if state.dimension != wp.dimension {
+                state.dimension = wp.dimension;
+                state.clear_tiles();
+                state.queue.clear_pending();
+            }
             state.camera.center_x = f64::from(wp.pos.x);
             state.camera.center_z = f64::from(wp.pos.z);
-            state.queue.clear_pending();
+            state.pinch_anchor = None;
             if let Some(win) = handle.upgrade() {
                 win.set_active_tab(0);
                 state.sync_ui(&win);
@@ -655,6 +785,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             state.viewport_w = width;
             state.viewport_h = height;
             state.pinch_anchor = None;
+            state.update_cache_capacity();
             if let Some(win) = handle.upgrade() {
                 state.sync_ui(&win);
             }
@@ -694,7 +825,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
                 f64::from(state.viewport_h),
             );
             if let Some(win) = handle.upgrade() {
-                state.sync_ui(&win);
+                state.sync_camera_interactive(&win);
             }
         });
     }

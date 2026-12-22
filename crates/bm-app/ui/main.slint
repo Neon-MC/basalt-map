@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { NavTab } from "components/primitives.slint";
-import { MapView } from "views/map_view.slint";
+import { MapTile, MapView, PlayerMarker, WaypointMarker } from "views/map_view.slint";
 import { PlayerItem, PlayersView } from "views/players_view.slint";
 import { WaypointItem, WaypointsView } from "views/waypoints_view.slint";
 import { SettingsView } from "views/settings_view.slint";
@@ -13,8 +13,15 @@ export component MainWindow inherits Window {
     preferred-height: 820px;
     background: Theme.bg;
 
-    in property <image> map-image;
-    in property <image> overlay-image;
+    in property <[MapTile]> map-tiles: [];
+    in property <[PlayerMarker]> player-markers: [];
+    in property <[WaypointMarker]> waypoint-markers: [];
+    in property <int> camera-tx: 0;
+    in property <float> camera-frac-x: 0.0;
+    in property <int> camera-tz: 0;
+    in property <float> camera-frac-z: 0.0;
+    in property <float> zoom-ppb: 1.0;
+    in property <bool> show-terrain: true;
     in property <string> coords-text: "X: 0  Z: 0";
     in property <string> zoom-text: "1.00x";
     in property <int> active-dimension: 0;
@@ -51,8 +58,15 @@ export component MainWindow inherits Window {
             if root.active-tab == 0: MapView {
                 width: 100%;
                 height: 100%;
-                map-image: root.map-image;
-                overlay-image: root.overlay-image;
+                tiles: root.map-tiles;
+                player-markers: root.player-markers;
+                waypoint-markers: root.waypoint-markers;
+                camera-tx: root.camera-tx;
+                camera-frac-x: root.camera-frac-x;
+                camera-tz: root.camera-tz;
+                camera-frac-z: root.camera-frac-z;
+                zoom-ppb: root.zoom-ppb;
+                show-terrain: root.show-terrain;
                 coords-text: root.coords-text;
                 zoom-text: root.zoom-text;
                 active-dimension: root.active-dimension;

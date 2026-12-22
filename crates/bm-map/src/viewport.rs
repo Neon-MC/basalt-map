@@ -141,6 +141,24 @@ pub fn compose_viewport(
     }
 }
 
+/// Capacidade de cache recomendada para a viewport, já incluindo um anel de
+/// `ring_tiles` tiles ao redor da área visível no zoom mínimo.
+///
+/// O cálculo usa o pior caso de alinhamento da câmera (um tile extra em cada
+/// eixo) somado a `ring_tiles` de cada lado, para que nenhum tile visível seja
+/// despejado enquanto ainda aparece na tela. Cada tile ocupa `256×256×4`
+/// (`262_144` bytes) de pixels RGBA.
+pub fn recommended_cache_capacity(view_w: f64, view_h: f64, ring_tiles: usize) -> usize {
+    if !view_w.is_finite() || !view_h.is_finite() || view_w <= 0.0 || view_h <= 0.0 {
+        return 1;
+    }
+    let tile_px = f64::from(TILE_BLOCKS) * Camera::MIN_ZOOM;
+    let ring = ring_tiles.saturating_mul(2);
+    let cols = (view_w / tile_px).floor() as usize + 2 + ring;
+    let rows = (view_h / tile_px).floor() as usize + 2 + ring;
+    cols.saturating_mul(rows).max(1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,6 +193,36 @@ mod tests {
                 tiles.len()
             );
         }
+    }
+
+    #[test]
+    fn recommended_capacity_with_ring_covers_visible_tiles_at_min_zoom() {
+        for (w, h) in [
+            (412.0, 820.0),
+            (1024.0, 1366.0),
+            (384.0, 512.0),
+            (1280.0, 720.0),
+        ] {
+            for ring in [0usize, 1, 2] {
+                let capacity = recommended_cache_capacity(w, h, ring);
+                for offset in [-900.0, -321.0, -128.0, 0.0, 37.0, 256.0, 777.0] {
+                    let cam = Camera {
+                        center_x: offset,
+                        center_z: -offset * 0.75,
+                        pixels_per_block: Camera::MIN_ZOOM,
+                    };
+                    let visible = visible_tiles(&cam, w, h).len();
+                    assert!(
+                        visible <= capacity,
+                        "{visible} tiles visíveis excedem a capacidade {capacity} para {w}x{h} (anel {ring})"
+                    );
+                }
+            }
+        }
+        assert!(
+            recommended_cache_capacity(412.0, 820.0, 1)
+                > recommended_cache_capacity(412.0, 820.0, 0)
+        );
     }
 
     #[test]

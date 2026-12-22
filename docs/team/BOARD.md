@@ -64,3 +64,9 @@ Notas:
 - Um dono por pasta; quem não é dono pede mudança pelo Tech Lead.
 - Contrato antes de código: `bm-core`, `bm-protocol` ou grafo de dependência exige ADR.
 - Nada de compilar localmente: tudo passa pelo GitHub Actions.
+
+## PASSO 1 — renderização direta de tiles no Slint (PR de medição/perf, em andamento)
+
+| Tarefa | Dono | Branch / PR | Status | Pendência |
+|---|---|---|---|---|
+| Tiles como `slint::Image` direto na cena, overlay em elementos Slint, cache dimensionado por tela + anel, HUD com tempo de quadro | UI & Mapa | `perf/measure-map-ui` (PR #36) | Implementado; aguarda CI verde e teste no aparelho | Validar metas (<4 ms médio, sem picos >16 ms) e APK novo; não integrar na `main` antes do teste |
