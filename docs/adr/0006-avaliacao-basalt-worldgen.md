@@ -30,9 +30,18 @@ A decisão é avançar com o subconjunto 2D atrás da feature flag `basalt-2d`, 
 
 O probe para seed `123456789`, 256×256, no runner Ubuntu mediu carregamento de 98,2 ms, superfície em 483,4 ms (7,376 µs/amostra), bioma em 102,5 ms (1,563 µs/amostra) e pico de 24 MB. Esses valores medem o crate Basalt completo com dados externos, não o protótipo nem Android/ARM.
 
+## Auditoria do primeiro corte (2026-12-22)
+
+A revisão do código upstream confirma que `Generator::surface_at` e `Generator::biome_at` existem, mas ambos passam por `with_terrain`; não são consultas isoladas ao ruído. O `Generator` também carrega definições de bioma, registro de blocos e regras de superfície a partir de `data/1.26.70`. Só `vanilla/worldgen` soma aproximadamente 1,5 MB em 89 arquivos, e isso não inclui todos os dados que o construtor exige.
+
+O primeiro corte fiel não cabe em uma adaptação pequena de `bm-worldgen`: precisa extrair e portar a cadeia de `WorldNoises`/`Shape`/`Terrain`/`BiomeSource`, o mapa de nomes para IDs e a consulta de altura. A API atual de altura é `plain_height` antes de features; bioma usa uma coordenada Y. Portanto, altura de superfície e bioma de topo precisam ser definidos e validados conjuntamente. Nenhuma amostra deste PR foi conferida contra uma execução do servidor Basalt 1.26.70, e os benchmarks anteriores são do Ubuntu, não ARM64/Android.
+
+**Decisão para este corte:** não adicionar algoritmo aproximado nem copiar `ChunkLoader`; não adicionar um placeholder que pareça geração Bedrock. O código `bm-worldgen` permanece inalterado até o subconjunto acima poder ser extraído, acompanhado pelos dados mínimos necessários e coberto por amostras de referência. A flag `basalt-2d` continua desligada por padrão. O corte de implementação mínimo seguinte é a extração dessas rotinas de consulta e de suas dependências de dados, com uma amostra seed/x/z registrada contra Basalt real antes de expor a implementação.
+
 ## O que falta para aceitar este ADR
 - Benchmark em ARM64/Android: tempo por tile 256×256 e memória. A referência Ubuntu já foi medida conforme acima.
 - Verificar a toolchain necessária para edição 2024 no CI e no Android (NDK + Rust).
+- Extrair o subconjunto de consulta 2D sem executar geração de chunk completo.
 - Comparar altura e bioma de uma seed real com o servidor Basalt 1.26.70.
 - Confirmar se a saída de `surface_at`/`biome_at` dispensa gerar o chunk completo (impacto direto no custo).
 
