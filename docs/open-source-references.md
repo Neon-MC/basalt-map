@@ -4,7 +4,7 @@ Este documento registra os projetos analisados durante o planejamento do `basalt
 
 | Projeto | Licença | Relevância para o `basalt-map` |
 |---|---|---|
-| [`basalt-software/basalt-bds-software`](https://gitlab.com/basalt-software/basalt-bds-software) (`crates/basalt-worldgen`) | `GPL-3.0-only` | Geração de mundo Bedrock em **Rust** (compatível com a versão do Basalt). Excelente referência/base direta para a camada `bm-worldgen` sem precisar portar lógica de Java Edition. |
+| [`basalt-software/basalt-bds-software`](https://gitlab.com/basalt-software/basalt-bds-software) (`crates/basalt-worldgen`) | `GPL-3.0-only` | Geração de mundo Bedrock em **Rust** (compatível com a versão do Basalt). Referência de geração Bedrock e fonte potencial para um subconjunto 2D. A API `surface_at`/`biome_at` atual passa pelo terreno e depende de dados externos; ainda não foi adaptada para `bm-worldgen`. |
 | [`slint-ui/slint`](https://github.com/slint-ui/slint) e [`slint-ui/slint-rust-template`](https://github.com/slint-ui/slint-rust-template) | `GPL-3.0-only` (ou comercial) | Framework de UI declarativa usado em `bm-app`, com backend `android-activity` 0.6 e live preview para `.slint`. |
 | [`Cubitect/cubiomes`](https://github.com/Cubitect/cubiomes) | `MIT` | Biblioteca C de referência para geração rápida de biomas e busca de seeds (focada em Java Edition; útil como referência algorítmica e de arquitetura de performance). |
 | [`bedrock-dev/MCBEStructureFinder`](https://github.com/bedrock-dev/MCBEStructureFinder) | `MIT` | Localização de estruturas específica para **Minecraft Bedrock Edition** (referência para a Fase 3). |
@@ -21,3 +21,8 @@ Este documento registra os projetos analisados durante o planejamento do `basalt
 ## Adapted code and attribution
 
 No `basalt-worldgen` or `helix-bedrock/worldgen` source has been copied into this repository yet. The `basalt-2d` feature currently exposes only a placeholder-backed integration skeleton. Any future adapted files must retain their original Helix/Basalt copyright headers and GPL-3.0-only notices.
+
+
+### Crédito e escopo de adaptação
+
+Até 2026-12-22, nenhum código do `basalt-worldgen` foi copiado ou adaptado em `bm-worldgen`; por isso não há cabeçalho de copyright upstream em arquivos Rust deste crate. Qualquer adaptação futura deve preservar os avisos de copyright do Helix/Basalt e incluir o aviso GPL-3.0-only no cabeçalho de cada arquivo adaptado. O crate upstream completo não deve ser incluído apenas para obter consultas de superfície; o corte 2D e os dados mínimos ainda precisam ser identificados e validados.
