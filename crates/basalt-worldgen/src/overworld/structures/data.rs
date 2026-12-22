@@ -155,7 +155,7 @@ struct RawAbsolute {
 }
 
 fn read<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T, String> {
-    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let text = crate::vfs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
@@ -169,7 +169,7 @@ struct Processors {
 
 fn load_processors(dir: &Path, registry: &Registry) -> Result<HashMap<String, Processors>, String> {
     let mut out = HashMap::new();
-    let Ok(entries) = std::fs::read_dir(dir) else { return Ok(out) };
+    let Ok(entries) = crate::vfs::read_dir(dir) else { return Ok(out) };
     for entry in entries {
         let path = entry.map_err(|e| e.to_string())?.path();
         let doc: Value = read(&path)?;
@@ -236,9 +236,9 @@ fn load_pools(
     let mut stack = vec![root.join("template_pools").join(dir)];
     let mut files = Vec::new();
     while let Some(dir) = stack.pop() {
-        for entry in std::fs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))? {
+        for entry in crate::vfs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))? {
             let path = entry.map_err(|e| e.to_string())?.path();
-            if path.is_dir() {
+            if crate::vfs::is_dir(&path) {
                 stack.push(path);
             } else if path.extension().is_some_and(|e| e == "json") {
                 files.push(path);

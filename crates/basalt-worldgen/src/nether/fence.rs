@@ -50,7 +50,7 @@ fn matches(state: &State, wanted: &serde_json::Map<String, Value>) -> bool {
 /// but air whose rule lets a nether brick fence connect to the face touching it; a block
 /// without a rule lets everything connect.
 pub(super) fn joins(registry: &Registry, data: &Path) -> Result<Vec<Join>, String> {
-    let text = std::fs::read_to_string(data.join("connections.json")).map_err(|e| e.to_string())?;
+    let text = crate::vfs::read_to_string(data.join("connections.json")).map_err(|e| e.to_string())?;
     let file: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     let rules = file.get("blocks").and_then(Value::as_object).ok_or("no connection rules")?;
     let rule_faces = |faces: &Value, groups: &Value| {

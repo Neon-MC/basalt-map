@@ -7,7 +7,7 @@
 //! is being built, so one origin's placements can be worked out once and applied to each chunk.
 
 use std::collections::HashMap;
-use std::fs;
+use crate::vfs as fs;
 use std::path::Path;
 use std::sync::Arc;
 

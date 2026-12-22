@@ -132,7 +132,7 @@ fn value_matches(tag: &Tag, value: &Value) -> bool {
 impl Registry {
     /// Loads `block_states.nbt` and `block_defaults.json` from `dir`.
     pub fn load(dir: &Path) -> io::Result<Self> {
-        let bytes = Bytes::from(std::fs::read(dir.join("block_states.nbt"))?);
+        let bytes = Bytes::from(crate::vfs::read(dir.join("block_states.nbt"))?);
         let mut reader = Reader::new(bytes);
         let mut registry = Self::default();
 
@@ -151,7 +151,7 @@ impl Registry {
             registry.states.push(State { name, states, hash });
         }
 
-        let text = std::fs::read_to_string(dir.join("block_defaults.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("block_defaults.json"))?;
         let defaults: HashMap<String, BTreeMap<String, Value>> =
             serde_json::from_str(&text).map_err(invalid)?;
         for (name, properties) in defaults {
@@ -165,7 +165,7 @@ impl Registry {
         registry.load_flags(dir)?;
         registry.load_type_flags(dir)?;
         registry.load_water_plants(dir)?;
-        let text = std::fs::read_to_string(dir.join("liquid_holders.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("liquid_holders.json"))?;
         registry.liquid_holders = serde_json::from_str(&text).map_err(invalid)?;
         Ok(registry)
     }
@@ -192,7 +192,7 @@ impl Registry {
 
     /// A field in the properties file is one value, or one per state in `block_states` order.
     fn load_light(&mut self, dir: &Path) -> io::Result<()> {
-        let text = std::fs::read_to_string(dir.join("block_properties.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("block_properties.json"))?;
         let file: Value = serde_json::from_str(&text).map_err(invalid)?;
         let blocks = file.get("blocks").and_then(Value::as_object);
         let blocks = blocks.ok_or_else(|| invalid("no blocks in block_properties.json"))?;
@@ -214,7 +214,7 @@ impl Registry {
 
     /// Block tags, kept without their `minecraft:` prefix.
     fn load_tags(&mut self, dir: &Path) -> io::Result<()> {
-        let text = std::fs::read_to_string(dir.join("mining.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("mining.json"))?;
         let file: Value = serde_json::from_str(&text).map_err(invalid)?;
         let blocks = file.get("blocks").and_then(Value::as_object);
         let blocks = blocks.ok_or_else(|| invalid("no blocks in mining.json"))?;
@@ -229,7 +229,7 @@ impl Registry {
 
     /// The states whose top face can hold a plant, listed in the data by hash.
     fn load_top_support(&mut self, dir: &Path) -> io::Result<()> {
-        let text = std::fs::read_to_string(dir.join("top_support.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("top_support.json"))?;
         let hashes: std::collections::HashSet<u32> =
             serde_json::from_str(&text).map_err(invalid)?;
         self.top_support = self.states.iter().map(|state| hashes.contains(&state.hash)).collect();
@@ -237,7 +237,7 @@ impl Registry {
     }
 
     fn load_flags(&mut self, dir: &Path) -> io::Result<()> {
-        let text = std::fs::read_to_string(dir.join("block_flags.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("block_flags.json"))?;
         let file: Value = serde_json::from_str(&text).map_err(invalid)?;
         let blocks = file.get("blocks").and_then(Value::as_object);
         let blocks = blocks.ok_or_else(|| invalid("no blocks in block_flags.json"))?;
@@ -256,7 +256,7 @@ impl Registry {
                 }
             })
         };
-        let text = std::fs::read_to_string(dir.join("break_place.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("break_place.json"))?;
         let file: Value = serde_json::from_str(&text).map_err(invalid)?;
         let replaceable = file.get("replaceable").and_then(Value::as_array);
         let replaceable: std::collections::HashSet<&str> =
@@ -282,7 +282,7 @@ impl Registry {
     /// BDS's BlockType bits (BlockType+264) and its material's flag byte (BlockType+33), read
     /// from BDS as it ran.
     fn load_type_flags(&mut self, dir: &Path) -> io::Result<()> {
-        let text = std::fs::read_to_string(dir.join("block_type_flags.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("block_type_flags.json"))?;
         let file: Value = serde_json::from_str(&text).map_err(invalid)?;
         let blocks = file.get("blocks").and_then(Value::as_object);
         let blocks = blocks.ok_or_else(|| invalid("no blocks in block_type_flags.json"))?;
@@ -303,7 +303,7 @@ impl Registry {
         const NEVER_BUILDABLE: u8 = 1 << 0;
         const BLOCKS_MOTION: u8 = 1 << 2;
         const CUBE_SHAPED: u64 = 1 << 18;
-        let text = std::fs::read_to_string(dir.join("support.json"))?;
+        let text = crate::vfs::read_to_string(dir.join("support.json"))?;
         let file: Value = serde_json::from_str(&text).map_err(invalid)?;
         let rules = file.get("rules").and_then(Value::as_object);
         let rules = rules.ok_or_else(|| invalid("no rules in support.json"))?;

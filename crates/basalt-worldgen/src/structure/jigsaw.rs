@@ -246,7 +246,7 @@ impl JigsawData {
     /// Reads a jigsaw data file (villages.json, ancient_city.json), its rule outputs looked up
     /// in the registry.
     pub fn load(path: &Path, registry: &Registry) -> Result<Self, String> {
-        let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let text = crate::vfs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let doc: Doc =
             serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         let sets: HashMap<String, Arc<HashSet<String>>> = doc

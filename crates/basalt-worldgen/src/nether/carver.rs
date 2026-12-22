@@ -3,7 +3,7 @@
 //! its tunnels with the sine table, carves each step as it goes, refuses steps whose box
 //! touches lava, and cuts only netherrack, dirt, coarse dirt and grass.
 
-use std::fs;
+use crate::vfs as fs;
 use std::path::Path;
 
 use serde_json::Value;

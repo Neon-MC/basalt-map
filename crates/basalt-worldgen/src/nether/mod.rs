@@ -26,7 +26,7 @@ mod volcanic;
 
 use crate::timing::{Stage as Timer, time};
 use std::collections::{BTreeMap, HashMap};
-use std::fs;
+use crate::vfs as fs;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 

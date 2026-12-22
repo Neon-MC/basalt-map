@@ -27,6 +27,7 @@ mod packed;
 pub mod rand;
 pub mod structure;
 pub mod timing;
+pub mod vfs;
 
 pub use cache::on_wait;
 pub use cpu::{Simd, simd};

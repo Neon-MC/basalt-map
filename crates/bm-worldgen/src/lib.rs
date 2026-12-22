@@ -1,8 +1,8 @@
 //! Interface de geração de biomas e mapa de altura 2D a partir da seed.
 //!
-//! Na fase inicial de fundação, apenas [`PlaceholderWorldGenerator`] está ativo
-//! para permitir testar cache, viewport e sobreposição de deltas sem carregar
-//! ainda o port completo do gerador Bedrock (`basalt-worldgen` / `cubiomes`).
+//! [`PlaceholderWorldGenerator`] é o gerador padrão leve. Com a feature
+//! `basalt-2d`, [`Basalt2dGenerator`] usa o motor Bedrock do Basalt com dados
+//! embutidos para o Overworld.
 
 use bm_core::{Dimension, Seed};
 
@@ -66,21 +66,15 @@ impl WorldGenerator for PlaceholderWorldGenerator {
     }
 }
 
-/// Esqueleto do amostrador 2D Bedrock, disponível somente com `basalt-2d`.
-///
-/// A implementação real do ruído e dos biomas ainda não foi portada. Este tipo
-/// mantém o contrato estável e expõe o ponto de integração para o protótipo.
 #[cfg(feature = "basalt-2d")]
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Basalt2dPrototype;
+mod basalt2d;
 
 #[cfg(feature = "basalt-2d")]
-impl WorldGenerator for Basalt2dPrototype {
-    fn sample_surface(&self, seed: Seed, dimension: Dimension, x: i32, z: i32) -> SurfaceSample {
-        // Temporary reference mapping: deterministic and explicitly not Bedrock-faithful.
-        PlaceholderWorldGenerator.sample_surface(seed, dimension, x, z)
-    }
-}
+pub use basalt2d::Basalt2dGenerator;
+
+/// Nome anterior do esqueleto; mantido como alias do adaptador real.
+#[cfg(feature = "basalt-2d")]
+pub type Basalt2dPrototype = Basalt2dGenerator;
 
 #[cfg(test)]
 mod tests {
@@ -89,7 +83,12 @@ mod tests {
     #[cfg(feature = "basalt-2d")]
     #[test]
     fn basalt_2d_prototype_reference_mapping_is_sane() {
-        let sample = Basalt2dPrototype.sample_surface(Seed(123456789), Dimension::Overworld, 0, 0);
+        let sample = Basalt2dGenerator::new().sample_surface(
+            Seed(123456789),
+            Dimension::Overworld,
+            0,
+            0,
+        );
         assert!((0..=u16::MAX).contains(&sample.biome_id));
         assert!((-64..=320).contains(&sample.height));
         assert_ne!(sample.base_color_rgba, 0);
