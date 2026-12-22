@@ -3,7 +3,11 @@
 use bm_core::BlockDelta;
 use bm_map::{compose_tile, TileBuffer, TileKey};
 use bm_storage::FileTileDiskCache;
+#[cfg(feature = "basalt-2d")]
+use bm_worldgen::Basalt2dGenerator;
+#[cfg(not(feature = "basalt-2d"))]
 use bm_worldgen::PlaceholderWorldGenerator;
+use bm_worldgen::WorldGenerator;
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 use std::thread::{self, JoinHandle};
 
@@ -30,6 +34,17 @@ pub struct TileWorker {
     _handle: Option<JoinHandle<()>>,
 }
 
+fn make_generator() -> Box<dyn WorldGenerator> {
+    #[cfg(feature = "basalt-2d")]
+    {
+        Box::new(Basalt2dGenerator::new())
+    }
+    #[cfg(not(feature = "basalt-2d"))]
+    {
+        Box::new(PlaceholderWorldGenerator)
+    }
+}
+
 impl TileWorker {
     /// Inicia a worker thread usando `disk_cache` para persistir apenas o terreno base da seed.
     pub fn spawn(disk_cache: FileTileDiskCache) -> Self {
@@ -39,14 +54,14 @@ impl TileWorker {
         let handle = thread::Builder::new()
             .name("bm-tile-worker".to_string())
             .spawn(move || {
-                let generator = PlaceholderWorldGenerator;
+                let generator = make_generator();
                 while let Ok(job) = job_rx.recv() {
                     let buffer = if job.deltas.is_empty() {
                         if let Some(raw) =
                             disk_cache.load(job.key.seed, job.key.dimension, job.key.pos)
                         {
                             TileBuffer::from_raw(raw).unwrap_or_else(|| {
-                                let fresh = compose_tile(&generator, job.key, &[]);
+                                let fresh = compose_tile(generator.as_ref(), job.key, &[]);
                                 let _ = disk_cache.save(
                                     job.key.seed,
                                     job.key.dimension,
@@ -56,7 +71,7 @@ impl TileWorker {
                                 fresh
                             })
                         } else {
-                            let fresh = compose_tile(&generator, job.key, &[]);
+                            let fresh = compose_tile(generator.as_ref(), job.key, &[]);
                             let _ = disk_cache.save(
                                 job.key.seed,
                                 job.key.dimension,
@@ -67,7 +82,7 @@ impl TileWorker {
                         }
                     } else {
                         // Quando há deltas, compõe sobre a seed sem poluir o cache base em disco.
-                        compose_tile(&generator, job.key, &job.deltas)
+                        compose_tile(generator.as_ref(), job.key, &job.deltas)
                     };
 
                     if res_tx

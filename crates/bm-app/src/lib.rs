@@ -90,6 +90,13 @@ pub struct AppController {
     seed_ui_cache: Option<Seed>,
 }
 
+/// Versão do cache em disco; o gerador real usa um namespace próprio para não
+/// reaproveitar tiles gerados pelo placeholder.
+#[cfg(feature = "basalt-2d")]
+const GENERATOR_CACHE_VERSION: &str = "basalt-1.26.70-v1";
+#[cfg(not(feature = "basalt-2d"))]
+const GENERATOR_CACHE_VERSION: &str = "v2";
+
 impl AppController {
     /// Inicializa o estado, carrega preferências locais e inicia a worker thread de tiles.
     pub fn new() -> Self {
@@ -97,7 +104,8 @@ impl AppController {
         let settings_store = FileSettingsStore::new(data_dir.join("settings.json"));
         let settings = settings_store.load().unwrap_or_default();
         let seed = settings.seed.unwrap_or(Seed(0));
-        let disk_cache = FileTileDiskCache::new(data_dir.join("tile_cache"), "v2");
+        let disk_cache =
+            FileTileDiskCache::new(data_dir.join("tile_cache"), GENERATOR_CACHE_VERSION);
         let next_waypoint_id = settings
             .waypoints
             .iter()
