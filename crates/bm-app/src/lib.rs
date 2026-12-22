@@ -73,7 +73,7 @@ fn tile_image(buffer: &TileBuffer) -> Image {
 
 fn marker_color(rgba: u32) -> Color {
     let [r, g, b, a] = rgba.to_be_bytes();
-    Color::from_rgba8(r, g, b, a)
+    Color::from_argb_u8(a, r, g, b)
 }
 
 /// Entradas que determinam os marcadores da camada de overlay; enquanto não
