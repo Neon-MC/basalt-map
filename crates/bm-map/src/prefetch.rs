@@ -83,3 +83,4 @@ mod tests {
         assert!(prefetch_ring(&visible, 0).is_empty());
     }
 }
+
