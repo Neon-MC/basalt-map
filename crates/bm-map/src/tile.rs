@@ -94,6 +94,18 @@ pub fn delta_color_rgba(block_id: &str) -> u32 {
     }
 }
 
+/// Applies a bounded northwest-facing relief shade while preserving alpha.
+fn shade_terrain(rgba: u32, height: i16, northwest_height: i16) -> u32 {
+    let [r, g, b, _] = rgba.to_be_bytes();
+    let factor = match northwest_height.cmp(&height) {
+        std::cmp::Ordering::Greater => 0.78,
+        std::cmp::Ordering::Less => 1.18,
+        std::cmp::Ordering::Equal => 1.0,
+    };
+    let shade = |channel: u8| ((channel as f32 * factor).round() as u8).clamp(1, 254);
+    u32::from_be_bytes([shade(r), shade(g), shade(b), 255])
+}
+
 /// Compõe um tile combinando a camada base da seed com os deltas pertencentes ao tile.
 pub fn compose_tile(
     generator: &dyn WorldGenerator,
@@ -108,7 +120,12 @@ pub fn compose_tile(
         for lx in 0..TILE_SIDE {
             let wx = origin_x + lx as i32;
             let sample = generator.sample_surface(key.seed, key.dimension, wx, wz);
-            buffer.set_pixel(lx, lz, sample.base_color_rgba);
+            let northwest = generator.sample_surface(key.seed, key.dimension, wx - 1, wz - 1);
+            buffer.set_pixel(
+                lx,
+                lz,
+                shade_terrain(sample.base_color_rgba, sample.height, northwest.height),
+            );
         }
     }
 
@@ -126,7 +143,58 @@ pub fn compose_tile(
 mod tests {
     use super::*;
     use bm_core::BlockPos;
-    use bm_worldgen::PlaceholderWorldGenerator;
+    use bm_worldgen::{PlaceholderWorldGenerator, SurfaceSample};
+
+    struct ControlledHeightGenerator {
+        northwest_height: i16,
+    }
+
+    impl WorldGenerator for ControlledHeightGenerator {
+        fn sample_surface(
+            &self,
+            _seed: Seed,
+            _dimension: Dimension,
+            x: i32,
+            z: i32,
+        ) -> SurfaceSample {
+            SurfaceSample {
+                biome_id: 0,
+                height: if (x, z) == (9, 9) {
+                    self.northwest_height
+                } else {
+                    64
+                },
+                base_color_rgba: 0x80_80_80_7F,
+            }
+        }
+    }
+
+    #[test]
+    fn northwest_height_shades_base_color_and_preserves_opaque_alpha() {
+        let key = TileKey::new(Seed(7), Dimension::Overworld, TilePos::new(0, 0));
+        let shadowed = compose_tile(
+            &ControlledHeightGenerator {
+                northwest_height: 80,
+            },
+            key,
+            &[],
+        );
+        let lit = compose_tile(
+            &ControlledHeightGenerator {
+                northwest_height: 48,
+            },
+            key,
+            &[],
+        );
+
+        let shadowed_pixel = shadowed.get_pixel(10, 10).unwrap();
+        let lit_pixel = lit.get_pixel(10, 10).unwrap();
+        assert!(shadowed_pixel < lit_pixel);
+        assert_eq!(shadowed_pixel & 0xFF, 255);
+        assert_eq!(lit_pixel & 0xFF, 255);
+        assert_ne!(shadowed_pixel >> 8, 0);
+        assert_ne!(lit_pixel >> 8, 0xFF_FFFF);
+    }
 
     #[test]
     fn delta_overrides_seed_terrain_pixel() {
