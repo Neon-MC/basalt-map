@@ -44,6 +44,18 @@ Notas:
 - Proteção da `main` agora exige também `bm-sync WebSocket Integration Tests`; `Build APK (arm64-v8a)` roda em PRs que tocam `crates/`, `android/`, `Cargo.*` ou o workflow Android.
 - Itens de Sprint 2 sem código de produção do Worldgen: ver pendências acima.
 
+## Sprint 3 — geração real do terreno (em andamento)
+
+| Tarefa | Dono | Branch / PR | Status | Pendência |
+|---|---|---|---|---|
+| Sombra de relevo no tile pela altura do vizinho noroeste | UI & Mapa | PR #24 | Integrado; CI verde | Só aparece com relevo real; depende do gerador Overworld |
+| Auditoria do corte 2D e limite do `basalt-worldgen` | Worldgen | PR #25 | Integrado; CI verde (ADR 0006 e referências) | Porte real depende da extração upstream |
+| Porte real do Overworld atrás de `basalt-2d` | Worldgen | a definir | Autorizado o porte maior: cadeia de ruído/terreno/bioma e dados embutidos, sem caminho de dados em runtime | Validar contra servidor Basalt 1.26.70 real e medir em ARM/Android |
+
+Notas:
+- O `ChunkLoader` tem apenas um classificador aproximado por ruído próprio; não é usado como fonte de fidelidade Bedrock.
+- `basalt-2d` continua desligada por padrão; o app segue no placeholder até o adaptador entrar.
+
 ## Regras
 
 - Um dono por pasta; quem não é dono pede mudança pelo Tech Lead.
