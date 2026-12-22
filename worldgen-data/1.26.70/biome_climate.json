@@ -1,0 +1,806 @@
+{
+ "source": "Mojang's vanilla behaviour pack biomes (vanilla/biomes, from helix-data's 1.26.60 vanilla pack, MIT): each biome's minecraft:climate temperature, downfall and snow_accumulation, keyed by name with BDS's numeric ID from biome_ids.json. A biome with no climate component has the defaults 0.5, 0.5 and no snow.",
+ "biomes": {
+  "minecraft:bamboo_jungle": {
+   "id": 48,
+   "temperature": 0.95,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:bamboo_jungle_hills": {
+   "id": 49,
+   "temperature": 0.95,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:basalt_deltas": {
+   "id": 181,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:beach": {
+   "id": 16,
+   "temperature": 0.8,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:birch_forest": {
+   "id": 27,
+   "temperature": 0.6,
+   "downfall": 0.6,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:birch_forest_hills": {
+   "id": 28,
+   "temperature": 0.6,
+   "downfall": 0.6,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:birch_forest_hills_mutated": {
+   "id": 156,
+   "temperature": 0.7,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:birch_forest_mutated": {
+   "id": 155,
+   "temperature": 0.6,
+   "downfall": 0.6,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:cherry_grove": {
+   "id": 192,
+   "temperature": 0.3,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0,
+    0
+   ]
+  },
+  "minecraft:cold_beach": {
+   "id": 26,
+   "temperature": 0.05,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:cold_ocean": {
+   "id": 44,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:cold_taiga": {
+   "id": 30,
+   "temperature": -0.5,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0.125,
+    0.5
+   ]
+  },
+  "minecraft:cold_taiga_hills": {
+   "id": 31,
+   "temperature": -0.5,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0.125,
+    0.5
+   ]
+  },
+  "minecraft:cold_taiga_mutated": {
+   "id": 158,
+   "temperature": -0.5,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:crimson_forest": {
+   "id": 179,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:dappled_forest": {
+   "id": 195,
+   "temperature": 0.6,
+   "downfall": 0.6,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:deep_cold_ocean": {
+   "id": 45,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:deep_dark": {
+   "id": 190,
+   "temperature": 0.8,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0,
+    0
+   ]
+  },
+  "minecraft:deep_frozen_ocean": {
+   "id": 47,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:deep_lukewarm_ocean": {
+   "id": 43,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:deep_ocean": {
+   "id": 24,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:deep_warm_ocean": {
+   "id": 41,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:desert": {
+   "id": 2,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:desert_hills": {
+   "id": 17,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:desert_mutated": {
+   "id": 130,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:dripstone_caves": {
+   "id": 188,
+   "temperature": 0.2,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0,
+    0
+   ]
+  },
+  "minecraft:extreme_hills": {
+   "id": 3,
+   "temperature": 0.2,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0.0,
+    0.25
+   ]
+  },
+  "minecraft:extreme_hills_edge": {
+   "id": 20,
+   "temperature": 0.2,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0.0,
+    0.25
+   ]
+  },
+  "minecraft:extreme_hills_mutated": {
+   "id": 131,
+   "temperature": 0.2,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:extreme_hills_plus_trees": {
+   "id": 34,
+   "temperature": 0.2,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:extreme_hills_plus_trees_mutated": {
+   "id": 162,
+   "temperature": 0.2,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:flower_forest": {
+   "id": 132,
+   "temperature": 0.7,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:forest": {
+   "id": 4,
+   "temperature": 0.7,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:forest_hills": {
+   "id": 18,
+   "temperature": 0.7,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:frozen_ocean": {
+   "id": 46,
+   "temperature": 0.0,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:frozen_peaks": {
+   "id": 183,
+   "temperature": -0.7,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:frozen_river": {
+   "id": 11,
+   "temperature": 0.0,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:grove": {
+   "id": 185,
+   "temperature": -0.2,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:hell": {
+   "id": 8,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:ice_mountains": {
+   "id": 13,
+   "temperature": 0.0,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.375,
+    1.5
+   ]
+  },
+  "minecraft:ice_plains": {
+   "id": 12,
+   "temperature": 0.0,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.25,
+    1.0
+   ]
+  },
+  "minecraft:ice_plains_spikes": {
+   "id": 140,
+   "temperature": 0.0,
+   "downfall": 1.0,
+   "snow_accumulation": [
+    0.5,
+    1.5
+   ]
+  },
+  "minecraft:jagged_peaks": {
+   "id": 182,
+   "temperature": -0.7,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:jungle": {
+   "id": 21,
+   "temperature": 0.95,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:jungle_edge": {
+   "id": 23,
+   "temperature": 0.95,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:jungle_edge_mutated": {
+   "id": 151,
+   "temperature": 0.95,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:jungle_hills": {
+   "id": 22,
+   "temperature": 0.95,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:jungle_mutated": {
+   "id": 149,
+   "temperature": 0.95,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:legacy_frozen_ocean": {
+   "id": 10,
+   "temperature": 0.0,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.125,
+    0.25
+   ]
+  },
+  "minecraft:lukewarm_ocean": {
+   "id": 42,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:lush_caves": {
+   "id": 187,
+   "temperature": 0.9,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0,
+    0
+   ]
+  },
+  "minecraft:mangrove_swamp": {
+   "id": 191,
+   "temperature": 0.8,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:meadow": {
+   "id": 186,
+   "temperature": 0.3,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0,
+    0
+   ]
+  },
+  "minecraft:mega_taiga": {
+   "id": 32,
+   "temperature": 0.3,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mega_taiga_hills": {
+   "id": 33,
+   "temperature": 0.3,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mesa": {
+   "id": 37,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mesa_bryce": {
+   "id": 165,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mesa_plateau": {
+   "id": 39,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mesa_plateau_mutated": {
+   "id": 167,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mesa_plateau_stone": {
+   "id": 38,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mesa_plateau_stone_mutated": {
+   "id": 166,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mushroom_island": {
+   "id": 14,
+   "temperature": 0.9,
+   "downfall": 1.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:mushroom_island_shore": {
+   "id": 15,
+   "temperature": 0.9,
+   "downfall": 1.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:ocean": {
+   "id": 0,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:pale_garden": {
+   "id": 193,
+   "temperature": 0.7,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:plains": {
+   "id": 1,
+   "temperature": 0.8,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:redwood_taiga_hills_mutated": {
+   "id": 161,
+   "temperature": 0.3,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:redwood_taiga_mutated": {
+   "id": 160,
+   "temperature": 0.25,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:river": {
+   "id": 7,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:roofed_forest": {
+   "id": 29,
+   "temperature": 0.7,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:roofed_forest_mutated": {
+   "id": 157,
+   "temperature": 0.7,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:savanna": {
+   "id": 35,
+   "temperature": 1.2,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:savanna_mutated": {
+   "id": 163,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:savanna_plateau": {
+   "id": 36,
+   "temperature": 1.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:savanna_plateau_mutated": {
+   "id": 164,
+   "temperature": 1.0,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:snowy_slopes": {
+   "id": 184,
+   "temperature": -0.3,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.125,
+    0.5
+   ]
+  },
+  "minecraft:soulsand_valley": {
+   "id": 178,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:stone_beach": {
+   "id": 25,
+   "temperature": 0.2,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0.0,
+    0.25
+   ]
+  },
+  "minecraft:stony_peaks": {
+   "id": 189,
+   "temperature": 1.0,
+   "downfall": 0.3,
+   "snow_accumulation": [
+    0,
+    0
+   ]
+  },
+  "minecraft:sulfur_caves": {
+   "id": 194,
+   "temperature": 0.8,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0,
+    0
+   ]
+  },
+  "minecraft:sunflower_plains": {
+   "id": 129,
+   "temperature": 0.8,
+   "downfall": 0.4,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:swampland": {
+   "id": 6,
+   "temperature": 0.8,
+   "downfall": 0.9,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:swampland_mutated": {
+   "id": 134,
+   "temperature": 0.8,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:taiga": {
+   "id": 5,
+   "temperature": 0.25,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.25
+   ]
+  },
+  "minecraft:taiga_hills": {
+   "id": 19,
+   "temperature": 0.25,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.25
+   ]
+  },
+  "minecraft:taiga_mutated": {
+   "id": 133,
+   "temperature": 0.25,
+   "downfall": 0.8,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:the_end": {
+   "id": 9,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:warm_ocean": {
+   "id": 40,
+   "temperature": 0.5,
+   "downfall": 0.5,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  },
+  "minecraft:warped_forest": {
+   "id": 180,
+   "temperature": 2.0,
+   "downfall": 0.0,
+   "snow_accumulation": [
+    0.0,
+    0.125
+   ]
+  }
+ }
+}

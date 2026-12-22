@@ -1,0 +1,178 @@
+{
+ "source": "BDS 1.26.60.6's vanilla behaviour packs (items.brarchive, the newest pack's item winning: vanilla_1.26.0, the wooden spear from vanilla_1.21.130): each item's minecraft:kinetic_weapon.",
+ "minecraft:copper_spear": {
+  "delay": 13,
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "damage_multiplier": 0.82,
+  "damage_conditions": {
+   "max_duration": 250,
+   "min_relative_speed": 4.6
+  },
+  "knockback_conditions": {
+   "max_duration": 165,
+   "min_speed": 5.1
+  },
+  "dismount_conditions": {
+   "max_duration": 80,
+   "min_speed": 12.0
+  }
+ },
+ "minecraft:diamond_spear": {
+  "delay": 10,
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "damage_multiplier": 1.075,
+  "damage_conditions": {
+   "max_duration": 200,
+   "min_relative_speed": 4.6
+  },
+  "knockback_conditions": {
+   "max_duration": 130,
+   "min_speed": 5.1
+  },
+  "dismount_conditions": {
+   "max_duration": 60,
+   "min_speed": 10.0
+  }
+ },
+ "minecraft:golden_spear": {
+  "delay": 14,
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "damage_multiplier": 0.7,
+  "damage_conditions": {
+   "max_duration": 275,
+   "min_relative_speed": 4.6
+  },
+  "knockback_conditions": {
+   "max_duration": 170,
+   "min_speed": 5.1
+  },
+  "dismount_conditions": {
+   "max_duration": 70,
+   "min_speed": 13.0
+  }
+ },
+ "minecraft:iron_spear": {
+  "delay": 12,
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "damage_multiplier": 0.95,
+  "damage_conditions": {
+   "max_duration": 225,
+   "min_relative_speed": 4.6
+  },
+  "knockback_conditions": {
+   "max_duration": 135,
+   "min_speed": 5.1
+  },
+  "dismount_conditions": {
+   "max_duration": 50,
+   "min_speed": 11.0
+  }
+ },
+ "minecraft:netherite_spear": {
+  "delay": 8,
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "damage_multiplier": 1.2,
+  "damage_conditions": {
+   "max_duration": 175,
+   "min_relative_speed": 4.6
+  },
+  "knockback_conditions": {
+   "max_duration": 110,
+   "min_speed": 5.1
+  },
+  "dismount_conditions": {
+   "max_duration": 50,
+   "min_speed": 9.0
+  }
+ },
+ "minecraft:stone_spear": {
+  "delay": 14,
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "damage_multiplier": 0.82,
+  "damage_conditions": {
+   "max_duration": 275,
+   "min_relative_speed": 4.6
+  },
+  "knockback_conditions": {
+   "max_duration": 180,
+   "min_speed": 5.1
+  },
+  "dismount_conditions": {
+   "max_duration": 90,
+   "min_speed": 13.0
+  }
+ },
+ "minecraft:wooden_spear": {
+  "delay": 15,
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "damage_multiplier": 0.7,
+  "damage_conditions": {
+   "max_duration": 300,
+   "min_relative_speed": 4.6
+  },
+  "knockback_conditions": {
+   "max_duration": 200,
+   "min_speed": 5.1
+  },
+  "dismount_conditions": {
+   "max_duration": 100,
+   "min_speed": 14.0
+  }
+ }
+}

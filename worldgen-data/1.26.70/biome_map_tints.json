@@ -1,0 +1,292 @@
+{
+ "source": "Each biome's map water colour from BDS 1.26.60's BiomeDefinitionListPacket (helix-data bds/packets/biome_definition_list.bin, as Helix's registry reads it), and the minecraft:map_tints foliage and grass of Mojang's vanilla biomes (helix-data vanilla/biomes, MIT), as Helix 868bea8's map palette reads them.",
+ "biomes": {
+  "minecraft:bamboo_jungle": {
+   "water": 1352389
+  },
+  "minecraft:bamboo_jungle_hills": {
+   "water": 1810136
+  },
+  "minecraft:basalt_deltas": {
+   "water": 4159204
+  },
+  "minecraft:beach": {
+   "water": 1408171
+  },
+  "minecraft:birch_forest": {
+   "water": 423886
+  },
+  "minecraft:birch_forest_hills": {
+   "water": 685252
+  },
+  "minecraft:birch_forest_hills_mutated": {
+   "water": 685252
+  },
+  "minecraft:birch_forest_mutated": {
+   "water": 423886
+  },
+  "minecraft:cherry_grove": {
+   "water": 6338559,
+   "foliage": "#b6db61",
+   "grass": "#b6db61"
+  },
+  "minecraft:cold_beach": {
+   "water": 1336229
+  },
+  "minecraft:cold_ocean": {
+   "water": 2130121
+  },
+  "minecraft:cold_taiga": {
+   "water": 2121347
+  },
+  "minecraft:cold_taiga_hills": {
+   "water": 2382712
+  },
+  "minecraft:cold_taiga_mutated": {
+   "water": 2121347
+  },
+  "minecraft:crimson_forest": {
+   "water": 9460055
+  },
+  "minecraft:dappled_forest": {
+   "water": 6338559
+  },
+  "minecraft:deep_cold_ocean": {
+   "water": 2130121
+  },
+  "minecraft:deep_dark": {
+   "water": 6338559
+  },
+  "minecraft:deep_frozen_ocean": {
+   "water": 2453685
+  },
+  "minecraft:deep_lukewarm_ocean": {
+   "water": 890587
+  },
+  "minecraft:deep_ocean": {
+   "water": 1542100
+  },
+  "minecraft:deep_warm_ocean": {
+   "water": 176357
+  },
+  "minecraft:desert": {
+   "water": 3319192
+  },
+  "minecraft:desert_hills": {
+   "water": 1735329
+  },
+  "minecraft:desert_mutated": {
+   "water": 3319192
+  },
+  "minecraft:dripstone_caves": {
+   "water": 6338559
+  },
+  "minecraft:extreme_hills": {
+   "water": 31735
+  },
+  "minecraft:extreme_hills_edge": {
+   "water": 285909
+  },
+  "minecraft:extreme_hills_mutated": {
+   "water": 943019
+  },
+  "minecraft:extreme_hills_plus_trees": {
+   "water": 943019
+  },
+  "minecraft:extreme_hills_plus_trees_mutated": {
+   "water": 943019
+  },
+  "minecraft:flower_forest": {
+   "water": 2139084
+  },
+  "minecraft:forest": {
+   "water": 2004978
+  },
+  "minecraft:forest_hills": {
+   "water": 355281
+  },
+  "minecraft:frozen_ocean": {
+   "water": 2453685
+  },
+  "minecraft:frozen_peaks": {
+   "water": 6338559
+  },
+  "minecraft:frozen_river": {
+   "water": 1594256
+  },
+  "minecraft:grove": {
+   "water": 6338559
+  },
+  "minecraft:hell": {
+   "water": 9460055
+  },
+  "minecraft:ice_mountains": {
+   "water": 1136295
+  },
+  "minecraft:ice_plains": {
+   "water": 1332635
+  },
+  "minecraft:ice_plains_spikes": {
+   "water": 6338559
+  },
+  "minecraft:jagged_peaks": {
+   "water": 6338559
+  },
+  "minecraft:jungle": {
+   "water": 1352389
+  },
+  "minecraft:jungle_edge": {
+   "water": 887523
+  },
+  "minecraft:jungle_edge_mutated": {
+   "water": 887523
+  },
+  "minecraft:jungle_hills": {
+   "water": 1810136
+  },
+  "minecraft:jungle_mutated": {
+   "water": 1810136
+  },
+  "minecraft:legacy_frozen_ocean": {
+   "water": 6338559
+  },
+  "minecraft:lukewarm_ocean": {
+   "water": 890587
+  },
+  "minecraft:lush_caves": {
+   "water": 6338559
+  },
+  "minecraft:mangrove_swamp": {
+   "water": 6338559
+  },
+  "minecraft:meadow": {
+   "water": 6338559
+  },
+  "minecraft:mega_taiga": {
+   "water": 2977143
+  },
+  "minecraft:mega_taiga_hills": {
+   "water": 2646904
+  },
+  "minecraft:mesa": {
+   "water": 5144449,
+   "foliage": "#90814d",
+   "grass": "#aea42a"
+  },
+  "minecraft:mesa_bryce": {
+   "water": 1352389,
+   "foliage": "#90814d",
+   "grass": "#aea42a"
+  },
+  "minecraft:mesa_plateau": {
+   "water": 5603486,
+   "foliage": "#90814d",
+   "grass": "#aea42a"
+  },
+  "minecraft:mesa_plateau_mutated": {
+   "water": 5603486,
+   "foliage": "#90814d",
+   "grass": "#aea42a"
+  },
+  "minecraft:mesa_plateau_stone": {
+   "water": 5603486,
+   "foliage": "#90814d",
+   "grass": "#aea42a"
+  },
+  "minecraft:mesa_plateau_stone_mutated": {
+   "water": 5603486,
+   "foliage": "#90814d",
+   "grass": "#aea42a"
+  },
+  "minecraft:mushroom_island": {
+   "water": 9079191
+  },
+  "minecraft:mushroom_island_shore": {
+   "water": 8487315
+  },
+  "minecraft:ocean": {
+   "water": 1542100
+  },
+  "minecraft:pale_garden": {
+   "water": 6338559,
+   "foliage": "#878d76",
+   "grass": "#778272"
+  },
+  "minecraft:plains": {
+   "water": 4501493
+  },
+  "minecraft:redwood_taiga_hills_mutated": {
+   "water": 2646904
+  },
+  "minecraft:redwood_taiga_mutated": {
+   "water": 2977143
+  },
+  "minecraft:river": {
+   "water": 34047
+  },
+  "minecraft:roofed_forest": {
+   "water": 3894481
+  },
+  "minecraft:roofed_forest_mutated": {
+   "water": 3894481
+  },
+  "minecraft:savanna": {
+   "water": 2919324
+  },
+  "minecraft:savanna_mutated": {
+   "water": 6338559
+  },
+  "minecraft:savanna_plateau": {
+   "water": 2461864
+  },
+  "minecraft:savanna_plateau_mutated": {
+   "water": 6338559
+  },
+  "minecraft:snowy_slopes": {
+   "water": 6338559
+  },
+  "minecraft:soulsand_valley": {
+   "water": 9460055
+  },
+  "minecraft:stone_beach": {
+   "water": 878523
+  },
+  "minecraft:stony_peaks": {
+   "water": 6338559
+  },
+  "minecraft:sulfur_caves": {
+   "water": 6338559
+  },
+  "minecraft:sunflower_plains": {
+   "water": 6338559
+  },
+  "minecraft:swampland": {
+   "water": 6388580,
+   "foliage": "#6a7039",
+   "grass": "noise"
+  },
+  "minecraft:swampland_mutated": {
+   "water": 6388580,
+   "foliage": "#6a7039",
+   "grass": "noise"
+  },
+  "minecraft:taiga": {
+   "water": 2650242
+  },
+  "minecraft:taiga_hills": {
+   "water": 2319747
+  },
+  "minecraft:taiga_mutated": {
+   "water": 1993602
+  },
+  "minecraft:the_end": {
+   "water": 6443678
+  },
+  "minecraft:warm_ocean": {
+   "water": 176357
+  },
+  "minecraft:warped_forest": {
+   "water": 9460055
+  }
+ }
+}

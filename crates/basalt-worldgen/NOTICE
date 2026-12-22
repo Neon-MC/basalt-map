@@ -1,0 +1,543 @@
+Basalt
+Licensed under the GNU General Public License, version 3. See LICENSE.
+
+crates/basalt-worldgen is a Rust port of helix-bedrock/worldgen
+(https://github.com/helix-bedrock/worldgen), GPL-3.0, Copyright (c) The Helix Authors,
+and is modified from the original. Helix states that its generator was worked out from
+the decompiled Bedrock Dedicated Server, so Basalt's port inherits that origin.
+
+crates/basalt-server/src/redstone is a Rust port of helix-bedrock/redstone
+(https://github.com/helix-bedrock/redstone, MIT, Copyright (c) 2026 The Helix Authors), modified
+from the original; its MIT notice is kept in redstone/mod.rs. Helix states that it was written
+from Bedrock Dedicated Server 1.26.60's code. crates/basalt-server/src/level/mechanics/circuit
+ports Helix's circuit package, GPL-3.0, and crates/basalt-server/src/level/mechanics/machines,
+level/mechanics/tnt.rs, entity/tnt.rs and entity/mob/explosion.rs port Helix's hoppers,
+dispensers, droppers, crafters, lit TNT and explosions from its player package, GPL-3.0.
+
+crates/basalt-server/src/entity/mob (its entity definitions, components, sensors, goals,
+navigation, move controls, physics and spawner) is a Rust port of helix-bedrock/entity
+(https://github.com/helix-bedrock/entity, MIT, Copyright (c) 2026 The Helix Authors), modified
+from the original. Helix states that it was ported from Bedrock Dedicated Server 1.26.52 and
+1.26.60.
+
+data/1.26.70/ is not covered by that license. These are packets captured from, and
+behaviour pack files shipped with, Bedrock Dedicated Server 1.26.70.3, collected by the
+helix-data project
+(https://github.com/helix-bedrock/helix-data, MIT, Copyright (c) 2026 The Helix Authors).
+The game data in them belongs to Mojang and is subject to the Minecraft EULA.
+
+Packet definitions in crates/basalt-protocol/src/generated.rs are generated from
+Mojang's bedrock-protocol-docs, also subject to the Minecraft EULA.
+
+tools/bds-packet-dumper is a copy of helix-bedrock/bds-packet-dumper at 5c568ea
+(https://github.com/helix-bedrock/bds-packet-dumper, MIT, Copyright (c) 2026 The Helix Authors);
+its MIT notice is kept in tools/bds-packet-dumper/LICENSE. What it reads out of a Bedrock
+Dedicated Server binary belongs to Mojang and is never committed: its work/ folder is ignored.
+
+NetherNet comes from basalt-nethernet, Basalt's fork of bedrock-crustaceans/nethernet at
+8a96675 (https://github.com/bedrock-crustaceans/nethernet), its nethernet and nethernet-tokio
+crates, licensed under the Apache License 2.0, which the fork keeps in its LICENSE beside a
+NOTICE saying what it is. The fork also carries a patched copy of rtc-sctp 0.21.2 (MIT or
+Apache-2.0), which Basalt's manifest patches in.
+
+Parts of Basalt are adapted from Helix commits made on or after 2026-11-18, when Helix moved
+to the PolyForm Noncommercial License 1.0.0 with its Additional Permissions. Those parts are
+under those terms, kept in licenses/helix-polyform-noncommercial.md (the licence, Helix's
+ADDITIONAL-PERMISSIONS.md and its NOTICE.md); in short, they may be run, including for a paid
+server, but they may not be sold or included in anything sold. They are:
+  - helix-bedrock/worldgen d8017f9 (new world spawn search), f80e7a6 (roofed tree canopy),
+    c0be476 (template banner colours), c7e981c (aquifer generation ticks): Basalt commits
+    b2214a1 and 0b6787b, in crates/basalt-worldgen/src/overworld/spawn.rs, tree/acacia.rs,
+    aquifer.rs, fill.rs, carver.rs, canyon.rs, structure/convert.rs and generator.rs;
+  - helix-bedrock/helix-data 21a7c23 (BDS 1.26.70.3's command list) and 5bcae72 (its block
+    support faces): data/1.26.70/commands.json and data/1.26.70/support.json;
+  - helix-bedrock/helix fd6ac67 (piston arm shapes), 599e685 (pistons carry stuck arrows),
+    fa73a25 and 79daa57 (target and note block power): Basalt commits 0b6787b, cce2ea4 and
+    7365ae2, in crates/basalt-server/src/block/shape.rs, entity/arrow.rs and
+    level/mechanics/circuit/;
+  - helix-bedrock/entity 881dd1f (slime and honey slowing mobs): Basalt commit 4b6b81b, in
+    crates/basalt-server/src/entity/mob/physics.rs;
+  - helix-bedrock/helix 589665f (a sticky piston's push sent before its arm), and
+    helix-bedrock/redstone 9e09f6a, which helix eb31b7b moved to after reverting 9243b29 (a
+    torch whose block something else powers turns off without burning out): in
+    crates/basalt-server/src/level/mechanics/circuit/piston.rs and redstone/component.rs;
+  - helix-bedrock/helix 7783fe1, bac3912, e2eb277, 522c204 and 21bd109 (the anti X-ray's hiding
+    of sealed ores and of base and cave blocks, its plugin API and its setting): in
+    crates/basalt-server/src/level/xray.rs and level/chunks.rs;
+  - helix-bedrock/helix fdbf967 and 7352e00 (slime and honey on dropped items, honey slides):
+    in crates/basalt-server/src/entity/item.rs, level/mechanics/hazards.rs and
+    network/session/health.rs;
+  - helix-bedrock/helix 1f025a5 (tipped arrows): in
+    crates/basalt-server/src/level/mechanics/items.rs, network/session/bow.rs and
+    network/session/items.rs;
+  - helix-bedrock/helix 428c43a (chest stealers slowed to clicking speed): in
+    crates/basalt-server/src/player/inventory.rs;
+  - helix-bedrock/helix be4e5cb (attack reach and sight lag-compensated by where the target
+    was): in crates/basalt-server/src/entity/past.rs, level/mechanics/sight.rs and
+    network/session/anticheat.rs;
+  - helix-bedrock/helix 911b25b, 975ff3a and ec80dcf (the aim check, faked looks and the phase
+    sweep), 0c61c37 (the phase check's creep hole), b0da0e6 and ec3729b (auto anchor pace) and
+    dd2b452 (sight on entity use, landings with nothing underfoot, break, attack and use credits
+    a tick, no clicks on air): in crates/basalt-server/src/level/mechanics/phase.rs,
+    level/mechanics/sight.rs, level/mechanics/breaking.rs, network/session/anticheat.rs,
+    network/session/anticheat/aim.rs, network/session/combat.rs and network/session/inventory.rs;
+  - helix-bedrock/helix f112ba5, 73fdf12, 8ae6941, a870f58, 2f35edb, 8e47da4, 4faa50d, 021cf0d
+    and d70c0b8 (the anti X-ray's line of sight reveal, ores open to the sky, reveals waiting for
+    the client and sent again at 3 and 10 seconds): in crates/basalt-server/src/level/xray.rs,
+    level/chunks.rs and network/session/reveal.rs;
+  - helix-bedrock/worldgen 4bcdeb9 (template double slabs): in
+    crates/basalt-worldgen/src/structure/convert.rs;
+  - helix-bedrock/entity e4cccf4 and 6458139, with helix-bedrock/helix 091530c's fence arms (a
+    mob that starts a path inside a fence leaves it the ways BDS tries): in
+    crates/basalt-server/src/entity/mob/path.rs;
+  - helix-bedrock/helix 091530c and 4a82506 (mobs look from their breathing point, and where
+    each class puts it): in crates/basalt-server/src/entity/mob/components.rs and
+    entity/mob/control.rs;
+  - helix-bedrock/helix 4debfcd (mobs walk at their move control's speed) and
+    helix-bedrock/entity 46d4cef (controlled_by_player takes move and look): in
+    crates/basalt-server/src/entity/mob/control.rs, entity/mob/physics.rs and
+    entity/mob/goals.rs;
+  - helix-bedrock/helix 3c92eb8 and b2ea2fc (camels sprinted and dashed by their rider): in
+    crates/basalt-server/src/entity/mob/camel.rs, entity/mob/steer.rs,
+    level/mechanics/mounts.rs and network/session/riding.rs;
+  - helix-bedrock/helix 8c0d0f9 (llama strength inheritance, landing and failed tame): in
+    crates/basalt-server/src/entity/mob/mod.rs, entity/mob/offspring.rs, entity/mob/sensors.rs,
+    level/mechanics/mobs.rs and level/mechanics/mounts.rs;
+  - helix-bedrock/helix dc667ee, 5f36868 and 4beabc7 (horse window slots, donkey and mule
+    chests and their death drops): in crates/basalt-server/src/player/inventory.rs,
+    level/mechanics/mounts.rs and level/mechanics/mobs.rs;
+  - helix-bedrock/helix 386364a (piglins defend chest vehicles): in
+    crates/basalt-server/src/level/mechanics/piglins.rs, level/mechanics/boats.rs and
+    level/mechanics/minecarts.rs;
+  - helix-bedrock/helix 656f0b1 and 75e5a8b (shoulder parrots' links and sound, no dance flag,
+    riders linked as rider then passenger): in crates/basalt-server/src/level/mechanics/parrots.rs,
+    level/mechanics/ravagers.rs, level/mechanics/boats.rs and network/session/riding.rs;
+  - helix-bedrock/helix 465ff3b, 620f072 and 3554bc4 (mount, dismount, vehicle and tame events
+    for plugins): in crates/basalt-server/src/plugin/event/ride.rs, script/events.rs,
+    level/mechanics/boats.rs, level/mechanics/minecarts.rs and level/mechanics/mounts.rs;
+  - helix-bedrock/helix e3cf3a2, 4481e18, 0c5b64f and 25899c3 (block grow, spread, fade, form,
+    burn, ignite, flow, decay, fertilize, structure grow and fall events for plugins): in
+    crates/basalt-server/src/plugin/event/nature.rs, script/events/nature.rs and the level
+    mechanics that fire them;
+  - helix-bedrock/helix f38edf2, 11acaca and 212f143 (player flight, glide, food, totem,
+    experience, item wear, eat, bed, spawn point, portal and kick events): in
+    crates/basalt-server/src/plugin/event/body.rs, script/events/body.rs and the player's
+    connection;
+  - helix-bedrock/helix e3a1177 and 2cca437 (furnace, brew, campfire, dispense, note, TNT and
+    bucket events): in crates/basalt-server/src/plugin/event/machines.rs,
+    script/events/machines.rs and the level mechanics that fire them;
+  - helix-bedrock/helix 465ff3b, 620f072 and 3554bc4 (breed, leash, combust, fish, chunk,
+    time skip and hanging events): in crates/basalt-server/src/plugin/event/creatures.rs,
+    plugin/event/places.rs and script/events/creatures.rs;
+  - helix-bedrock/helix 1c63b9f, 212f143 and cf434d3 (sign edit, book edit, item despawn and
+    item merge events): in
+    crates/basalt-server/src/plugin/event/things.rs, script/events/things.rs and the level
+    mechanics and connection code that fire them;
+  - helix-bedrock/helix 249c92d (a foal's attributes blended from its parents'): in
+    crates/basalt-server/src/entity/mob/offspring.rs;
+  - helix-bedrock/entity 6d93948 (find_mount clears the target when it can't go on): in
+    crates/basalt-server/src/entity/mob/mounts.rs;
+  - helix-bedrock/helix player/shield.go (the blocking flags raised while sneaking or riding,
+    shield held or not): in crates/basalt-server/src/combat/shield.rs;
+  - helix-bedrock/entity nav/water.go (the generic navigation's swimming flag on its water
+    nodes): in crates/basalt-server/src/entity/mob/nav.rs;
+  - helix-bedrock/helix 2b28aa7 and 7a58633 (one movement correction a round trip, and a
+    server push allowing the moves it explains): in
+    crates/basalt-server/src/network/session/anticheat/movement.rs;
+  - helix-bedrock/helix 95579b9 and b43f022 (Smite, Bane of Arthropods and Fire Aspect on the
+    hits of players and mobs, and a mob's hit adding its held weapon's damage, melee
+    enchantments and effects): in crates/basalt-server/src/combat/attack.rs,
+    level/mechanics/mobs.rs and network/session/combat.rs and mobs.rs;
+  - helix-bedrock/helix 9a07f87 (a shield that stops a mob's fireball stops its fire): in
+    crates/basalt-server/src/level/mechanics/blazes.rs and network/session/mobs.rs;
+  - helix-bedrock/helix f13f7bb (the heads a charged creeper's blast takes, and the mob behind
+    a kill for killed_by_entity): in crates/basalt-server/src/level/mechanics/mobs.rs;
+  - helix-bedrock/helix e08d1bc (a guardian flopping on dry ground and turning its body to its
+    head with a target): in crates/basalt-server/src/level/mechanics/mobs.rs and
+    entity/mob/physics.rs;
+  - helix-bedrock/helix 9f21494 (eggs hatching chicks, brown and blue eggs thrown, and the
+    egg's crack particles): in crates/basalt-server/src/level/mechanics/items.rs,
+    entity/arrow.rs, level/mechanics/machines/dispense.rs and network/session/bow.rs;
+  - helix-bedrock/helix b5e5ed4 (client-synced entity properties in AddActor and SetActorData,
+    and the egg's climate variant): in crates/basalt-protocol/src/manual.rs,
+    crates/basalt-server/src/entity/mob/definition/mod.rs, entity/mob/definition/state.rs,
+    level/mechanics/mobs.rs, network/session/mobs.rs and network/session/items.rs;
+  - helix-bedrock/helix 4a9e3f5 (each skeleton kind's class variant, and a wither skeleton's
+    Wither immunity): in crates/basalt-server/src/entity/mob/mod.rs,
+    level/mechanics/mob_effects.rs and network/session/mobs.rs;
+  - helix-bedrock/helix 14bcede (shulker bullets that meet destroying each other): in
+    crates/basalt-server/src/level/mechanics/items.rs and level/mechanics/shulkers.rs;
+  - helix-bedrock/helix 7c2e834 (magma hurting mobs that stand on it): in
+    crates/basalt-server/src/level/mechanics/hazards.rs and level/mechanics/mobs.rs;
+  - helix-bedrock/helix ad13ba5 (a witch's spell particles now and then): in
+    crates/basalt-server/src/level/mechanics/mobs.rs;
+  - helix-bedrock/helix 6d24573 (no empty name tag on a pick block): in
+    crates/basalt-server/src/network/session/picking.rs;
+  - helix-bedrock/helix ce08159 (a knockback preset that checks its target is immersed pulls
+    only a target in water): in crates/basalt-server/src/level/mechanics/mobs.rs and
+    entity/mob/components.rs;
+  - helix-bedrock/helix 0af3280 and helix-bedrock/protocol login/handshake.go (the encryption
+    handshake sent over NetherNet after a login that passes, and its token): in
+    crates/basalt-server/src/network/session/handshake.rs, network/session/plugin_api.rs and
+    crates/basalt-protocol/src/manual.rs;
+  - helix-bedrock/helix 8a650a3 (the thrown ice ball: damage from its speed, its break
+    particles and land sound, a dispenser's shot): in crates/basalt-server/src/entity/arrow.rs,
+    combat/projectile.rs, level/mechanics/items.rs and level/mechanics/machines/dispense.rs;
+  - helix-bedrock/helix e900680 (the potions of Wind Charging, Weaving, Oozing, Infestation and
+    Freezing, and the newer effects' colours): in crates/basalt-server/src/item/potion.rs;
+  - helix-bedrock/worldgen 75226f4 (ice caves always in the Overworld's biome list, a single
+    position's biome read at its own y, and the 13 ice caves BDS located): in
+    crates/basalt-worldgen/src/biome/params.rs, overworld/structures/mod.rs and generator.rs;
+  - helix-bedrock/worldgen 58e9fde (the ice crevasse feature and its brittle ice checked
+    against BDS): in crates/basalt-worldgen/src/overworld/crevasse.rs and tests/structures.rs;
+  - helix-bedrock/helix-data (the Flurry disc's jukebox row): in data/1.26.70/music_discs.json;
+  - helix-bedrock/helix 2dc74d3 (the fall package's snow layers: coming loose, landing as
+    layers, covering plants, going over water): in
+    crates/basalt-server/src/level/mechanics/falling.rs and precipitation.rs;
+  - helix-bedrock/helix-data 6ef27d7 (block drops read from BDS 1.26.70.3: brittle ice drops
+    itself with silk touch, and the new blocks drop by their loot tables): in
+    data/1.26.70/block_drops.json and data/1.26.70/block_loot_tables.json;
+  - helix-bedrock/helix-data 64f4f5d (map colours and block type flags read from BDS 1.26.70.3:
+    lightning rods by oxidation, the icicle, and climbing as a block component): in
+    data/1.26.70/map_colors.json, data/1.26.70/block_type_flags.json, crates/basalt-
+    server/src/block/mod.rs and level/mechanics/breaking.rs;
+  - helix-bedrock/helix-data 402ad9d and 1149379 (item combat values and equipment slots read
+    from BDS 1.26.70.3, with wolf armour's protection and the body armour list): in
+    data/1.26.70/item_combat.json and data/1.26.70/item_equipment.json;
+  - helix-bedrock/helix-data c6aa2e1 (enchantments read from BDS 1.26.70.3: the top costs of
+    respiration, depth strider and aqua affinity, and stone tools no longer mended with stone):
+    in data/1.26.70/enchanting.json;
+  - helix-bedrock/helix-data 258dfd1 (furnace fuel and XP read from BDS 1.26.70.3, no value
+    changed): in data/1.26.70/furnace_fuel.json and data/1.26.70/furnace_xp.json;
+  - helix-bedrock/helix-data ff528cc (break and build-over rules read from BDS 1.26.70.3, with
+    the max damage of the fishing rod, the warped fungus on a stick and the spears): in
+    data/1.26.70/break_place.json and crates/basalt-server/src/item/mod.rs;
+  - helix-bedrock/helix-data 07db4ad and fbf2073 (the wandering trader's 1.26.70 trade table;
+    the other tables already matched): in
+    data/1.26.70/trading/economy_trades/wandering_trader_trades.json and crates/basalt-
+    server/src/entity/mob/trade.rs;
+  - helix-bedrock/helix 62da5b3, 3f21eca and b626c54 (the wither's phase blast once it lands
+    with three wither skeletons, no wither hurt by a wither's blasts or skulls, and a dash asked
+    by a target out of sight; the rest of its fixes, through aaa90a9, Basalt already had from
+    BDS): in crates/basalt-server/src/level/mechanics/withers.rs, level/mechanics/mobs.rs and
+    level/mechanics/tnt.rs;
+  - helix-bedrock/helix 3eb6a1d and f43fdbf (a pulled block counts as reached the way the piston
+    points, glazed terracotta and blocks that can't move beside a sticky block are left, and a
+    piston tells its own neighbours as it moves): in
+    crates/basalt-server/src/level/mechanics/circuit/piston.rs and circuit/tests.rs;
+  - helix-bedrock/redstone 54af082, b7cefbf, 3c56d29, 7ecc2a1, 9ff651f and c796658 with
+    helix-bedrock/helix e51e8f5, 54b21ff, 59d2475 and ef17e6c (a torch that finds its own output
+    first keeps flipping, a torch on a powered piston turns off, rails take one reach from a
+    source and carry power up a slope, queued sources search newest first, a rail's component is
+    set anew when a rail joins beside it, dispensers are solid to the circuit and a comparator
+    reads past chains and honey; what a block actor changes now reaches the very next
+    evaluation, as tools/bds-runtime/railprobe shows BDS doing): in
+    crates/basalt-server/src/redstone/component.rs, redstone/system.rs, redstone/tests.rs,
+    level/mechanics/machines/mod.rs, level/mechanics/circuit/mod.rs, circuit/rails.rs,
+    circuit/comparator.rs, circuit/tests.rs and block/mod.rs;
+  - helix-bedrock/helix 3694673 (a ridden mob holds the seat of a rider out of the game in its
+    LinksTag; the pull-in and saved riders of c579589 and d588734 Basalt already had): in
+    crates/basalt-server/src/level/mechanics/mounts.rs, level/mechanics/cushions.rs,
+    level/mechanics/mobs.rs, entity/mob/mod.rs and entity/mob/cushion.rs;
+  - helix-bedrock/entity 5baf7b8 (random_look_around's default angles of 30 degrees either way):
+    in crates/basalt-server/src/entity/mob/goals.rs;
+  - helix-bedrock/helix d911953 (Frost Walker boots freezing the water under a mob or player,
+    and frosted ice's ticks, cracks and melting): in
+    crates/basalt-server/src/level/mechanics/frost_walker.rs, entity/frost_walk.rs,
+    entity/mod.rs, entity/mob/mod.rs, level/mechanics/mod.rs, level/mechanics/mobs.rs,
+    level/mechanics/breaking.rs, level/mechanics/use_block.rs and level/blocks.rs;
+  - helix-bedrock/helix bc4d3c8 and ade69d0 (a block a piston moves pushes with its own shape,
+    a moved slime block throws what it pushes, an arm's push goes on through falling blocks,
+    experience orbs are pushed, and blocks stop what is pushed): in
+    crates/basalt-server/src/level/mechanics/circuit/piston.rs, circuit/tests.rs,
+    entity/xp_orb.rs, level/mod.rs and network/session/plugin_api.rs;
+  - helix-bedrock/helix 6eee5d4 (a jukebox's wait of 10 seconds after a round of its playlist,
+    and the saved PlaylistPosition; the playlist itself, the hidden armour and the icicles
+    Basalt already had from BDS): in crates/basalt-server/src/level/mechanics/jukebox.rs and
+    jukebox/tests.rs;
+  - helix-bedrock/helix 2ffbc51 (1.26.70: Haste, Conduit Power and Mining Fatigue on the break
+    speed alone, and an evoker's fangs scaled by the difficulty): in
+    crates/basalt-server/src/block/mining.rs and level/mechanics/fangs.rs;
+  - helix-bedrock/worldgen 9c8d7ff (a tree's canopy takes another tree's leaves) and 9f31234
+    (what seagrass, kelp and sea pickles ask of the block below, read from the support table):
+    in crates/basalt-worldgen/src/overworld/tree/mod.rs, plants.rs, feature.rs and blocks.rs;
+  - helix-bedrock/worldgen's overworld/structuretemplate.go and structure/mcstructure.go (the
+    structure template feature that places the sulfur springs) and the sulfur spike, sulfur
+    pool, large icicle and sulfur spring trail registrations of overworld/codefeatures.go: in
+    crates/basalt-worldgen/src/overworld/template.rs, dripstone.rs, dungeon.rs, cave.rs and
+    structure/template.rs;
+  - helix-bedrock/helix-data e4fe1cd (top support states), e2ed4cd (item components), 6c95783
+    (the bastion's treasure houses pool) and its 1.26.70 pack files: data/1.26.70/top_support.json,
+    items.json, jigsaw/bastion.json and vanilla/structures;
+  - helix-bedrock/worldgen 50632f3 (a Java template's liquid level kept, here as the still block's
+    liquid depth, which is what BDS 1.26.70 saves): in
+    crates/basalt-worldgen/src/structure/convert.rs;
+  - helix-bedrock/helix 40b7800 and fa2e86d (mined ice and frosted ice leaving water) and d3eeb7b
+    (Frost Walker passing over a spectator): in
+    crates/basalt-server/src/level/mechanics/frost_walker.rs and breaking.rs;
+  - helix-bedrock/helix a3c1073 (breaking a fifth as fast while riding): in
+    crates/basalt-server/src/level/mechanics/breaking.rs;
+  - helix-bedrock/helix aaa3136 (magma melting the ice, snow layers and icicles on it): in
+    crates/basalt-server/src/level/mechanics/magma.rs, with its hooks in dripstone.rs,
+    use_block.rs and level/blocks.rs;
+  - helix-bedrock/helix 1934eeb (no "Now playing" line for a disc a playlist starts): in
+    crates/basalt-server/src/level/mechanics/jukebox.rs;
+  - helix-bedrock/helix-data's bds/chest_obstruction.json (the block states BDS 1.26.70 gives
+    its chest obstruction component) and the way helix-bedrock/helix's player/chest.go reads
+    it: data/1.26.70/chest_obstruction.json and
+    crates/basalt-server/src/level/mechanics/chests.rs;
+  - helix-bedrock/helix 49e4969 (no crystal cluster over a dirt path): in
+    crates/basalt-server/src/level/mechanics/placing.rs;
+  - helix-bedrock/helix 867d40e (a conduit placed only on top of a block, and no activate,
+    deactivate or ambient sound sent for it): in
+    crates/basalt-server/src/level/mechanics/conduits.rs and placing.rs;
+  - helix-bedrock/helix b884d9b (a dead or spectating player thaws): in
+    crates/basalt-server/src/network/session/hazards.rs;
+  - helix-bedrock/helix 9de4a76 (the circuits worked out after the chunks and the entities, as
+    BDS 1.26.70 ticks): in crates/basalt-server/src/level/mod.rs;
+  - helix-bedrock/helix 166f4e6 (building over a replaceable block as if its top were
+    clicked): in crates/basalt-server/src/level/mechanics/placing.rs;
+  - helix-bedrock/helix 94b3aae (command, structure and world builder block items placed only
+    by the players BDS allows): in crates/basalt-server/src/level/mechanics/placing.rs;
+  - helix-bedrock/entity 3f75e84 (a mob following a player's food made persistent, as BDS): in
+    crates/basalt-server/src/entity/mob/goals.rs;
+  - helix-bedrock/helix 86958cf (mobs made persistent where BDS does: by a player's use they
+    accept and by spawn eggs, breeding, hatching, buckets, structures and slime splits): in
+    crates/basalt-server/src/level/mechanics/mobs.rs, eggs.rs, buckets.rs, breeding.rs,
+    turtles.rs, hatching.rs, frogs.rs, items.rs and slimes.rs;
+  - helix-bedrock/helix 355a547 (respawning off water, as BDS): in
+    crates/basalt-server/src/level/mechanics/respawn.rs;
+  - helix-bedrock/helix 3677bd3 (a stuck trident never despawns, as BDS): in
+    crates/basalt-server/src/entity/arrow.rs;
+  - helix-bedrock/helix dce1533 and e13f294, and helix-bedrock/entity aacb258 (burning in daylight
+    by BDS's brightness and height map test, never without sky light): in
+    crates/basalt-server/src/level/mechanics/mobs.rs;
+  - helix-bedrock/helix 1c05d9a, 0504f83, d7594e6, 8da555e and ec41498 (pistons push projectiles
+    and knock stuck ones loose for a tick, and keep them on the ground while extended, as BDS): in
+    crates/basalt-server/src/entity/arrow.rs and
+    crates/basalt-server/src/level/mechanics/circuit/piston.rs;
+  - helix-bedrock/helix a4fb17b (pistons push minecarts, push as a move starts, test a moving
+    block's whole blocks, and jump long pushes): in
+    crates/basalt-server/src/level/mechanics/circuit/piston.rs;
+  - helix-bedrock/helix ca3e855 and 74dc079, helix-bedrock/worldgen e0b79a9, 12cdab3 and 08d3385,
+    and helix-bedrock/entity 4f041e5 (structure spawn areas: outposts, swamp huts, monuments and
+    fortresses): in crates/basalt-worldgen/src/structure/mod.rs,
+    crates/basalt-worldgen/src/overworld/structures/, crates/basalt-worldgen/src/nether/mod.rs,
+    crates/basalt-server/src/entity/mob/spawning.rs and crates/basalt-server/src/level/generator/;
+  - helix-bedrock/helix 4eb828b (held-click repeats with snapping blocks, and no use on a block
+    with the eyes in powder snow): in crates/basalt-server/src/level/mechanics/placing.rs;
+  - helix-bedrock/helix-bedrock/worldgen ec46576 (legacy trees start below leaves): in
+    crates/basalt-worldgen/src/overworld/tree/mod.rs;
+  - helix-bedrock/world 8c069cc and f7fe04a (a new world's level.dat defaults): in
+    crates/basalt-server/src/level/format/level_dat.rs;
+  - helix-bedrock/helix e27eb6d and helix-bedrock/entity 01b8713 (the breathing medium read at
+    the breathing point, bubbles from a drowning player, air below none lost every tick): in
+    crates/basalt-server/src/entity/mob/mod.rs, crates/basalt-server/src/entity/mob/physics.rs,
+    crates/basalt-server/src/level/mechanics/mobs.rs and
+    crates/basalt-server/src/network/session/air.rs;
+  - helix-bedrock/entity 01b8713 (Respiration on a mob's armour sparing its air): in
+    crates/basalt-server/src/level/mechanics/mobs.rs;
+  - helix-bedrock/helix aed398d and f274120 (/event's lists of entity types, and a player's
+    own entity events): in crates/basalt-server/src/level/mechanics/world_commands/entities.rs;
+  - helix-bedrock/world ec47bcc, 1e79041, 2d3aca5 and a3ce3ad (saved structures with BDS
+    1.26.70's root keys, and structures saved without blocks): in
+    crates/basalt-server/src/level/structure/mod.rs,
+    crates/basalt-server/src/level/mechanics/plugin.rs and
+    crates/basalt-server/src/level/mechanics/structure_block.rs;
+  - helix-bedrock/helix 44f95fa, eb0d622 and 54b4cfe (a trial spawner's sight line through
+    camera shapes, its mobs facing no way of their own, its rewards free to pick up, and ominous
+    item spawners saved): in crates/basalt-server/src/entity/arrow.rs,
+    crates/basalt-server/src/level/mechanics/trial_spawners.rs,
+    crates/basalt-server/src/level/mechanics/items.rs and
+    crates/basalt-server/src/level/mechanics/spawners.rs;
+  - helix-bedrock/helix eb0d622 and 04903f7 (a vault's loot seeded by the world, the block and
+    the player, its items free to pick up, and its refusal sound's timing): in
+    crates/basalt-server/src/level/mechanics/vaults.rs;
+  - helix-bedrock/helix 68ea924 (a detector rail powering the block under it, and an activator
+    rail shaking a cart): in crates/basalt-server/src/level/mechanics/circuit/rails.rs,
+    crates/basalt-server/src/entity/minecart.rs and
+    crates/basalt-server/src/level/mechanics/minecarts.rs;
+  - helix-bedrock/helix 8225a2e (kelp planted in falling water): in
+    crates/basalt-server/src/level/mechanics/crops.rs;
+  - helix-bedrock/helix 8e7c86e and helix-bedrock/entity 6e1ffdf (bubble columns built over soul
+    sand and magma, their push on mobs and items, and a column as air to breathe): in
+    crates/basalt-server/src/level/mechanics/bubbles.rs, crates/basalt-server/src/block/mod.rs,
+    crates/basalt-server/src/entity/mod.rs, crates/basalt-server/src/entity/mob/physics.rs,
+    crates/basalt-server/src/entity/item.rs, crates/basalt-server/src/level/mechanics/hazards.rs
+    and crates/basalt-server/src/network/session/air.rs;
+  - helix-bedrock/helix c82bc90 and 8e7c86e (a boat over a bubble column: pushed, out of
+    control, sinking and splashing): in crates/basalt-server/src/entity/boat.rs and
+    crates/basalt-server/src/level/mechanics/boats.rs;
+  - helix-bedrock/helix 484ec3c (a liquid's waiting ticks kept under one packed word): in
+    crates/basalt-server/src/level/mechanics/liquid.rs;
+  - helix-bedrock/helix 3c73f73 (falling liquid under a side counting as depth 0 in the flow): in
+    crates/basalt-server/src/entity/mod.rs;
+  - helix-bedrock/helix 578e1d7 (commands refusing NaN, infinity and numbers past a float): in
+    crates/basalt-server/src/command/target.rs, crates/basalt-server/src/command/grammar.rs,
+    crates/basalt-server/src/command/world/execute.rs and
+    crates/basalt-server/src/command/world/summon.rs;
+  - helix-bedrock/helix 4c29fc3 and 3e9d397 (a map forgetting players who left with pixels
+    unsent, and no map kept for a client's locked copy request): in
+    crates/basalt-server/src/level/mechanics/maps.rs and
+    crates/basalt-server/src/network/session/maps.rs;
+  - helix-bedrock/helix 19e9e9c (a sign edit taking only the text): in
+    crates/basalt-server/src/level/mechanics/signs.rs;
+  - helix-bedrock/helix 79179d8 and 9931eb7 (what holds a door up, and a door whose floor went
+    breaking a tick later with its drop): in crates/basalt-server/src/block/attach.rs and
+    crates/basalt-server/src/level/mechanics/use_block.rs;
+  - helix-bedrock/helix 9f0c7ec (a dispenser placing powder snow from its bucket): in
+    crates/basalt-server/src/level/mechanics/machines/dispense.rs;
+  - helix-bedrock/helix dd62ad3 (falling entities landing on fences, walls and fence gates): in
+    crates/basalt-server/src/entity/mod.rs;
+  - helix-bedrock/helix f44b693 (a chest pairing only with a partner beside it): in
+    crates/basalt-server/src/level/mechanics/chests.rs;
+  - helix-bedrock/helix 9a2d2bf and 9968273 (the held sneak key counting as sneaking, and
+    letting it go ending it): in crates/basalt-server/src/network/session/mod.rs;
+  - helix-bedrock/helix 928beee (a hopper picking up only from its own chunk): in
+    crates/basalt-server/src/level/mechanics/machines/hopper.rs;
+  - helix-bedrock/helix 44e7fe6 (liquid crossing only the open faces of stairs and slabs): in
+    crates/basalt-server/src/level/mechanics/liquid.rs;
+  - helix-bedrock/helix af6291b, bac43c8 and f7ba445 (a sunk boat having no gravity, resting on
+    the ground, and being saved and sent sunk): in crates/basalt-server/src/entity/boat.rs and
+    crates/basalt-server/src/level/mechanics/boats.rs;
+  - helix-bedrock/helix d17657f, a019a9c, 190dfeb, 597c314 and 313e7f1 (a bed respawn starting
+    from the saved place, the climbing search round a respawn point, and a boxed-in bed kept): in
+    crates/basalt-server/src/level/mechanics/respawn.rs,
+    crates/basalt-server/src/level/mechanics/beds.rs and
+    crates/basalt-server/src/network/session/world.rs;
+  - helix-bedrock/helix d2503e9 (a stuck projectile held by the block it stuck in, at the point
+    where it stuck, through a piston's push): in crates/basalt-server/src/entity/arrow.rs and
+    crates/basalt-server/src/level/mechanics/circuit/piston.rs;
+  - helix-bedrock/helix 189e4a2 (items pushed out of the block boxes they are inside, the east
+    side's distance in the push out of blocks, and a machine facing down throwing its item up):
+    in crates/basalt-server/src/entity/mod.rs, crates/basalt-server/src/entity/item.rs and
+    crates/basalt-server/src/level/mechanics/machines/dispense.rs;
+  - helix-bedrock/helix 4fc5d39 (a cell that takes all light reading brightness 0): in
+    crates/basalt-server/src/entity/mob/light.rs;
+  - helix-bedrock/worldgen 72a0ccb (the frozen ocean's surface: the iceberg column random's 64-bit
+    position hash, whole-number bounds, the floor in the walk, no default pass without an iceberg,
+    lava not raising the water top): in crates/basalt-worldgen/src/overworld/surface.rs and
+    crates/basalt-worldgen/src/rand/xoroshiro.rs;
+  - helix-bedrock/worldgen 2ca451c (snap to surface: wall tries the four sides shuffled,
+    random_horizontal draws a ceiling or a floor): in crates/basalt-
+    worldgen/src/overworld/features.rs;
+  - helix-bedrock/worldgen adfe1e5 (a scatter feature's Molang drawing from the feature random,
+    and its axes drawn x, z, y by default): in crates/basalt-worldgen/src/overworld/features.rs
+    and crates/basalt-worldgen/src/overworld/feature.rs;
+  - helix-bedrock/worldgen 7a15460 (dripstone features reading water in a block's liquid layer as
+    open space and as pool water): in crates/basalt-worldgen/src/overworld/dripstone.rs and
+    crates/basalt-worldgen/src/overworld/feature.rs;
+  - helix-bedrock/worldgen 2b934dd (the rules' math.random drawn from a population random seeded
+    afresh, its bounds blended as BDS blends them): in crates/basalt-
+    worldgen/src/overworld/feature.rs and crates/basalt-worldgen/src/overworld/molang.rs;
+  - helix-bedrock/worldgen 836a841 (a scatter feature writing its position into the rules' Molang
+    origin): in crates/basalt-worldgen/src/overworld/feature.rs and crates/basalt-
+    worldgen/src/overworld/features.rs;
+  - helix-bedrock/worldgen 580a4af (the first scatter feature of a biome and pass reading no biome
+    tag): in crates/basalt-worldgen/src/overworld/feature.rs and crates/basalt-
+    worldgen/src/overworld/features.rs;
+  - helix-bedrock/worldgen 93f2918 (leaf litter needing a dirt-tagged block below): in
+    crates/basalt-worldgen/src/overworld/plants.rs;
+  - helix-bedrock/worldgen b4873aa and dbe33e2 (the double plant gate's chunk height: the y above
+    the chunk's highest block before features, raised to the y of each block a feature placed): in
+    crates/basalt-worldgen/src/overworld/feature.rs, crates/basalt-
+    worldgen/src/overworld/natural.rs and crates/basalt-worldgen/src/generator.rs;
+  - helix-bedrock/worldgen 3d9ef5d (vines running up to the highest chunk height of the chunks
+    within three blocks): in crates/basalt-worldgen/src/overworld/natural.rs and crates/basalt-
+    worldgen/src/overworld/feature.rs;
+  - helix-bedrock/worldgen c17a5c2 (the vines feature hanging vines on leaves): in crates/basalt-
+    worldgen/src/overworld/natural.rs;
+  - helix-bedrock/worldgen 2c6cd9b (a mega trunk's middle built one x column at a time): in
+    crates/basalt-worldgen/src/overworld/tree/mega.rs;
+  - helix-bedrock/worldgen 7e050a2 (a tree decoration's column: its first block and num_steps
+    more): in crates/basalt-worldgen/src/overworld/tree/mod.rs;
+  - helix-bedrock/worldgen a0037ae (a sequence feature keeping its last result past a failure, a
+    scatter feature answering with its last placement): in crates/basalt-
+    worldgen/src/overworld/features.rs;
+  - helix-bedrock/worldgen cf5fb2a and fa8ea29 (small mushrooms on BDS's ten plain logs with no
+    check of cover): in crates/basalt-worldgen/src/overworld/plants.rs;
+  - helix-bedrock/worldgen 310874d (a generated pumpkin's drawn direction): in crates/basalt-
+    worldgen/src/overworld/plants.rs;
+  - helix-bedrock/worldgen 6b93be3 (a single block's may_not_attach_to, tested before its draw): in
+    crates/basalt-worldgen/src/overworld/features.rs;
+  - helix-bedrock/worldgen d24c646, 00e86e3 and 09bd8aa (above_top_solid passing carpets and
+    mangrove propagules and stopping on a lily pad): in crates/basalt-
+    worldgen/src/overworld/feature.rs and crates/basalt-worldgen/src/generator.rs;
+  - helix-bedrock/worldgen 82c3ee0 (a dead bush's ground: sand, dirt but farmland, terracotta but
+    glazed): in crates/basalt-worldgen/src/overworld/feature.rs;
+  - helix-bedrock/worldgen ff72ed0 (the grass disc replacing grass, dirt and mud only): in
+    crates/basalt-worldgen/src/overworld/natural.rs;
+  - helix-bedrock/worldgen 203a22c and 15d2ddc (a block blob's ground: grass, dirt, coarse dirt or
+    stone): in crates/basalt-worldgen/src/overworld/natural.rs;
+  - helix-bedrock/worldgen 3a37ee7 (a mangrove canopy listing only changed leaves, propagules
+    kept a block apart on every side): in crates/basalt-worldgen/src/overworld/tree/mangrove.rs;
+  - helix-bedrock/worldgen 2320e5a (a pale moss carpet's four side draws): in crates/basalt-
+    worldgen/src/overworld/cave.rs;
+  - helix-bedrock/worldgen 709fd85 (a Java template's ominous property): in crates/basalt-
+    worldgen/src/structure/convert.rs;
+  - helix-bedrock/worldgen c8c06b6 (a Java vine's sides packed into vine_direction_bits): in
+    crates/basalt-worldgen/src/structure/convert.rs;
+  - helix-bedrock/worldgen 995e1f2 (a rule-placed double plant needing air or water above): in
+    crates/basalt-worldgen/src/overworld/features.rs;
+  - helix-bedrock/worldgen 9d2e30b (a village jigsaw's target matched against the candidate's
+    name): in crates/basalt-worldgen/src/overworld/structures/village.rs;
+  - helix-bedrock/helix-data 3c8a8b9 (the desert meeting point templates): in
+    data/1.26.70/vanilla/structures/village/desert/town_centers;
+  - helix-bedrock/worldgen 9c2b0d5 (a rule's y axis as Molang with math.max, math.min,
+    query.heightmap and query.above_top_solid): in crates/basalt-worldgen/src/overworld/molang.rs
+    and crates/basalt-worldgen/src/overworld/feature.rs;
+  - helix-bedrock/worldgen e95a813 (a scatter feature's height axes added to its input, read at
+    the column drawn so far): in crates/basalt-worldgen/src/overworld/features.rs and
+    crates/basalt-worldgen/src/overworld/feature.rs;
+  - helix-bedrock/worldgen a02716c (village feature pieces registering a beard): in
+    crates/basalt-worldgen/src/overworld/structures/village.rs;
+  - helix-bedrock/worldgen 1d09eba (trial chamber encapsulation: every piece wrapped in ground,
+    a beard at every jigsaw junction, rigid pieces sharing their parent's ground): in
+    crates/basalt-worldgen/src/overworld/structures/adjust.rs, crates/basalt-
+    worldgen/src/overworld/structures/data.rs and crates/basalt-
+    worldgen/src/overworld/structures/mod.rs;
+  - helix-bedrock/worldgen 7fd9732 (a packed chunk's palettes of up to 16 ids indexed by four
+    bits): in crates/basalt-worldgen/src/packed.rs;
+  - helix-bedrock/worldgen 3659fd1 (the terrain's pending liquid ticks kept small in a packed
+    chunk; here one shared list of positions): in crates/basalt-
+    worldgen/src/overworld/feature.rs, crates/basalt-worldgen/src/generator.rs and
+    crates/basalt-worldgen/src/overworld/structures/mod.rs;
+  - helix-bedrock/helix 3a1916d, 3ab8b8e, 86cdd09, 99ba15a, cf7d397, f329e76, acf77db and
+    51941d1 (scoreboards as BDS sends, saves and answers them: what each display slot shows,
+    hidden fake players, a joining player taking the fake player of their name, an entity's
+    scores going with it, the translated offline name, the world's criteria and read-only
+    objectives, /scoreboard players test and random, one line for players list, the operation
+    messages, and rawtext * parts): in crates/basalt-server/src/scoreboard.rs, crates/basalt-
+    server/src/command/world/scoreboard.rs, crates/basalt-server/src/command/display/rawtext.rs,
+    crates/basalt-server/src/command/display/text.rs and crates/basalt-
+    protocol/src/scoreboard.rs;
+  - helix-bedrock/helix 13de945 (a malformed scores= selector value failing at its bad token):
+    in crates/basalt-server/src/command/target.rs;
+  - helix-bedrock/helix b97b29f (Molang's query.scoreboard reading the entity's score): in
+    crates/basalt-server/src/entity/mob/probe.rs;
+  - helix-bedrock/helix 2d03a5e (powder snow poured into a bubble column keeping the column): in
+    crates/basalt-server/src/level/mechanics/buckets.rs;
+  - helix-bedrock/helix aaa1643 (bone meal on moss and pale moss growing a moss patch): in
+    crates/basalt-server/src/level/mechanics/farming.rs;
+  - helix-bedrock/helix 8b4c00e and helix-bedrock/redstone 194cdd8 (the circuit consumers'
+    settings, and wire not running down from a hopper): in crates/basalt-
+    server/src/level/mechanics/circuit/mod.rs and crates/basalt-server/src/redstone/component.rs;
+  - helix-bedrock/helix 102b2c1 (a player's item refused in a crafter slot turned off): in
+    crates/basalt-server/src/player/inventory.rs and crates/basalt-
+    server/src/level/mechanics/machines/mod.rs;
+  - helix-bedrock/helix 73f4c0c (Depth Strider boots speeding a mob in water): in
+    crates/basalt-server/src/entity/mob/physics.rs;
+  - helix-bedrock/helix 466bd00, 7749f45, e302e62, 27c9083 and 57a0076 (mobs using their
+    enchanted gear: Thorns on a mob's armour and against a mob, 3 wear for the piece that
+    struck, a mob's arrow taking its bow's Power, Punch, Flame and Piercing, Fire Protection
+    shortening its burn, its weapon's Knockback and after-attack enchantments before the hurt,
+    and melee enchantment damage after Strength and Weakness): in crates/basalt-
+    server/src/combat/armour.rs, crates/basalt-server/src/combat/attack.rs, crates/basalt-
+    server/src/entity/mob/mod.rs, crates/basalt-server/src/level/mechanics/mobs.rs,
+    crates/basalt-server/src/network/session/combat.rs and crates/basalt-
+    server/src/network/session/mobs.rs.
+Required Notice: Copyright (c) 2026 The Helix Authors (https://github.com/helix-bedrock)
+Required Notice: This software comes with the extra permissions in ADDITIONAL-PERMISSIONS.md and the notices in NOTICE.md, which are part of these terms.
+
+Minecraft is a trademark of Mojang. Basalt is not affiliated with or endorsed by Mojang
+or Microsoft.

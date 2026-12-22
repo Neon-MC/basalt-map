@@ -1,0 +1,277 @@
+{
+  "tiers": [
+    {
+      "total_exp_required": 0,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 32,
+                  "item": "minecraft:rotten_flesh",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 2,
+              "max_uses": 16,
+              "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 2,
+                  "item": "minecraft:redstone"
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 10,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 3,
+                  "item": "minecraft:gold_ingot",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 10,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:dye:4"
+                }
+              ],
+              "trader_exp": 5,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 70,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 2,
+                  "item": "minecraft:rabbit_foot",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 20,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 4,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:glowstone"
+                }
+              ],
+              "trader_exp": 10,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 150,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 4,
+                  "item": "minecraft:turtle_shell_piece",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 30,
+              "max_uses": 12,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "quantity": 9,
+                  "item": "minecraft:glass_bottle",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 30,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 5,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:ender_pearl"
+                }
+              ],
+              "trader_exp": 15,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 250,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 22,
+                  "item": "minecraft:nether_wart",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 30,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 3,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:experience_bottle"
+                }
+              ],
+              "trader_exp": 30,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

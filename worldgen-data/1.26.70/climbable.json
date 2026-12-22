@@ -1,0 +1,12 @@
+{
+ "source": "BDS 1.26.70.3 Linux, read from the running server's memory at \"Server started.\" (bds-runtime-dump skill): every block type that carries the climbable component, which BDS's movement reads to let a mob or player climb the block at its feet and to clear its fall distance. From 1.26.70 climbing is a block component, not a block type flag.",
+ "climbable": [
+  "minecraft:cave_vines",
+  "minecraft:cave_vines_body_with_berries",
+  "minecraft:cave_vines_head_with_berries",
+  "minecraft:ladder",
+  "minecraft:twisting_vines",
+  "minecraft:vine",
+  "minecraft:weeping_vines"
+ ]
+}

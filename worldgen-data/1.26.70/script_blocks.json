@@ -1,0 +1,6196 @@
+{
+ "components": {
+  "cauldron": [
+   "fluid_container"
+  ],
+  "crafter": [
+   "recipe_processing"
+  ],
+  "jukebox": [
+   "record_player"
+  ],
+  "piston": [
+   "piston"
+  ],
+  "sticky_piston": [
+   "piston"
+  ],
+  "stonecutter_block": [
+   "recipe_crafting"
+  ]
+ },
+ "instrument": {
+  "acacia_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "acacia_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "amethyst_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "ancient_debris": [
+   "note.none",
+   "note.bd"
+  ],
+  "andesite": [
+   "note.none",
+   "note.bd"
+  ],
+  "andesite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "andesite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "andesite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "andesite_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "bamboo_block": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_mosaic": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_mosaic_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_mosaic_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_mosaic_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "bamboo_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "barrel": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "basalt": [
+   "note.none",
+   "note.bd"
+  ],
+  "beacon": [
+   "note.none",
+   "note.hat"
+  ],
+  "bedrock": [
+   "note.none",
+   "note.bd"
+  ],
+  "bee_nest": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "beehive": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "birch_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "black_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "black_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "black_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "black_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "black_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "black_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "black_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "black_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "black_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "black_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "black_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "black_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "black_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "blackstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "blackstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "blackstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "blackstone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "blackstone_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "blast_furnace": [
+   "note.none",
+   "note.bd"
+  ],
+  "blue_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "blue_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "blue_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "blue_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "blue_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "blue_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "blue_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "blue_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "blue_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "blue_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "blue_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "blue_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "blue_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "bone_block": [
+   "note.none",
+   "note.xylophone"
+  ],
+  "bookshelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "border_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "brain_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "brain_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "brain_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "brain_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "brick_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "brown_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "brown_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "brown_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "brown_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "brown_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "brown_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "brown_mushroom_block": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "brown_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "brown_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "brown_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "brown_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "brown_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "brown_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "brown_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "bubble_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "bubble_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "bubble_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "bubble_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "calcite": [
+   "note.none",
+   "note.bd"
+  ],
+  "camera": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cartography_table": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "chemical_heat": [
+   "note.none",
+   "note.bd"
+  ],
+  "cherry_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "cherry_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "chest": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "chiseled_bookshelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "chiseled_cinnabar": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_copper": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "chiseled_deepslate": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_nether_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_polished_blackstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_quartz_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_red_sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_resin_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_stone_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_sulfur": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_tuff": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_tuff_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "cinnabar_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "clay": [
+   "note.none",
+   "note.flute"
+  ],
+  "coal_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobbled_deepslate": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobbled_deepslate_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobbled_deepslate_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobbled_deepslate_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobbled_deepslate_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobblestone": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobblestone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobblestone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cobblestone_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "composter": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "compound_creator": [
+   "note.none",
+   "note.bd"
+  ],
+  "copper_block": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "copper_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "cracked_deepslate_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "cracked_deepslate_tiles": [
+   "note.none",
+   "note.bd"
+  ],
+  "cracked_nether_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "cracked_polished_blackstone_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "cracked_stone_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "crafter": [
+   "note.none",
+   "note.bd"
+  ],
+  "crafting_table": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "creaking_heart": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "creeper_head": [
+   "note.creeper",
+   "note.harp"
+  ],
+  "crimson_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_hyphae": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_nylium": [
+   "note.none",
+   "note.bd"
+  ],
+  "crimson_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_stem": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crimson_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "crying_obsidian": [
+   "note.none",
+   "note.bd"
+  ],
+  "cut_copper": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "cut_copper_slab": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "cut_copper_stairs": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "cut_red_sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "cut_red_sandstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cut_red_sandstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cut_sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "cut_sandstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cut_sandstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cyan_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "cyan_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cyan_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "cyan_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "cyan_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "cyan_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "cyan_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "cyan_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "cyan_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "cyan_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "cyan_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "cyan_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "cyan_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "dark_oak_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_oak_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dark_prismarine": [
+   "note.none",
+   "note.bd"
+  ],
+  "dark_prismarine_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "dark_prismarine_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "dark_prismarine_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "darkoak_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "darkoak_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "daylight_detector": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "daylight_detector_inverted": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "dead_brain_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_brain_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_brain_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_brain_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_bubble_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_bubble_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_bubble_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_bubble_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_fire_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_fire_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_fire_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_fire_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_horn_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_horn_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_horn_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_horn_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_tube_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_tube_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_tube_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "dead_tube_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_coal_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_copper_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_diamond_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_emerald_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_gold_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_iron_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_lapis_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_redstone_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_tile_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_tile_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_tile_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_tile_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "deepslate_tiles": [
+   "note.none",
+   "note.bd"
+  ],
+  "deprecated_purpur_block_1": [
+   "note.none",
+   "note.bd"
+  ],
+  "deprecated_purpur_block_2": [
+   "note.none",
+   "note.bd"
+  ],
+  "diamond_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "diorite": [
+   "note.none",
+   "note.bd"
+  ],
+  "diorite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "diorite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "diorite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "diorite_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "dispenser": [
+   "note.none",
+   "note.bd"
+  ],
+  "double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "dragon_egg": [
+   "note.none",
+   "note.bd"
+  ],
+  "dragon_head": [
+   "note.enderdragon",
+   "note.harp"
+  ],
+  "dripstone_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "dropper": [
+   "note.none",
+   "note.bd"
+  ],
+  "element_constructor": [
+   "note.none",
+   "note.bd"
+  ],
+  "emerald_block": [
+   "note.none",
+   "note.bit"
+  ],
+  "emerald_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "enchanting_table": [
+   "note.none",
+   "note.bd"
+  ],
+  "end_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "end_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "end_portal_frame": [
+   "note.none",
+   "note.bd"
+  ],
+  "end_stone": [
+   "note.none",
+   "note.bd"
+  ],
+  "end_stone_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "end_stone_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "end_stone_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "ender_chest": [
+   "note.none",
+   "note.bd"
+  ],
+  "exposed_chiseled_copper": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "exposed_copper": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "exposed_cut_copper": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "exposed_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "exposed_cut_copper_stairs": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "exposed_double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "fire_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "fire_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "fire_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "fire_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "fletching_table": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "furnace": [
+   "note.none",
+   "note.bd"
+  ],
+  "gilded_blackstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "glowingobsidian": [
+   "note.none",
+   "note.bd"
+  ],
+  "glowstone": [
+   "note.none",
+   "note.pling"
+  ],
+  "gold_block": [
+   "note.none",
+   "note.bell"
+  ],
+  "gold_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "granite": [
+   "note.none",
+   "note.bd"
+  ],
+  "granite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "granite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "granite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "granite_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "gravel": [
+   "note.none",
+   "note.snare"
+  ],
+  "gray_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "gray_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "gray_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "gray_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "gray_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "gray_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "gray_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "gray_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "gray_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "gray_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "gray_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "gray_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "gray_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "green_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "green_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "green_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "green_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "green_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "green_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "green_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "green_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "green_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "green_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "green_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "green_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "green_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "hard_black_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_black_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_blue_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_blue_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_brown_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_brown_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_cyan_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_cyan_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_gray_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_gray_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_green_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_green_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_light_blue_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_light_blue_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_light_gray_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_light_gray_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_lime_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_lime_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_magenta_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_magenta_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_orange_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_orange_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_pink_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_pink_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_purple_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_purple_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_red_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_red_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_white_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_white_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_yellow_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "hard_yellow_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "hardened_clay": [
+   "note.none",
+   "note.bd"
+  ],
+  "hay_block": [
+   "note.none",
+   "note.banjo"
+  ],
+  "heavy_core": [
+   "note.none",
+   "note.snare"
+  ],
+  "honeycomb_block": [
+   "note.none",
+   "note.flute"
+  ],
+  "horn_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "horn_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "horn_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "horn_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "ice_crystal": [
+   "note.none",
+   "note.chime"
+  ],
+  "icicle": [
+   "note.none",
+   "note.chime"
+  ],
+  "infested_chiseled_stone_bricks": [
+   "note.none",
+   "note.flute"
+  ],
+  "infested_cobblestone": [
+   "note.none",
+   "note.flute"
+  ],
+  "infested_cracked_stone_bricks": [
+   "note.none",
+   "note.flute"
+  ],
+  "infested_deepslate": [
+   "note.none",
+   "note.flute"
+  ],
+  "infested_mossy_stone_bricks": [
+   "note.none",
+   "note.flute"
+  ],
+  "infested_stone": [
+   "note.none",
+   "note.flute"
+  ],
+  "infested_stone_bricks": [
+   "note.none",
+   "note.flute"
+  ],
+  "invisible_bedrock": [
+   "note.none",
+   "note.bd"
+  ],
+  "iron_block": [
+   "note.none",
+   "note.iron_xylophone"
+  ],
+  "iron_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "jukebox": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "jungle_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "lab_table": [
+   "note.none",
+   "note.bd"
+  ],
+  "lapis_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "lectern": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "light_blue_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_blue_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_blue_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "light_blue_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_blue_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_blue_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_blue_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "light_blue_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "light_blue_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_blue_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "light_blue_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "light_blue_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "light_blue_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "light_gray_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_gray_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_gray_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "light_gray_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_gray_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_gray_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "light_gray_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "light_gray_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "light_gray_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "light_gray_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "light_gray_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "light_gray_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "lime_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "lime_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "lime_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "lime_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "lime_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "lime_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "lime_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "lime_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "lime_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "lime_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "lime_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "lime_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "lime_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "lit_blast_furnace": [
+   "note.none",
+   "note.bd"
+  ],
+  "lit_deepslate_redstone_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "lit_furnace": [
+   "note.none",
+   "note.bd"
+  ],
+  "lit_redstone_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "lit_smoker": [
+   "note.none",
+   "note.bd"
+  ],
+  "lodestone": [
+   "note.none",
+   "note.bd"
+  ],
+  "loom": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "magenta_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "magenta_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "magenta_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "magenta_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "magenta_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "magenta_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "magenta_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "magenta_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "magenta_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "magenta_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "magenta_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "magenta_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "magenta_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "magma": [
+   "note.none",
+   "note.bd"
+  ],
+  "mangrove_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "mangrove_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "material_reducer": [
+   "note.none",
+   "note.bd"
+  ],
+  "mob_spawner": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_cobblestone": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_cobblestone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_cobblestone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_cobblestone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_cobblestone_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_stone_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_stone_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_stone_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_stone_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "mossy_stone_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "moving_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "mud_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "mud_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "mud_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "mud_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "mud_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "mushroom_stem": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "nether_brick": [
+   "note.none",
+   "note.bd"
+  ],
+  "nether_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "nether_brick_fence": [
+   "note.none",
+   "note.bd"
+  ],
+  "nether_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "nether_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "nether_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "nether_gold_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "netherrack": [
+   "note.none",
+   "note.bd"
+  ],
+  "normal_stone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "normal_stone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "normal_stone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "noteblock": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "oak_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "observer": [
+   "note.none",
+   "note.bd"
+  ],
+  "obsidian": [
+   "note.none",
+   "note.bd"
+  ],
+  "orange_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "orange_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "orange_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "orange_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "orange_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "orange_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "orange_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "orange_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "orange_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "orange_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "orange_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "orange_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "orange_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "oxidized_chiseled_copper": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "oxidized_copper": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "oxidized_cut_copper": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "oxidized_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "oxidized_cut_copper_stairs": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "oxidized_double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "packed_ice": [
+   "note.none",
+   "note.chime"
+  ],
+  "pale_oak_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "pale_oak_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "petrified_oak_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "petrified_oak_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "piglin_head": [
+   "note.piglin",
+   "note.harp"
+  ],
+  "pink_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "pink_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "pink_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "pink_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "pink_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "pink_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "pink_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "pink_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "pink_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "pink_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "pink_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "pink_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "pink_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "polished_andesite": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_andesite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_andesite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_andesite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_basalt": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_button": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_pressure_plate": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_blackstone_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_cinnabar": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_cinnabar_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_cinnabar_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_cinnabar_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_cinnabar_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_deepslate": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_deepslate_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_deepslate_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_deepslate_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_deepslate_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_diorite": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_diorite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_diorite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_diorite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_granite": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_granite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_granite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_granite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_sulfur": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_sulfur_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_sulfur_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_sulfur_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_sulfur_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_tuff": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_tuff_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_tuff_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_tuff_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_tuff_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "poplar_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "poplar_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "potent_sulfur": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_bricks_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "prismarine_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "pumpkin": [
+   "note.none",
+   "note.didgeridoo"
+  ],
+  "purple_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "purple_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "purple_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "purple_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "purple_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "purple_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "purple_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "purple_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "purple_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "purple_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "purple_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "purple_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "purple_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "purpur_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "purpur_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "purpur_pillar": [
+   "note.none",
+   "note.bd"
+  ],
+  "purpur_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "purpur_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "quartz_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "quartz_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "quartz_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "quartz_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "quartz_pillar": [
+   "note.none",
+   "note.bd"
+  ],
+  "quartz_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "quartz_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "raw_copper_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "raw_gold_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "raw_iron_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "red_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_mushroom_block": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "red_nether_brick": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_nether_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_nether_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_nether_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_nether_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_sand": [
+   "note.none",
+   "note.snare"
+  ],
+  "red_sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_sandstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_sandstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_sandstone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_sandstone_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "red_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "red_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "red_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "red_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "red_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "red_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "redstone_ore": [
+   "note.none",
+   "note.bd"
+  ],
+  "reinforced_deepslate": [
+   "note.none",
+   "note.bd"
+  ],
+  "resin_block": [
+   "note.none",
+   "note.flute"
+  ],
+  "resin_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "resin_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "resin_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "resin_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "resin_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "respawn_anchor": [
+   "note.none",
+   "note.bd"
+  ],
+  "sand": [
+   "note.none",
+   "note.snare"
+  ],
+  "sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "sandstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "sandstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "sandstone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "sandstone_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "sea_lantern": [
+   "note.none",
+   "note.hat"
+  ],
+  "silver_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "skeleton_skull": [
+   "note.skeleton",
+   "note.harp"
+  ],
+  "smithing_table": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "smoker": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_basalt": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_quartz": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_quartz_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_quartz_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_quartz_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_red_sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_red_sandstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_red_sandstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_red_sandstone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_sandstone": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_sandstone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_sandstone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_sandstone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_stone": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_stone_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "smooth_stone_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "soul_sand": [
+   "note.none",
+   "note.cow_bell"
+  ],
+  "spruce_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "spruce_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "standing_banner": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stone": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_button": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_pressure_plate": [
+   "note.none",
+   "note.bd"
+  ],
+  "stone_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "stonecutter": [
+   "note.none",
+   "note.bd"
+  ],
+  "stonecutter_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "stripped_acacia_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_acacia_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_bamboo_block": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_birch_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_birch_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_cherry_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_cherry_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_crimson_hyphae": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_crimson_stem": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_dark_oak_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_dark_oak_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_jungle_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_jungle_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_mangrove_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_mangrove_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_oak_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_oak_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_pale_oak_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_pale_oak_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_poplar_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_poplar_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_spruce_log": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_spruce_wood": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_warped_hyphae": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "stripped_warped_stem": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "sulfur": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "sulfur_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "suspicious_gravel": [
+   "note.none",
+   "note.snare"
+  ],
+  "suspicious_sand": [
+   "note.none",
+   "note.snare"
+  ],
+  "tinted_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "trapped_chest": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "trial_spawner": [
+   "note.none",
+   "note.bd"
+  ],
+  "tube_coral": [
+   "note.none",
+   "note.bd"
+  ],
+  "tube_coral_block": [
+   "note.none",
+   "note.bd"
+  ],
+  "tube_coral_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "tube_coral_wall_fan": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "tuff_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "vault": [
+   "note.none",
+   "note.bd"
+  ],
+  "wall_banner": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_double_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_fence": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_fence_gate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_hanging_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_hyphae": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_nylium": [
+   "note.none",
+   "note.bd"
+  ],
+  "warped_planks": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_shelf": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_slab": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_stairs": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_standing_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_stem": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_trapdoor": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "warped_wall_sign": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "waxed_chiseled_copper": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "waxed_copper": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "waxed_cut_copper": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "waxed_cut_copper_slab": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "waxed_cut_copper_stairs": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "waxed_double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet"
+  ],
+  "waxed_exposed_chiseled_copper": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "waxed_exposed_copper": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "waxed_exposed_cut_copper": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "waxed_exposed_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "waxed_exposed_cut_copper_stairs": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "waxed_exposed_double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_exposed"
+  ],
+  "waxed_oxidized_chiseled_copper": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "waxed_oxidized_copper": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "waxed_oxidized_cut_copper": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "waxed_oxidized_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "waxed_oxidized_cut_copper_stairs": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "waxed_oxidized_double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_oxidized"
+  ],
+  "waxed_weathered_chiseled_copper": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "waxed_weathered_copper": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "waxed_weathered_cut_copper": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "waxed_weathered_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "waxed_weathered_cut_copper_stairs": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "waxed_weathered_double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "weathered_chiseled_copper": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "weathered_copper": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "weathered_cut_copper": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "weathered_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "weathered_cut_copper_stairs": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "weathered_double_cut_copper_slab": [
+   "note.none",
+   "note.trumpet_weathered"
+  ],
+  "white_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "white_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "white_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "white_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "white_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "white_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "white_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "white_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "white_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "white_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "white_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "white_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "white_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "wither_skeleton_skull": [
+   "note.witherskeleton",
+   "note.harp"
+  ],
+  "wooden_button": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "wooden_door": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "wooden_pressure_plate": [
+   "note.none",
+   "note.bassattack"
+  ],
+  "yellow_concrete": [
+   "note.none",
+   "note.bd"
+  ],
+  "yellow_concrete_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "yellow_concrete_powder": [
+   "note.none",
+   "note.snare"
+  ],
+  "yellow_concrete_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "yellow_concrete_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "yellow_glazed_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "yellow_stained_glass": [
+   "note.none",
+   "note.hat"
+  ],
+  "yellow_stained_glass_pane": [
+   "note.none",
+   "note.hat"
+  ],
+  "yellow_terracotta": [
+   "note.none",
+   "note.bd"
+  ],
+  "yellow_wool": [
+   "note.none",
+   "note.guitar"
+  ],
+  "yellow_wool_double_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "yellow_wool_slab": [
+   "note.none",
+   "note.guitar"
+  ],
+  "yellow_wool_stairs": [
+   "note.none",
+   "note.guitar"
+  ],
+  "zombie_head": [
+   "note.zombie",
+   "note.harp"
+  ],
+  "calcite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "calcite_pillar": [
+   "note.none",
+   "note.bd"
+  ],
+  "calcite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "calcite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "calcite_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "chiseled_packed_ice": [
+   "note.none",
+   "note.chime"
+  ],
+  "chiseled_soulshale": [
+   "note.none",
+   "note.bd"
+  ],
+  "packed_ice_brick_double_slab": [
+   "note.none",
+   "note.chime"
+  ],
+  "packed_ice_brick_slab": [
+   "note.none",
+   "note.chime"
+  ],
+  "packed_ice_brick_stairs": [
+   "note.none",
+   "note.chime"
+  ],
+  "packed_ice_brick_wall": [
+   "note.none",
+   "note.chime"
+  ],
+  "packed_ice_bricks": [
+   "note.none",
+   "note.chime"
+  ],
+  "polished_calcite": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_brick_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_brick_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_brick_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_brick_wall": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_bricks": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_double_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_slab": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_stairs": [
+   "note.none",
+   "note.bd"
+  ],
+  "polished_calcite_wall": [
+   "note.none",
+   "note.bd"
+  ]
+ },
+ "liquidFlow": {
+  "acacia_shelf": "101111",
+  "acacia_slab": "011111",
+  "acacia_stairs": "011110",
+  "andesite_slab": "011111",
+  "andesite_stairs": "011110",
+  "bamboo_mosaic_slab": "011111",
+  "bamboo_mosaic_stairs": "011110",
+  "bamboo_shelf": "101111",
+  "bamboo_slab": "011111",
+  "bamboo_stairs": "011110",
+  "birch_shelf": "101111",
+  "birch_slab": "011111",
+  "birch_stairs": "011110",
+  "black_concrete_slab": "011111",
+  "black_concrete_stairs": "011110",
+  "black_wool_slab": "011111",
+  "black_wool_stairs": "011110",
+  "blackstone_slab": "011111",
+  "blackstone_stairs": "011110",
+  "blue_concrete_slab": "011111",
+  "blue_concrete_stairs": "011110",
+  "blue_wool_slab": "011111",
+  "blue_wool_stairs": "011110",
+  "brick_slab": "011111",
+  "brick_stairs": "011110",
+  "brown_concrete_slab": "011111",
+  "brown_concrete_stairs": "011110",
+  "brown_wool_slab": "011111",
+  "brown_wool_stairs": "011110",
+  "calibrated_sculk_sensor": "011111",
+  "cherry_shelf": "101111",
+  "cherry_slab": "011111",
+  "cherry_stairs": "011110",
+  "cinnabar_brick_slab": "011111",
+  "cinnabar_brick_stairs": "011110",
+  "cinnabar_slab": "011111",
+  "cinnabar_stairs": "011110",
+  "cobbled_deepslate_slab": "011111",
+  "cobbled_deepslate_stairs": "011110",
+  "cobblestone_slab": "011111",
+  "crimson_shelf": "101111",
+  "crimson_slab": "011111",
+  "crimson_stairs": "011110",
+  "cut_copper_slab": "011111",
+  "cut_copper_stairs": "011110",
+  "cut_red_sandstone_slab": "011111",
+  "cut_sandstone_slab": "011111",
+  "cyan_concrete_slab": "011111",
+  "cyan_concrete_stairs": "011110",
+  "cyan_wool_slab": "011111",
+  "cyan_wool_stairs": "011110",
+  "dark_oak_shelf": "101111",
+  "dark_oak_slab": "011111",
+  "dark_oak_stairs": "011110",
+  "dark_prismarine_slab": "011111",
+  "dark_prismarine_stairs": "011110",
+  "deepslate_brick_slab": "011111",
+  "deepslate_brick_stairs": "011110",
+  "deepslate_tile_slab": "011111",
+  "deepslate_tile_stairs": "011110",
+  "diorite_slab": "011111",
+  "diorite_stairs": "011110",
+  "end_brick_stairs": "011110",
+  "end_stone_brick_slab": "011111",
+  "exposed_cut_copper_slab": "011111",
+  "exposed_cut_copper_stairs": "011110",
+  "granite_slab": "011111",
+  "granite_stairs": "011110",
+  "gray_concrete_slab": "011111",
+  "gray_concrete_stairs": "011110",
+  "gray_wool_slab": "011111",
+  "gray_wool_stairs": "011110",
+  "green_concrete_slab": "011111",
+  "green_concrete_stairs": "011110",
+  "green_wool_slab": "011111",
+  "green_wool_stairs": "011110",
+  "heavy_core": "011111",
+  "jungle_shelf": "101111",
+  "jungle_slab": "011111",
+  "jungle_stairs": "011110",
+  "light_blue_concrete_slab": "011111",
+  "light_blue_concrete_stairs": "011110",
+  "light_blue_wool_slab": "011111",
+  "light_blue_wool_stairs": "011110",
+  "light_gray_concrete_slab": "011111",
+  "light_gray_concrete_stairs": "011110",
+  "light_gray_wool_slab": "011111",
+  "light_gray_wool_stairs": "011110",
+  "lime_concrete_slab": "011111",
+  "lime_concrete_stairs": "011110",
+  "lime_wool_slab": "011111",
+  "lime_wool_stairs": "011110",
+  "magenta_concrete_slab": "011111",
+  "magenta_concrete_stairs": "011110",
+  "magenta_wool_slab": "011111",
+  "magenta_wool_stairs": "011110",
+  "mangrove_shelf": "101111",
+  "mangrove_slab": "011111",
+  "mangrove_stairs": "011110",
+  "mossy_cobblestone_slab": "011111",
+  "mossy_cobblestone_stairs": "011110",
+  "mossy_stone_brick_slab": "011111",
+  "mossy_stone_brick_stairs": "011110",
+  "mud_brick_slab": "011111",
+  "mud_brick_stairs": "011110",
+  "nether_brick_slab": "011111",
+  "nether_brick_stairs": "011110",
+  "normal_stone_slab": "011111",
+  "normal_stone_stairs": "011110",
+  "oak_shelf": "101111",
+  "oak_slab": "011111",
+  "oak_stairs": "011110",
+  "orange_concrete_slab": "011111",
+  "orange_concrete_stairs": "011110",
+  "orange_wool_slab": "011111",
+  "orange_wool_stairs": "011110",
+  "oxidized_cut_copper_slab": "011111",
+  "oxidized_cut_copper_stairs": "011110",
+  "pale_oak_shelf": "101111",
+  "pale_oak_slab": "011111",
+  "pale_oak_stairs": "011110",
+  "petrified_oak_slab": "011111",
+  "pink_concrete_slab": "011111",
+  "pink_concrete_stairs": "011110",
+  "pink_wool_slab": "011111",
+  "pink_wool_stairs": "011110",
+  "polished_andesite_slab": "011111",
+  "polished_andesite_stairs": "011110",
+  "polished_blackstone_brick_slab": "011111",
+  "polished_blackstone_brick_stairs": "011110",
+  "polished_blackstone_slab": "011111",
+  "polished_blackstone_stairs": "011110",
+  "polished_cinnabar_slab": "011111",
+  "polished_cinnabar_stairs": "011110",
+  "polished_deepslate_slab": "011111",
+  "polished_deepslate_stairs": "011110",
+  "polished_diorite_slab": "011111",
+  "polished_diorite_stairs": "011110",
+  "polished_granite_slab": "011111",
+  "polished_granite_stairs": "011110",
+  "polished_sulfur_slab": "011111",
+  "polished_sulfur_stairs": "011110",
+  "polished_tuff_slab": "011111",
+  "polished_tuff_stairs": "011110",
+  "poplar_shelf": "101111",
+  "poplar_slab": "011111",
+  "poplar_stairs": "011110",
+  "prismarine_brick_slab": "011111",
+  "prismarine_bricks_stairs": "011110",
+  "prismarine_slab": "011111",
+  "prismarine_stairs": "011110",
+  "purple_concrete_slab": "011111",
+  "purple_concrete_stairs": "011110",
+  "purple_wool_slab": "011111",
+  "purple_wool_stairs": "011110",
+  "purpur_slab": "011111",
+  "purpur_stairs": "011110",
+  "quartz_slab": "011111",
+  "quartz_stairs": "011110",
+  "red_concrete_slab": "011111",
+  "red_concrete_stairs": "011110",
+  "red_nether_brick_slab": "011111",
+  "red_nether_brick_stairs": "011110",
+  "red_sandstone_slab": "011111",
+  "red_sandstone_stairs": "011110",
+  "red_wool_slab": "011111",
+  "red_wool_stairs": "011110",
+  "resin_brick_slab": "011111",
+  "resin_brick_stairs": "011110",
+  "sandstone_slab": "011111",
+  "sandstone_stairs": "011110",
+  "sculk_sensor": "011111",
+  "smooth_quartz_slab": "011111",
+  "smooth_quartz_stairs": "011110",
+  "smooth_red_sandstone_slab": "011111",
+  "smooth_red_sandstone_stairs": "011110",
+  "smooth_sandstone_slab": "011111",
+  "smooth_sandstone_stairs": "011110",
+  "smooth_stone_slab": "011111",
+  "spruce_shelf": "101111",
+  "spruce_slab": "011111",
+  "spruce_stairs": "011110",
+  "stone_brick_slab": "011111",
+  "stone_brick_stairs": "011110",
+  "stone_stairs": "011110",
+  "sulfur_brick_slab": "011111",
+  "sulfur_brick_stairs": "011110",
+  "sulfur_slab": "011111",
+  "sulfur_stairs": "011110",
+  "tuff_brick_slab": "011111",
+  "tuff_brick_stairs": "011110",
+  "tuff_slab": "011111",
+  "tuff_stairs": "011110",
+  "warped_shelf": "101111",
+  "warped_slab": "011111",
+  "warped_stairs": "011110",
+  "waxed_cut_copper_slab": "011111",
+  "waxed_cut_copper_stairs": "011110",
+  "waxed_exposed_cut_copper_slab": "011111",
+  "waxed_exposed_cut_copper_stairs": "011110",
+  "waxed_oxidized_cut_copper_slab": "011111",
+  "waxed_oxidized_cut_copper_stairs": "011110",
+  "waxed_weathered_cut_copper_slab": "011111",
+  "waxed_weathered_cut_copper_stairs": "011110",
+  "weathered_cut_copper_slab": "011111",
+  "weathered_cut_copper_stairs": "011110",
+  "white_concrete_slab": "011111",
+  "white_concrete_stairs": "011110",
+  "white_wool_slab": "011111",
+  "white_wool_stairs": "011110",
+  "yellow_concrete_slab": "011111",
+  "yellow_concrete_stairs": "011110",
+  "yellow_wool_slab": "011111",
+  "yellow_wool_stairs": "011110"
+ },
+ "mapColor": {
+  "acacia_leaves": [
+   "DefaultFoliage",
+   0.541176,
+   0.541176,
+   0.541176,
+   1
+  ],
+  "birch_leaves": [
+   "BirchFoliage",
+   0.541176,
+   0.541176,
+   0.541176,
+   1
+  ],
+  "black_concrete_double_slab": [
+   "None",
+   0.098039,
+   0.098039,
+   0.098039,
+   1
+  ],
+  "black_concrete_slab": [
+   "None",
+   0.098039,
+   0.098039,
+   0.098039,
+   1
+  ],
+  "black_concrete_stairs": [
+   "None",
+   0.098039,
+   0.098039,
+   0.098039,
+   1
+  ],
+  "black_wool_double_slab": [
+   "None",
+   0.113725,
+   0.113725,
+   0.129412,
+   1
+  ],
+  "black_wool_slab": [
+   "None",
+   0.113725,
+   0.113725,
+   0.129412,
+   1
+  ],
+  "black_wool_stairs": [
+   "None",
+   0.113725,
+   0.113725,
+   0.129412,
+   1
+  ],
+  "blue_concrete_double_slab": [
+   "None",
+   0.2,
+   0.298039,
+   0.698039,
+   1
+  ],
+  "blue_concrete_slab": [
+   "None",
+   0.2,
+   0.298039,
+   0.698039,
+   1
+  ],
+  "blue_concrete_stairs": [
+   "None",
+   0.2,
+   0.298039,
+   0.698039,
+   1
+  ],
+  "blue_wool_double_slab": [
+   "None",
+   0.180392,
+   0.219608,
+   0.552941,
+   1
+  ],
+  "blue_wool_slab": [
+   "None",
+   0.180392,
+   0.219608,
+   0.552941,
+   1
+  ],
+  "blue_wool_stairs": [
+   "None",
+   0.180392,
+   0.219608,
+   0.552941,
+   1
+  ],
+  "brain_coral": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "brain_coral_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "brain_coral_wall_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "brown_concrete_double_slab": [
+   "None",
+   0.4,
+   0.298039,
+   0.2,
+   1
+  ],
+  "brown_concrete_slab": [
+   "None",
+   0.4,
+   0.298039,
+   0.2,
+   1
+  ],
+  "brown_concrete_stairs": [
+   "None",
+   0.4,
+   0.298039,
+   0.2,
+   1
+  ],
+  "brown_wool_double_slab": [
+   "None",
+   0.513726,
+   0.329412,
+   0.196078,
+   1
+  ],
+  "brown_wool_slab": [
+   "None",
+   0.513726,
+   0.329412,
+   0.196078,
+   1
+  ],
+  "brown_wool_stairs": [
+   "None",
+   0.513726,
+   0.329412,
+   0.196078,
+   1
+  ],
+  "bubble_coral": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "bubble_coral_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "bubble_coral_wall_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "cyan_concrete_double_slab": [
+   "None",
+   0.298039,
+   0.498039,
+   0.6,
+   1
+  ],
+  "cyan_concrete_slab": [
+   "None",
+   0.298039,
+   0.498039,
+   0.6,
+   1
+  ],
+  "cyan_concrete_stairs": [
+   "None",
+   0.298039,
+   0.498039,
+   0.6,
+   1
+  ],
+  "cyan_wool_double_slab": [
+   "None",
+   0.086275,
+   0.611765,
+   0.611765,
+   1
+  ],
+  "cyan_wool_slab": [
+   "None",
+   0.086275,
+   0.611765,
+   0.611765,
+   1
+  ],
+  "cyan_wool_stairs": [
+   "None",
+   0.086275,
+   0.611765,
+   0.611765,
+   1
+  ],
+  "dark_oak_leaves": [
+   "DefaultFoliage",
+   0.541176,
+   0.541176,
+   0.541176,
+   1
+  ],
+  "dead_brain_coral": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_brain_coral_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_brain_coral_wall_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_bubble_coral": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_bubble_coral_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_bubble_coral_wall_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_fire_coral": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_fire_coral_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_fire_coral_wall_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_horn_coral": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_horn_coral_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_horn_coral_wall_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_tube_coral": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_tube_coral_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "dead_tube_coral_wall_fan": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "fern": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "fire_coral": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "fire_coral_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "fire_coral_wall_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "flowing_water": [
+   "Water",
+   0.443137,
+   0.517647,
+   1,
+   1
+  ],
+  "grass_block": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "gray_concrete_double_slab": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "gray_concrete_slab": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "gray_concrete_stairs": [
+   "None",
+   0.298039,
+   0.298039,
+   0.298039,
+   1
+  ],
+  "gray_wool_double_slab": [
+   "None",
+   0.278431,
+   0.309804,
+   0.321569,
+   1
+  ],
+  "gray_wool_slab": [
+   "None",
+   0.278431,
+   0.309804,
+   0.321569,
+   1
+  ],
+  "gray_wool_stairs": [
+   "None",
+   0.278431,
+   0.309804,
+   0.321569,
+   1
+  ],
+  "green_concrete_double_slab": [
+   "None",
+   0.4,
+   0.498039,
+   0.2,
+   1
+  ],
+  "green_concrete_slab": [
+   "None",
+   0.4,
+   0.498039,
+   0.2,
+   1
+  ],
+  "green_concrete_stairs": [
+   "None",
+   0.4,
+   0.498039,
+   0.2,
+   1
+  ],
+  "green_wool_double_slab": [
+   "None",
+   0.368627,
+   0.486275,
+   0.086275,
+   1
+  ],
+  "green_wool_slab": [
+   "None",
+   0.368627,
+   0.486275,
+   0.086275,
+   1
+  ],
+  "green_wool_stairs": [
+   "None",
+   0.368627,
+   0.486275,
+   0.086275,
+   1
+  ],
+  "horn_coral": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "horn_coral_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "horn_coral_wall_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "jungle_leaves": [
+   "DefaultFoliage",
+   0.541176,
+   0.541176,
+   0.541176,
+   1
+  ],
+  "light_blue_concrete_double_slab": [
+   "None",
+   0.4,
+   0.6,
+   0.847059,
+   1
+  ],
+  "light_blue_concrete_slab": [
+   "None",
+   0.4,
+   0.6,
+   0.847059,
+   1
+  ],
+  "light_blue_concrete_stairs": [
+   "None",
+   0.4,
+   0.6,
+   0.847059,
+   1
+  ],
+  "light_blue_wool_double_slab": [
+   "None",
+   0.227451,
+   0.701961,
+   0.854902,
+   1
+  ],
+  "light_blue_wool_slab": [
+   "None",
+   0.227451,
+   0.701961,
+   0.854902,
+   1
+  ],
+  "light_blue_wool_stairs": [
+   "None",
+   0.227451,
+   0.701961,
+   0.854902,
+   1
+  ],
+  "light_gray_concrete_double_slab": [
+   "None",
+   0.6,
+   0.6,
+   0.6,
+   1
+  ],
+  "light_gray_concrete_slab": [
+   "None",
+   0.6,
+   0.6,
+   0.6,
+   1
+  ],
+  "light_gray_concrete_stairs": [
+   "None",
+   0.6,
+   0.6,
+   0.6,
+   1
+  ],
+  "light_gray_wool_double_slab": [
+   "None",
+   0.615686,
+   0.615686,
+   0.592157,
+   1
+  ],
+  "light_gray_wool_slab": [
+   "None",
+   0.615686,
+   0.615686,
+   0.592157,
+   1
+  ],
+  "light_gray_wool_stairs": [
+   "None",
+   0.615686,
+   0.615686,
+   0.592157,
+   1
+  ],
+  "lime_concrete_double_slab": [
+   "None",
+   0.498039,
+   0.8,
+   0.098039,
+   1
+  ],
+  "lime_concrete_slab": [
+   "None",
+   0.498039,
+   0.8,
+   0.098039,
+   1
+  ],
+  "lime_concrete_stairs": [
+   "None",
+   0.498039,
+   0.8,
+   0.098039,
+   1
+  ],
+  "lime_wool_double_slab": [
+   "None",
+   0.501961,
+   0.780392,
+   0.121569,
+   1
+  ],
+  "lime_wool_slab": [
+   "None",
+   0.501961,
+   0.780392,
+   0.121569,
+   1
+  ],
+  "lime_wool_stairs": [
+   "None",
+   0.501961,
+   0.780392,
+   0.121569,
+   1
+  ],
+  "magenta_concrete_double_slab": [
+   "None",
+   0.698039,
+   0.298039,
+   0.847059,
+   1
+  ],
+  "magenta_concrete_slab": [
+   "None",
+   0.698039,
+   0.298039,
+   0.847059,
+   1
+  ],
+  "magenta_concrete_stairs": [
+   "None",
+   0.698039,
+   0.298039,
+   0.847059,
+   1
+  ],
+  "magenta_wool_double_slab": [
+   "None",
+   0.780392,
+   0.305882,
+   0.741176,
+   1
+  ],
+  "magenta_wool_slab": [
+   "None",
+   0.780392,
+   0.305882,
+   0.741176,
+   1
+  ],
+  "magenta_wool_stairs": [
+   "None",
+   0.780392,
+   0.305882,
+   0.741176,
+   1
+  ],
+  "mangrove_leaves": [
+   "DefaultFoliage",
+   0.541176,
+   0.541176,
+   0.541176,
+   1
+  ],
+  "oak_leaves": [
+   "DefaultFoliage",
+   0.541176,
+   0.541176,
+   0.541176,
+   1
+  ],
+  "orange_concrete_double_slab": [
+   "None",
+   0.847059,
+   0.498039,
+   0.2,
+   1
+  ],
+  "orange_concrete_slab": [
+   "None",
+   0.847059,
+   0.498039,
+   0.2,
+   1
+  ],
+  "orange_concrete_stairs": [
+   "None",
+   0.847059,
+   0.498039,
+   0.2,
+   1
+  ],
+  "orange_wool_double_slab": [
+   "None",
+   0.976471,
+   0.501961,
+   0.113725,
+   1
+  ],
+  "orange_wool_slab": [
+   "None",
+   0.976471,
+   0.501961,
+   0.113725,
+   1
+  ],
+  "orange_wool_stairs": [
+   "None",
+   0.976471,
+   0.501961,
+   0.113725,
+   1
+  ],
+  "pink_concrete_double_slab": [
+   "None",
+   0.94902,
+   0.498039,
+   0.647059,
+   1
+  ],
+  "pink_concrete_slab": [
+   "None",
+   0.94902,
+   0.498039,
+   0.647059,
+   1
+  ],
+  "pink_concrete_stairs": [
+   "None",
+   0.94902,
+   0.498039,
+   0.647059,
+   1
+  ],
+  "pink_wool_double_slab": [
+   "None",
+   0.952941,
+   0.545098,
+   0.666667,
+   1
+  ],
+  "pink_wool_slab": [
+   "None",
+   0.952941,
+   0.545098,
+   0.666667,
+   1
+  ],
+  "pink_wool_stairs": [
+   "None",
+   0.952941,
+   0.545098,
+   0.666667,
+   1
+  ],
+  "purple_concrete_double_slab": [
+   "None",
+   0.6,
+   0.352941,
+   0.803922,
+   1
+  ],
+  "purple_concrete_slab": [
+   "None",
+   0.6,
+   0.352941,
+   0.803922,
+   1
+  ],
+  "purple_concrete_stairs": [
+   "None",
+   0.6,
+   0.352941,
+   0.803922,
+   1
+  ],
+  "purple_wool_double_slab": [
+   "None",
+   0.537255,
+   0.196078,
+   0.721569,
+   1
+  ],
+  "purple_wool_slab": [
+   "None",
+   0.537255,
+   0.196078,
+   0.721569,
+   1
+  ],
+  "purple_wool_stairs": [
+   "None",
+   0.537255,
+   0.196078,
+   0.721569,
+   1
+  ],
+  "red_concrete_double_slab": [
+   "None",
+   0.6,
+   0.2,
+   0.2,
+   1
+  ],
+  "red_concrete_slab": [
+   "None",
+   0.6,
+   0.2,
+   0.2,
+   1
+  ],
+  "red_concrete_stairs": [
+   "None",
+   0.6,
+   0.2,
+   0.2,
+   1
+  ],
+  "red_shrub": [
+   "None",
+   0.741176,
+   0.188235,
+   0.192157,
+   1
+  ],
+  "red_wool_double_slab": [
+   "None",
+   0.627451,
+   0.152941,
+   0.133333,
+   1
+  ],
+  "red_wool_slab": [
+   "None",
+   0.627451,
+   0.152941,
+   0.133333,
+   1
+  ],
+  "red_wool_stairs": [
+   "None",
+   0.627451,
+   0.152941,
+   0.133333,
+   1
+  ],
+  "shelf_mushroom": [
+   "None",
+   0.729412,
+   0.521569,
+   0.141176,
+   1
+  ],
+  "short_dry_grass": [
+   "None",
+   1,
+   1,
+   0,
+   1
+  ],
+  "short_grass": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "spruce_leaves": [
+   "EvergreenFoliage",
+   0.541176,
+   0.541176,
+   0.541176,
+   1
+  ],
+  "tall_dry_grass": [
+   "None",
+   1,
+   1,
+   0,
+   1
+  ],
+  "tube_coral": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "tube_coral_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "tube_coral_wall_fan": [
+   "Grass",
+   1,
+   1,
+   1,
+   1
+  ],
+  "vine": [
+   "DefaultFoliage",
+   0.666667,
+   0.666667,
+   0.666667,
+   1
+  ],
+  "water": [
+   "Water",
+   0.443137,
+   0.517647,
+   1,
+   1
+  ],
+  "white_concrete_double_slab": [
+   "None",
+   1,
+   1,
+   1,
+   1
+  ],
+  "white_concrete_slab": [
+   "None",
+   1,
+   1,
+   1,
+   1
+  ],
+  "white_concrete_stairs": [
+   "None",
+   1,
+   1,
+   1,
+   1
+  ],
+  "white_wool_double_slab": [
+   "None",
+   0.913725,
+   0.92549,
+   0.92549,
+   1
+  ],
+  "white_wool_slab": [
+   "None",
+   0.913725,
+   0.92549,
+   0.92549,
+   1
+  ],
+  "white_wool_stairs": [
+   "None",
+   0.913725,
+   0.92549,
+   0.92549,
+   1
+  ],
+  "yellow_concrete_double_slab": [
+   "None",
+   0.898039,
+   0.898039,
+   0.2,
+   1
+  ],
+  "yellow_concrete_slab": [
+   "None",
+   0.898039,
+   0.898039,
+   0.2,
+   1
+  ],
+  "yellow_concrete_stairs": [
+   "None",
+   0.898039,
+   0.898039,
+   0.2,
+   1
+  ],
+  "yellow_wool_double_slab": [
+   "None",
+   0.996078,
+   0.847059,
+   0.239216,
+   1
+  ],
+  "yellow_wool_slab": [
+   "None",
+   0.996078,
+   0.847059,
+   0.239216,
+   1
+  ],
+  "yellow_wool_stairs": [
+   "None",
+   0.996078,
+   0.847059,
+   0.239216,
+   1
+  ]
+ },
+ "precipitation": {
+  "acacia_sapling": "000",
+  "activator_rail": "000",
+  "air": "000",
+  "allium": "010",
+  "azalea": "000",
+  "azure_bluet": "010",
+  "bamboo": "000",
+  "bamboo_sapling": "000",
+  "barrier": "000",
+  "beetroot": "000",
+  "big_dripleaf": "000",
+  "birch_sapling": "000",
+  "black_candle": "000",
+  "black_carpet": "000",
+  "blue_candle": "000",
+  "blue_carpet": "000",
+  "blue_orchid": "010",
+  "brown_candle": "000",
+  "brown_carpet": "000",
+  "brown_mushroom": "010",
+  "bubble_column": "000",
+  "bush": "010",
+  "cactus_flower": "000",
+  "campfire": "000",
+  "candle": "000",
+  "carrots": "000",
+  "cave_vines": "000",
+  "cave_vines_body_with_berries": "000",
+  "cave_vines_head_with_berries": "000",
+  "cherry_sapling": "000",
+  "client_request_placeholder_block": "000",
+  "closed_eyeblossom": "010",
+  "cocoa": "000",
+  "colored_torch_blue": "000",
+  "colored_torch_green": "000",
+  "colored_torch_purple": "000",
+  "colored_torch_red": "000",
+  "conduit": "000",
+  "copper_torch": "000",
+  "cornflower": "010",
+  "creeper_head": "000",
+  "crimson_fungus": "010",
+  "crimson_roots": "010",
+  "cyan_candle": "000",
+  "cyan_carpet": "000",
+  "dandelion": "010",
+  "dark_oak_sapling": "000",
+  "deadbush": "000",
+  "decorated_pot": "000",
+  "detector_rail": "000",
+  "dragon_head": "000",
+  "end_gateway": "000",
+  "end_portal": "000",
+  "end_rod": "000",
+  "fern": "010",
+  "fire": "000",
+  "firefly_bush": "010",
+  "flower_pot": "000",
+  "flowering_azalea": "000",
+  "frame": "000",
+  "frog_spawn": "000",
+  "glow_frame": "000",
+  "glow_lichen": "000",
+  "golden_dandelion": "010",
+  "golden_rail": "000",
+  "grass_path": "001",
+  "gray_candle": "000",
+  "gray_carpet": "000",
+  "green_candle": "000",
+  "green_carpet": "000",
+  "hanging_roots": "000",
+  "brittle_ice": "001",
+  "ice": "001",
+  "jungle_sapling": "000",
+  "kelp": "000",
+  "ladder": "000",
+  "large_fern": "000",
+  "leaf_litter": "000",
+  "lever": "000",
+  "light_block_0": "000",
+  "light_block_1": "000",
+  "light_block_10": "000",
+  "light_block_11": "000",
+  "light_block_12": "000",
+  "light_block_13": "000",
+  "light_block_14": "000",
+  "light_block_15": "000",
+  "light_block_2": "000",
+  "light_block_3": "000",
+  "light_block_4": "000",
+  "light_block_5": "000",
+  "light_block_6": "000",
+  "light_block_7": "000",
+  "light_block_8": "000",
+  "light_block_9": "000",
+  "light_blue_candle": "000",
+  "light_blue_carpet": "000",
+  "light_gray_candle": "000",
+  "light_gray_carpet": "000",
+  "lilac": "000",
+  "lily_of_the_valley": "010",
+  "lime_candle": "000",
+  "lime_carpet": "000",
+  "magenta_candle": "000",
+  "magenta_carpet": "000",
+  "mangrove_propagule": "000",
+  "melon_stem": "000",
+  "moss_carpet": "000",
+  "nether_sprouts": "010",
+  "nether_wart": "000",
+  "oak_sapling": "000",
+  "open_eyeblossom": "010",
+  "orange_candle": "000",
+  "orange_carpet": "000",
+  "orange_tulip": "010",
+  "oxeye_daisy": "010",
+  "packed_ice": "001",
+  "pale_hanging_moss": "000",
+  "pale_moss_carpet": "000",
+  "pale_oak_sapling": "000",
+  "peony": "000",
+  "piglin_head": "000",
+  "pink_candle": "000",
+  "pink_carpet": "000",
+  "pink_petals": "000",
+  "pink_tulip": "010",
+  "pitcher_crop": "000",
+  "pitcher_plant": "000",
+  "player_head": "000",
+  "poplar_sapling": "000",
+  "poppy": "010",
+  "portal": "000",
+  "potatoes": "000",
+  "powered_comparator": "000",
+  "powered_repeater": "000",
+  "pumpkin_stem": "000",
+  "purple_candle": "000",
+  "purple_carpet": "000",
+  "rail": "000",
+  "red_candle": "000",
+  "red_carpet": "000",
+  "red_mushroom": "010",
+  "red_shrub": "010",
+  "red_tulip": "010",
+  "redstone_torch": "000",
+  "redstone_wire": "000",
+  "reeds": "000",
+  "resin_clump": "000",
+  "rose_bush": "000",
+  "scaffolding": "000",
+  "sculk_vein": "000",
+  "sea_pickle": "000",
+  "seagrass": "000",
+  "shelf_mushroom": "000",
+  "short_dry_grass": "010",
+  "short_grass": "010",
+  "skeleton_skull": "000",
+  "small_dripleaf_block": "000",
+  "snow_layer": "000",
+  "soul_campfire": "000",
+  "soul_fire": "000",
+  "soul_torch": "000",
+  "spore_blossom": "000",
+  "spruce_sapling": "000",
+  "structure_void": "000",
+  "sunflower": "000",
+  "sweet_berry_bush": "000",
+  "tall_dry_grass": "010",
+  "tall_grass": "000",
+  "torch": "000",
+  "torchflower": "010",
+  "torchflower_crop": "000",
+  "trip_wire": "000",
+  "tripwire_hook": "000",
+  "twisting_vines": "000",
+  "underwater_torch": "000",
+  "unlit_redstone_torch": "000",
+  "unpowered_comparator": "000",
+  "unpowered_repeater": "000",
+  "vine": "000",
+  "warped_fungus": "010",
+  "warped_roots": "010",
+  "waterlily": "000",
+  "web": "000",
+  "weeping_vines": "000",
+  "wheat": "000",
+  "white_candle": "000",
+  "white_carpet": "000",
+  "white_tulip": "010",
+  "wildflowers": "000",
+  "wither_rose": "010",
+  "wither_skeleton_skull": "000",
+  "yellow_candle": "000",
+  "yellow_carpet": "000",
+  "zombie_head": "000"
+ },
+ "redstoneProducer": {
+  "acacia_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "acacia_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "bamboo_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "bamboo_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "birch_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "birch_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "calibrated_sculk_sensor": [
+   0,
+   true,
+   "Down"
+  ],
+  "cherry_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "cherry_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "crimson_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "crimson_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "dark_oak_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "dark_oak_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "daylight_detector": [
+   0,
+   false,
+   "Up"
+  ],
+  "daylight_detector_inverted": [
+   0,
+   false,
+   "Up"
+  ],
+  "detector_rail": [
+   0,
+   true,
+   "Down"
+  ],
+  "exposed_lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "heavy_weighted_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "jukebox": [
+   0,
+   true,
+   null
+  ],
+  "jungle_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "jungle_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "lectern": [
+   0,
+   true,
+   "Down"
+  ],
+  "lever": [
+   0,
+   true,
+   "Up"
+  ],
+  "light_weighted_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "mangrove_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "mangrove_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "oxidized_lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "pale_oak_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "pale_oak_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "polished_blackstone_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "polished_blackstone_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "poplar_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "poplar_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "redstone_block": [
+   15,
+   true,
+   null
+  ],
+  "sculk_sensor": [
+   0,
+   true,
+   "Down"
+  ],
+  "spruce_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "spruce_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "stone_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "stone_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "trapped_chest": [
+   0,
+   true,
+   "Down"
+  ],
+  "tripwire_hook": [
+   0,
+   true,
+   "North"
+  ],
+  "warped_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "warped_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ],
+  "waxed_exposed_lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "waxed_lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "waxed_oxidized_lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "waxed_weathered_lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "weathered_lightning_rod": [
+   0,
+   true,
+   "Up"
+  ],
+  "wooden_button": [
+   0,
+   true,
+   "Up"
+  ],
+  "wooden_pressure_plate": [
+   0,
+   true,
+   "Down"
+  ]
+ },
+ "solid": [
+  "acacia_double_slab",
+  "acacia_log",
+  "acacia_planks",
+  "acacia_wood",
+  "allow",
+  "amethyst_block",
+  "ancient_debris",
+  "andesite",
+  "andesite_double_slab",
+  "bamboo_block",
+  "bamboo_double_slab",
+  "bamboo_mosaic",
+  "bamboo_mosaic_double_slab",
+  "bamboo_planks",
+  "barrel",
+  "barrier",
+  "basalt",
+  "beacon",
+  "bedrock",
+  "bee_nest",
+  "beehive",
+  "birch_double_slab",
+  "birch_log",
+  "birch_planks",
+  "birch_wood",
+  "black_concrete",
+  "black_concrete_double_slab",
+  "black_concrete_powder",
+  "black_glazed_terracotta",
+  "black_terracotta",
+  "black_wool",
+  "black_wool_double_slab",
+  "blackstone",
+  "blackstone_double_slab",
+  "blast_furnace",
+  "blue_concrete",
+  "blue_concrete_double_slab",
+  "blue_concrete_powder",
+  "blue_glazed_terracotta",
+  "blue_ice",
+  "blue_terracotta",
+  "blue_wool",
+  "blue_wool_double_slab",
+  "bone_block",
+  "bookshelf",
+  "brain_coral_block",
+  "brick_block",
+  "brick_double_slab",
+  "brown_concrete",
+  "brown_concrete_double_slab",
+  "brown_concrete_powder",
+  "brown_glazed_terracotta",
+  "brown_mushroom_block",
+  "brown_terracotta",
+  "brown_wool",
+  "brown_wool_double_slab",
+  "bubble_coral_block",
+  "budding_amethyst",
+  "calcite",
+  "camera",
+  "cartography_table",
+  "carved_pumpkin",
+  "chain_command_block",
+  "chemical_heat",
+  "cherry_double_slab",
+  "cherry_log",
+  "cherry_planks",
+  "cherry_wood",
+  "chiseled_bookshelf",
+  "chiseled_cinnabar",
+  "chiseled_copper",
+  "chiseled_deepslate",
+  "chiseled_nether_bricks",
+  "chiseled_polished_blackstone",
+  "chiseled_quartz_block",
+  "chiseled_red_sandstone",
+  "chiseled_resin_bricks",
+  "chiseled_sandstone",
+  "chiseled_stone_bricks",
+  "chiseled_sulfur",
+  "chiseled_tuff",
+  "chiseled_tuff_bricks",
+  "cinnabar",
+  "cinnabar_brick_double_slab",
+  "cinnabar_bricks",
+  "cinnabar_double_slab",
+  "clay",
+  "client_request_placeholder_block",
+  "coal_block",
+  "coal_ore",
+  "coarse_dirt",
+  "cobbled_deepslate",
+  "cobbled_deepslate_double_slab",
+  "cobblestone",
+  "cobblestone_double_slab",
+  "command_block",
+  "copper_block",
+  "copper_bulb",
+  "copper_ore",
+  "cracked_deepslate_bricks",
+  "cracked_deepslate_tiles",
+  "cracked_nether_bricks",
+  "cracked_polished_blackstone_bricks",
+  "cracked_stone_bricks",
+  "crafter",
+  "crafting_table",
+  "creaking_heart",
+  "crimson_double_slab",
+  "crimson_hyphae",
+  "crimson_nylium",
+  "crimson_planks",
+  "crimson_stem",
+  "crying_obsidian",
+  "cut_copper",
+  "cut_red_sandstone",
+  "cut_red_sandstone_double_slab",
+  "cut_sandstone",
+  "cut_sandstone_double_slab",
+  "cyan_concrete",
+  "cyan_concrete_double_slab",
+  "cyan_concrete_powder",
+  "cyan_glazed_terracotta",
+  "cyan_terracotta",
+  "cyan_wool",
+  "cyan_wool_double_slab",
+  "dark_oak_double_slab",
+  "dark_oak_log",
+  "dark_oak_planks",
+  "dark_oak_wood",
+  "dark_prismarine",
+  "dark_prismarine_double_slab",
+  "dead_brain_coral_block",
+  "dead_bubble_coral_block",
+  "dead_fire_coral_block",
+  "dead_horn_coral_block",
+  "dead_tube_coral_block",
+  "deepslate",
+  "deepslate_brick_double_slab",
+  "deepslate_bricks",
+  "deepslate_coal_ore",
+  "deepslate_copper_ore",
+  "deepslate_diamond_ore",
+  "deepslate_emerald_ore",
+  "deepslate_gold_ore",
+  "deepslate_iron_ore",
+  "deepslate_lapis_ore",
+  "deepslate_redstone_ore",
+  "deepslate_tile_double_slab",
+  "deepslate_tiles",
+  "deny",
+  "deprecated_purpur_block_1",
+  "deprecated_purpur_block_2",
+  "diamond_block",
+  "diamond_ore",
+  "diorite",
+  "diorite_double_slab",
+  "dirt",
+  "dirt_with_roots",
+  "dispenser",
+  "double_cut_copper_slab",
+  "dried_kelp_block",
+  "dripstone_block",
+  "dropper",
+  "element_0",
+  "element_1",
+  "element_10",
+  "element_100",
+  "element_101",
+  "element_102",
+  "element_103",
+  "element_104",
+  "element_105",
+  "element_106",
+  "element_107",
+  "element_108",
+  "element_109",
+  "element_11",
+  "element_110",
+  "element_111",
+  "element_112",
+  "element_113",
+  "element_114",
+  "element_115",
+  "element_116",
+  "element_117",
+  "element_118",
+  "element_12",
+  "element_13",
+  "element_14",
+  "element_15",
+  "element_16",
+  "element_17",
+  "element_18",
+  "element_19",
+  "element_2",
+  "element_20",
+  "element_21",
+  "element_22",
+  "element_23",
+  "element_24",
+  "element_25",
+  "element_26",
+  "element_27",
+  "element_28",
+  "element_29",
+  "element_3",
+  "element_30",
+  "element_31",
+  "element_32",
+  "element_33",
+  "element_34",
+  "element_35",
+  "element_36",
+  "element_37",
+  "element_38",
+  "element_39",
+  "element_4",
+  "element_40",
+  "element_41",
+  "element_42",
+  "element_43",
+  "element_44",
+  "element_45",
+  "element_46",
+  "element_47",
+  "element_48",
+  "element_49",
+  "element_5",
+  "element_50",
+  "element_51",
+  "element_52",
+  "element_53",
+  "element_54",
+  "element_55",
+  "element_56",
+  "element_57",
+  "element_58",
+  "element_59",
+  "element_6",
+  "element_60",
+  "element_61",
+  "element_62",
+  "element_63",
+  "element_64",
+  "element_65",
+  "element_66",
+  "element_67",
+  "element_68",
+  "element_69",
+  "element_7",
+  "element_70",
+  "element_71",
+  "element_72",
+  "element_73",
+  "element_74",
+  "element_75",
+  "element_76",
+  "element_77",
+  "element_78",
+  "element_79",
+  "element_8",
+  "element_80",
+  "element_81",
+  "element_82",
+  "element_83",
+  "element_84",
+  "element_85",
+  "element_86",
+  "element_87",
+  "element_88",
+  "element_89",
+  "element_9",
+  "element_90",
+  "element_91",
+  "element_92",
+  "element_93",
+  "element_94",
+  "element_95",
+  "element_96",
+  "element_97",
+  "element_98",
+  "element_99",
+  "emerald_block",
+  "emerald_ore",
+  "end_bricks",
+  "end_stone",
+  "end_stone_brick_double_slab",
+  "exposed_chiseled_copper",
+  "exposed_copper",
+  "exposed_copper_bulb",
+  "exposed_cut_copper",
+  "exposed_double_cut_copper_slab",
+  "fire_coral_block",
+  "fletching_table",
+  "furnace",
+  "gilded_blackstone",
+  "glowingobsidian",
+  "glowstone",
+  "gold_block",
+  "gold_ore",
+  "granite",
+  "granite_double_slab",
+  "grass_block",
+  "gravel",
+  "gray_concrete",
+  "gray_concrete_double_slab",
+  "gray_concrete_powder",
+  "gray_glazed_terracotta",
+  "gray_terracotta",
+  "gray_wool",
+  "gray_wool_double_slab",
+  "green_concrete",
+  "green_concrete_double_slab",
+  "green_concrete_powder",
+  "green_glazed_terracotta",
+  "green_terracotta",
+  "green_wool",
+  "green_wool_double_slab",
+  "hardened_clay",
+  "hay_block",
+  "honey_block",
+  "honeycomb_block",
+  "horn_coral_block",
+  "infested_chiseled_stone_bricks",
+  "infested_cobblestone",
+  "infested_cracked_stone_bricks",
+  "infested_deepslate",
+  "infested_mossy_stone_bricks",
+  "infested_stone",
+  "infested_stone_bricks",
+  "info_update",
+  "info_update2",
+  "iron_block",
+  "iron_ore",
+  "jigsaw",
+  "jukebox",
+  "jungle_double_slab",
+  "jungle_log",
+  "jungle_planks",
+  "jungle_wood",
+  "lapis_block",
+  "lapis_ore",
+  "light_blue_concrete",
+  "light_blue_concrete_double_slab",
+  "light_blue_concrete_powder",
+  "light_blue_glazed_terracotta",
+  "light_blue_terracotta",
+  "light_blue_wool",
+  "light_blue_wool_double_slab",
+  "light_gray_concrete",
+  "light_gray_concrete_double_slab",
+  "light_gray_concrete_powder",
+  "light_gray_terracotta",
+  "light_gray_wool",
+  "light_gray_wool_double_slab",
+  "lime_concrete",
+  "lime_concrete_double_slab",
+  "lime_concrete_powder",
+  "lime_glazed_terracotta",
+  "lime_terracotta",
+  "lime_wool",
+  "lime_wool_double_slab",
+  "lit_blast_furnace",
+  "lit_deepslate_redstone_ore",
+  "lit_furnace",
+  "lit_pumpkin",
+  "lit_redstone_lamp",
+  "lit_redstone_ore",
+  "lit_smoker",
+  "lodestone",
+  "loom",
+  "magenta_concrete",
+  "magenta_concrete_double_slab",
+  "magenta_concrete_powder",
+  "magenta_glazed_terracotta",
+  "magenta_terracotta",
+  "magenta_wool",
+  "magenta_wool_double_slab",
+  "magma",
+  "mangrove_double_slab",
+  "mangrove_log",
+  "mangrove_planks",
+  "mangrove_wood",
+  "melon_block",
+  "mob_spawner",
+  "moss_block",
+  "mossy_cobblestone",
+  "mossy_cobblestone_double_slab",
+  "mossy_stone_brick_double_slab",
+  "mossy_stone_bricks",
+  "mud",
+  "mud_brick_double_slab",
+  "mud_bricks",
+  "muddy_mangrove_roots",
+  "mushroom_stem",
+  "mycelium",
+  "nether_brick",
+  "nether_brick_double_slab",
+  "nether_gold_ore",
+  "nether_wart_block",
+  "netherite_block",
+  "netherrack",
+  "netherreactor",
+  "normal_stone_double_slab",
+  "noteblock",
+  "oak_double_slab",
+  "oak_log",
+  "oak_planks",
+  "oak_wood",
+  "observer",
+  "obsidian",
+  "ochre_froglight",
+  "orange_concrete",
+  "orange_concrete_double_slab",
+  "orange_concrete_powder",
+  "orange_glazed_terracotta",
+  "orange_terracotta",
+  "orange_wool",
+  "orange_wool_double_slab",
+  "oxidized_chiseled_copper",
+  "oxidized_copper",
+  "oxidized_copper_bulb",
+  "oxidized_cut_copper",
+  "oxidized_double_cut_copper_slab",
+  "packed_ice",
+  "packed_mud",
+  "pale_moss_block",
+  "pale_oak_double_slab",
+  "pale_oak_log",
+  "pale_oak_planks",
+  "pale_oak_wood",
+  "pearlescent_froglight",
+  "petrified_oak_double_slab",
+  "pink_concrete",
+  "pink_concrete_double_slab",
+  "pink_concrete_powder",
+  "pink_glazed_terracotta",
+  "pink_terracotta",
+  "pink_wool",
+  "pink_wool_double_slab",
+  "podzol",
+  "polished_andesite",
+  "polished_andesite_double_slab",
+  "polished_basalt",
+  "polished_blackstone",
+  "polished_blackstone_brick_double_slab",
+  "polished_blackstone_bricks",
+  "polished_blackstone_double_slab",
+  "polished_cinnabar",
+  "polished_cinnabar_double_slab",
+  "polished_deepslate",
+  "polished_deepslate_double_slab",
+  "polished_diorite",
+  "polished_diorite_double_slab",
+  "polished_granite",
+  "polished_granite_double_slab",
+  "polished_sulfur",
+  "polished_sulfur_double_slab",
+  "polished_tuff",
+  "polished_tuff_double_slab",
+  "poplar_double_slab",
+  "poplar_log",
+  "poplar_planks",
+  "poplar_wood",
+  "potent_sulfur",
+  "prismarine",
+  "prismarine_brick_double_slab",
+  "prismarine_bricks",
+  "prismarine_double_slab",
+  "pumpkin",
+  "purple_concrete",
+  "purple_concrete_double_slab",
+  "purple_concrete_powder",
+  "purple_glazed_terracotta",
+  "purple_terracotta",
+  "purple_wool",
+  "purple_wool_double_slab",
+  "purpur_block",
+  "purpur_double_slab",
+  "purpur_pillar",
+  "quartz_block",
+  "quartz_bricks",
+  "quartz_double_slab",
+  "quartz_ore",
+  "quartz_pillar",
+  "raw_copper_block",
+  "raw_gold_block",
+  "raw_iron_block",
+  "red_concrete",
+  "red_concrete_double_slab",
+  "red_concrete_powder",
+  "red_glazed_terracotta",
+  "red_mushroom_block",
+  "red_nether_brick",
+  "red_nether_brick_double_slab",
+  "red_sand",
+  "red_sandstone",
+  "red_sandstone_double_slab",
+  "red_terracotta",
+  "red_wool",
+  "red_wool_double_slab",
+  "redstone_block",
+  "redstone_lamp",
+  "redstone_ore",
+  "reinforced_deepslate",
+  "repeating_command_block",
+  "reserved6",
+  "resin_block",
+  "resin_brick_double_slab",
+  "resin_bricks",
+  "respawn_anchor",
+  "sand",
+  "sandstone",
+  "sandstone_double_slab",
+  "sculk",
+  "sculk_catalyst",
+  "sea_lantern",
+  "shroomlight",
+  "silver_glazed_terracotta",
+  "slime",
+  "smithing_table",
+  "smoker",
+  "smooth_basalt",
+  "smooth_quartz",
+  "smooth_quartz_double_slab",
+  "smooth_red_sandstone",
+  "smooth_red_sandstone_double_slab",
+  "smooth_sandstone",
+  "smooth_sandstone_double_slab",
+  "smooth_stone",
+  "smooth_stone_double_slab",
+  "snow",
+  "soul_sand",
+  "soul_soil",
+  "sponge",
+  "spruce_double_slab",
+  "spruce_log",
+  "spruce_planks",
+  "spruce_wood",
+  "stone",
+  "stone_brick_double_slab",
+  "stone_bricks",
+  "stonecutter",
+  "stripped_acacia_log",
+  "stripped_acacia_wood",
+  "stripped_bamboo_block",
+  "stripped_birch_log",
+  "stripped_birch_wood",
+  "stripped_cherry_log",
+  "stripped_cherry_wood",
+  "stripped_crimson_hyphae",
+  "stripped_crimson_stem",
+  "stripped_dark_oak_log",
+  "stripped_dark_oak_wood",
+  "stripped_jungle_log",
+  "stripped_jungle_wood",
+  "stripped_mangrove_log",
+  "stripped_mangrove_wood",
+  "stripped_oak_log",
+  "stripped_oak_wood",
+  "stripped_pale_oak_log",
+  "stripped_pale_oak_wood",
+  "stripped_poplar_log",
+  "stripped_poplar_wood",
+  "stripped_spruce_log",
+  "stripped_spruce_wood",
+  "stripped_warped_hyphae",
+  "stripped_warped_stem",
+  "structure_block",
+  "sulfur",
+  "sulfur_brick_double_slab",
+  "sulfur_bricks",
+  "sulfur_double_slab",
+  "suspicious_gravel",
+  "suspicious_sand",
+  "target",
+  "tnt",
+  "trial_spawner",
+  "tube_coral_block",
+  "tuff",
+  "tuff_brick_double_slab",
+  "tuff_bricks",
+  "tuff_double_slab",
+  "underwater_tnt",
+  "unknown",
+  "vault",
+  "verdant_froglight",
+  "warped_double_slab",
+  "warped_hyphae",
+  "warped_nylium",
+  "warped_planks",
+  "warped_stem",
+  "warped_wart_block",
+  "waxed_chiseled_copper",
+  "waxed_copper",
+  "waxed_copper_bulb",
+  "waxed_cut_copper",
+  "waxed_double_cut_copper_slab",
+  "waxed_exposed_chiseled_copper",
+  "waxed_exposed_copper",
+  "waxed_exposed_copper_bulb",
+  "waxed_exposed_cut_copper",
+  "waxed_exposed_double_cut_copper_slab",
+  "waxed_oxidized_chiseled_copper",
+  "waxed_oxidized_copper",
+  "waxed_oxidized_copper_bulb",
+  "waxed_oxidized_cut_copper",
+  "waxed_oxidized_double_cut_copper_slab",
+  "waxed_weathered_chiseled_copper",
+  "waxed_weathered_copper",
+  "waxed_weathered_copper_bulb",
+  "waxed_weathered_cut_copper",
+  "waxed_weathered_double_cut_copper_slab",
+  "weathered_chiseled_copper",
+  "weathered_copper",
+  "weathered_copper_bulb",
+  "weathered_cut_copper",
+  "weathered_double_cut_copper_slab",
+  "wet_sponge",
+  "white_concrete",
+  "white_concrete_double_slab",
+  "white_concrete_powder",
+  "white_glazed_terracotta",
+  "white_terracotta",
+  "white_wool",
+  "white_wool_double_slab",
+  "yellow_concrete",
+  "yellow_concrete_double_slab",
+  "yellow_concrete_powder",
+  "yellow_glazed_terracotta",
+  "yellow_terracotta",
+  "yellow_wool",
+  "yellow_wool_double_slab"
+ ]
+}
