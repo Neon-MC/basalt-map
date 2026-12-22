@@ -165,8 +165,16 @@ mod tests {
             let sample =
                 adapter.sample_surface_cell(Seed(seed), Dimension::Overworld, cell_x, cell_z);
             let (biome_name, approx_y) = reference.approx_surface_cell(cell_x, cell_z);
-            assert_eq!(i32::from(sample.height), approx_y, "altura em ({cell_x}, {cell_z})");
-            assert_eq!(sample.height % 8, 0, "altura aproximada alinhada em ({cell_x}, {cell_z})");
+            assert_eq!(
+                i32::from(sample.height),
+                approx_y,
+                "altura em ({cell_x}, {cell_z})"
+            );
+            assert_eq!(
+                sample.height % 8,
+                0,
+                "altura aproximada alinhada em ({cell_x}, {cell_z})"
+            );
             assert!((-64..=320).contains(&sample.height));
             assert_eq!(
                 sample.biome_id,
@@ -174,7 +182,10 @@ mod tests {
                 "bioma em ({cell_x}, {cell_z})"
             );
             let upstream_biome = reference.biome_at(cell_x * 4, approx_y, cell_z * 4);
-            assert_eq!(biome_name, upstream_biome, "bioma upstream em ({cell_x}, {cell_z})");
+            assert_eq!(
+                biome_name, upstream_biome,
+                "bioma upstream em ({cell_x}, {cell_z})"
+            );
             assert_ne!(sample.base_color_rgba >> 8, 0);
 
             let true_y = reference.surface_at(cell_x * 4, cell_z * 4);
