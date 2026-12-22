@@ -9,16 +9,20 @@ use std::path::{Path, PathBuf};
 /// Tamanho esperado em bytes de um tile RGBA `256×256`.
 pub const RAW_TILE_BYTES: usize = 256 * 256 * 4;
 
-/// Cache em disco de tiles RGBA organizados por `seed/dimensão/tx_tz.rgba`.
+/// Cache em disco de tiles RGBA organizados por `versão_gerador/seed/dimensão/tx_tz.rgba`.
 #[derive(Clone, Debug)]
 pub struct FileTileDiskCache {
     root: PathBuf,
+    generator_version: String,
 }
 
 impl FileTileDiskCache {
-    /// Cria um cache de disco usando `root` como diretório base.
-    pub fn new(root: impl Into<PathBuf>) -> Self {
-        Self { root: root.into() }
+    /// Cria um cache de disco usando `root` como diretório base e a versão do gerador para isolamento.
+    pub fn new(root: impl Into<PathBuf>, generator_version: impl Into<String>) -> Self {
+        Self {
+            root: root.into(),
+            generator_version: generator_version.into(),
+        }
     }
 
     /// Caminho exato onde o tile informado é salvo.
@@ -29,6 +33,7 @@ impl FileTileDiskCache {
             Dimension::TheEnd => "the_end",
         };
         self.root
+            .join(&self.generator_version)
             .join(format!("seed_{}", seed.as_i64()))
             .join(dim)
             .join(format!("{}_{}.rgba", pos.x, pos.z))
@@ -95,7 +100,7 @@ mod tests {
     #[test]
     fn saves_loads_and_invalidates_raw_tile() {
         let dir = temp_dir("roundtrip");
-        let cache = FileTileDiskCache::new(&dir);
+        let cache = FileTileDiskCache::new(&dir, "v2");
         let pos = TilePos::new(-2, 3);
         let data = vec![0xABu8; RAW_TILE_BYTES];
 
@@ -116,11 +121,43 @@ mod tests {
     #[test]
     fn rejects_wrong_tile_byte_length() {
         let dir = temp_dir("badsize");
-        let cache = FileTileDiskCache::new(&dir);
+        let cache = FileTileDiskCache::new(&dir, "v2");
         let err = cache
             .save(Seed(1), Dimension::Nether, TilePos::new(0, 0), &[1, 2, 3])
             .unwrap_err();
         assert!(matches!(err, StorageError::InvalidTileSize { .. }));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn generator_version_isolates_cache() {
+        let dir = temp_dir("versioned");
+        let cache_v1 = FileTileDiskCache::new(&dir, "v1");
+        let cache_v2 = FileTileDiskCache::new(&dir, "v2");
+        let pos = TilePos::new(0, 0);
+        let data_v1 = vec![0x11u8; RAW_TILE_BYTES];
+        let data_v2 = vec![0x22u8; RAW_TILE_BYTES];
+
+        // Salva tile no v1
+        cache_v1
+            .save(Seed(42), Dimension::Overworld, pos, &data_v1)
+            .unwrap();
+        // Salva tile diferente no v2
+        cache_v2
+            .save(Seed(42), Dimension::Overworld, pos, &data_v2)
+            .unwrap();
+
+        // v1 lê apenas seu tile
+        let loaded_v1 = cache_v1.load(Seed(42), Dimension::Overworld, pos).unwrap();
+        assert_eq!(loaded_v1, data_v1);
+
+        // v2 lê apenas seu tile
+        let loaded_v2 = cache_v2.load(Seed(42), Dimension::Overworld, pos).unwrap();
+        assert_eq!(loaded_v2, data_v2);
+
+        // Caminhos físicos são diferentes
+        assert_ne!(cache_v1.tile_path(Seed(42), Dimension::Overworld, pos), cache_v2.tile_path(Seed(42), Dimension::Overworld, pos));
+
         let _ = fs::remove_dir_all(dir);
     }
 }
