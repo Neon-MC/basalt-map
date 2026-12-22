@@ -1,0 +1,108 @@
+{
+ "source": "BDS 1.26.60.6's vanilla behaviour packs (items.brarchive, the newest pack's item winning: vanilla_1.26.0, the wooden spear from vanilla_1.21.130): each item's minecraft:piercing_weapon, with its minecraft:swing_sounds.",
+ "minecraft:copper_spear": {
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "swing_sounds": {
+   "attack_miss": "item.copper_spear.attack_miss",
+   "attack_hit": "item.copper_spear.attack_hit"
+  }
+ },
+ "minecraft:diamond_spear": {
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "swing_sounds": {
+   "attack_miss": "item.diamond_spear.attack_miss",
+   "attack_hit": "item.diamond_spear.attack_hit"
+  }
+ },
+ "minecraft:golden_spear": {
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "swing_sounds": {
+   "attack_miss": "item.golden_spear.attack_miss",
+   "attack_hit": "item.golden_spear.attack_hit"
+  }
+ },
+ "minecraft:iron_spear": {
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "swing_sounds": {
+   "attack_miss": "item.iron_spear.attack_miss",
+   "attack_hit": "item.iron_spear.attack_hit"
+  }
+ },
+ "minecraft:netherite_spear": {
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "swing_sounds": {
+   "attack_miss": "item.netherite_spear.attack_miss",
+   "attack_hit": "item.netherite_spear.attack_hit"
+  }
+ },
+ "minecraft:stone_spear": {
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "swing_sounds": {
+   "attack_miss": "item.stone_spear.attack_miss",
+   "attack_hit": "item.stone_spear.attack_hit"
+  }
+ },
+ "minecraft:wooden_spear": {
+  "reach": {
+   "min": 2.0,
+   "max": 4.5
+  },
+  "creative_reach": {
+   "min": 2.0,
+   "max": 7.5
+  },
+  "hitbox_margin": 0.25,
+  "swing_sounds": {
+   "attack_miss": "item.wooden_spear.attack_miss",
+   "attack_hit": "item.wooden_spear.attack_hit"
+  }
+ }
+}

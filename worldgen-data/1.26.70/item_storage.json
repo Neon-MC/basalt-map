@@ -1,0 +1,192 @@
+{
+ "source": "BDS 1.26.60's vanilla item definitions (helix-data item_definitions.json, MIT): the minecraft:storage_item, storage_weight_limit and storage_weight_modifier components, which BDS's DynamicContainerValidation applies",
+ "items": {
+  "minecraft:black_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:blue_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:brown_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:cyan_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:gray_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:green_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:light_blue_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:light_gray_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:lime_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:magenta_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:orange_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:pink_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:purple_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:red_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:white_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  },
+  "minecraft:yellow_bundle": {
+   "slots": 64,
+   "nested": true,
+   "banned": [
+    "minecraft:shulker_box",
+    "minecraft:undyed_shulker_box"
+   ],
+   "allowed": [],
+   "weight_limit": 64,
+   "weight": 4
+  }
+ }
+}

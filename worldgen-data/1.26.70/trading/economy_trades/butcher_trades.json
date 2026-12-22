@@ -1,0 +1,262 @@
+{
+  "tiers": [
+    {
+      "total_exp_required": 0,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 14,
+                  "item": "minecraft:chicken",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 2,
+              "max_uses": 16,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "quantity": 4,
+                  "item": "minecraft:rabbit",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 2,
+              "max_uses": 16,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "quantity": 7,
+                  "item": "minecraft:porkchop",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 2,
+              "max_uses": 16,
+              "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:rabbit_stew"
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 10,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 15,
+                  "item": "minecraft:coal:0",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 10,
+              "max_uses": 16,
+              "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 8,
+                  "item": "minecraft:cooked_chicken"
+                }
+              ],
+              "trader_exp": 5,
+              "max_uses": 16,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 5,
+                  "item": "minecraft:cooked_porkchop"
+                }
+              ],
+              "trader_exp": 5,
+              "max_uses": 16,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 70,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 10,
+                  "item": "minecraft:beef",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 20,
+              "max_uses": 16,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "quantity": 7,
+                  "item": "minecraft:muttonraw",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 20,
+              "max_uses": 16,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 150,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 10,
+                  "item": "minecraft:dried_kelp_block",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 30,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total_exp_required": 250,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "quantity": 10,
+                  "item": "minecraft:sweet_berries",
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "quantity": 1,
+                  "item": "minecraft:emerald"
+                }
+              ],
+              "trader_exp": 30,
+              "max_uses": 12,
+              "reward_exp": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
