@@ -77,7 +77,7 @@ pub(super) fn ruin_biomes() -> [(&'static str, RuinBiome); 10] {
 /// Which states end an ocean ruin start's height test (sub_5368F40): those whose material blocks
 /// motion and isn't leaves (MaterialType 7), from the material each block type is made with.
 pub(super) fn ruin_floor(data: &std::path::Path, registry: &crate::blocks::Registry) -> Result<Vec<bool>, String> {
-    let text = std::fs::read_to_string(data.join("block_materials.json")).map_err(|e| e.to_string())?;
+    let text = crate::vfs::read_to_string(data.join("block_materials.json")).map_err(|e| e.to_string())?;
     let file: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     let materials = file["materials"].as_array().ok_or("no materials in block_materials.json")?;
     let blocks_motion: Vec<(u64, bool)> = materials

@@ -4,7 +4,7 @@
 //! two-dimensional: a column has one biome at every height.
 
 use std::collections::HashMap;
-use std::fs;
+use crate::vfs as fs;
 use std::path::Path;
 
 use serde_json::Value;

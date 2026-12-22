@@ -1,7 +1,7 @@
 //! Runs the Overworld pipeline for one chunk at a time.
 
 use std::collections::{BTreeMap, HashMap};
-use std::fs;
+use crate::vfs as fs;
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};

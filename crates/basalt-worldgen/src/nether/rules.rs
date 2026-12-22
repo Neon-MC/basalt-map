@@ -4,7 +4,7 @@
 //! from the origin's population seed and the rule's name, as in the Overworld.
 
 use std::collections::HashMap;
-use std::fs;
+use crate::vfs as fs;
 use std::path::Path;
 use std::sync::Arc;
 

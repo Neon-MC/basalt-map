@@ -431,7 +431,7 @@ impl Templates {
     }
 
     fn read(&self, path: &str, extension: &str) -> Option<Vec<u8>> {
-        std::fs::read(self.dir.join(format!("{path}.{extension}"))).ok()
+        crate::vfs::read(self.dir.join(format!("{path}.{extension}"))).ok()
     }
 
     /// A template by path ("igloo/igloo_bottom"), from its `.nbt` file or else its

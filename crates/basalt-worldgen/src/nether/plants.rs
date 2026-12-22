@@ -2,7 +2,7 @@
 //! features that put fungi, roots and sprouts in air.
 
 use std::collections::BTreeMap;
-use std::fs;
+use crate::vfs as fs;
 use std::path::Path;
 
 use serde_json::Value;
