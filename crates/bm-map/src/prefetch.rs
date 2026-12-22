@@ -18,9 +18,9 @@ pub fn prefetch_ring(visible: &[TilePos], ring: usize) -> Vec<TilePos> {
                         continue;
                     }
                     // Inclui apenas a "borda" do anel atual (distancia Chebyshev == r)
-                    let dist_x = (tx - pos.x).abs() as u32;
-                    let dist_z = (tz - pos.z).abs() as u32;
-                    if dist_x.max(dist_z) == r {
+                    let dist_x = (tx - pos.x).unsigned_abs();
+                    let dist_z = (tz - pos.z).unsigned_abs();
+                    if dist_x.max(dist_z) == r as u32 {
                         set.insert(TilePos::new(tx, tz));
                     }
                 }
