@@ -1,8 +1,10 @@
 //! The parts of vanilla's `*.biome.json` files that world generation reads.
 
 use std::collections::{BTreeMap, HashMap};
+use std::io;
 use std::path::Path;
-use std::{fs, io};
+
+use crate::vfs as fs;
 
 use serde::Deserialize;
 use serde_json::Value;
