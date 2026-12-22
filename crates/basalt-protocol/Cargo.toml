@@ -1,0 +1,11 @@
+[package]
+name = "basalt-protocol"
+description = "Bedrock Edition packets and batch framing, independent of any transport"
+version.workspace = true
+edition = "2024"
+license = "GPL-3.0-only"
+
+[dependencies]
+bytes.workspace = true
+snap.workspace = true
+thiserror.workspace = true

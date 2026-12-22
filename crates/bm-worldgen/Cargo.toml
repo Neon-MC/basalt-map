@@ -13,7 +13,8 @@ workspace = true
 
 [features]
 default = []
-basalt-2d = []
+basalt-2d = ["dep:basalt-worldgen"]
 
 [dependencies]
 bm-core.workspace = true
+basalt-worldgen = { workspace = true, optional = true }
