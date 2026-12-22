@@ -93,7 +93,7 @@ pub struct AppController {
 /// Versão do cache em disco; o gerador real usa um namespace próprio para não
 /// reaproveitar tiles gerados pelo placeholder.
 #[cfg(feature = "basalt-2d")]
-const GENERATOR_CACHE_VERSION: &str = "basalt-1.26.70-v1";
+const GENERATOR_CACHE_VERSION: &str = "basalt-1.26.70-v2";
 #[cfg(not(feature = "basalt-2d"))]
 const GENERATOR_CACHE_VERSION: &str = "v2";
 

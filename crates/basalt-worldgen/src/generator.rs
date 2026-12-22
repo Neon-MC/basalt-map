@@ -15,10 +15,10 @@ use crate::cache::ChunkCache;
 use crate::cpu::{Wide, widest};
 use crate::noise::{GRID_XZ, GRID_Y};
 use crate::overworld::aquifer::Aquifer;
-use crate::overworld::aquifer::preliminary_surface;
+use crate::overworld::aquifer::{NO_SURFACE, preliminary_surface};
 use crate::overworld::canyon::canyons;
 use crate::overworld::carver::{CANYON_CARVABLE, CARVABLE, CARVERS, CarveBlocks, Carver};
-use crate::overworld::climate::{BiomeSource, Column, ZoomColumn};
+use crate::overworld::climate::{BiomeSource, Column, ZoomColumn, biome_in};
 use crate::overworld::density::{DensityNoises, Grids};
 use crate::overworld::feature::{
     Base, BlockEntity, Context, EntityKind, FeatureScope, FeatureWorld, LiveWorld, Rules,
@@ -1039,6 +1039,17 @@ impl Generator {
     /// The biome the seed gives a block, by name, before any change to the world.
     pub fn biome_at(&self, x: i32, y: i32, z: i32) -> &'static str {
         self.with_terrain(|t| t.biome_name_at(x, y, z))
+    }
+
+    /// Biome and approximate surface height for the 4x4 climate cell `(qx, qz)`.
+    ///
+    /// Samples the climate column once and uses `preliminary_surface`, without building a
+    /// 3D chunk. When `preliminary_surface` reports `NO_SURFACE`, the height is `MIN_Y`.
+    pub fn approx_surface_cell(&self, qx: i32, qz: i32) -> (&'static str, i32) {
+        let column = self.noises.climate.column(&self.shape, qx, qz);
+        let surface = preliminary_surface(&column);
+        let y = if surface == NO_SURFACE { MIN_Y } else { surface };
+        (biome_in(&self.tree, &column, y as f32), y)
     }
 
     /// Runs `f` with the terrain structures are built on.

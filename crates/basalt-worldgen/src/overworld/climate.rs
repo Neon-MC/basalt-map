@@ -183,7 +183,7 @@ impl Climate {
 }
 
 /// The biome of a column at a height.
-pub(super) fn biome_in(tree: &Tree, column: &Column, y: f32) -> &'static str {
+pub(crate) fn biome_in(tree: &Tree, column: &Column, y: f32) -> &'static str {
     biome_after(tree, column, y, &mut Last::default())
 }
 

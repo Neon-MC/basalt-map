@@ -33,8 +33,11 @@ impl Default for Camera {
 }
 
 impl Camera {
-    /// Zoom mínimo permitido (visão bem afastada).
-    pub const MIN_ZOOM: f64 = 0.0625;
+    /// Zoom mínimo permitido (visão afastada).
+    ///
+    /// Mantém a quantidade de tiles visíveis dentro do cache de 128 tiles em
+    /// telas de celular/tablet; abaixo disso o app gerava e descartava tiles sem parar.
+    pub const MIN_ZOOM: f64 = 0.5;
     /// Zoom máximo permitido (visão próxima de blocos individuais).
     pub const MAX_ZOOM: f64 = 16.0;
 
