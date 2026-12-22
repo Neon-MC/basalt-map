@@ -6,6 +6,7 @@ use std::collections::HashSet;
 /// Retorna todos os tiles do anel de `ring` camadas ao redor dos tiles visiveis.
 /// Nao inclui os proprios tiles visiveis.
 pub fn prefetch_ring(visible: &[TilePos], ring: usize) -> Vec<TilePos> {
+
     if ring == 0 || visible.is_empty() {
         return Vec::new();
     }
