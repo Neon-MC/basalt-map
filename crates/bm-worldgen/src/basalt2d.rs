@@ -1,7 +1,7 @@
 //! Adaptador 2D do gerador Bedrock real do Basalt para o contrato [`WorldGenerator`].
 
 use crate::{PlaceholderWorldGenerator, SurfaceSample, WorldGenerator};
-use basalt_worldgen::generator::{Generator, load_biome_ids};
+use basalt_worldgen::generator::{load_biome_ids, Generator};
 use basalt_worldgen::vfs;
 use bm_core::{Dimension, Seed};
 use std::collections::HashMap;
@@ -59,7 +59,9 @@ impl Basalt2dGenerator {
                 biome_ids,
             });
         }
-        guard.as_ref().map(|cached| sample(&cached.generator, &cached.biome_ids))
+        guard
+            .as_ref()
+            .map(|cached| sample(&cached.generator, &cached.biome_ids))
     }
 
     fn sample_overworld(&self, seed: Seed, x: i32, z: i32) -> Option<SurfaceSample> {
@@ -132,7 +134,6 @@ fn biome_color(name: &str) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use basalt_worldgen::generator::load_biome_ids;
 
     #[test]
     fn matches_upstream_reference_on_reference_points() {

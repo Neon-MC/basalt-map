@@ -49,20 +49,21 @@ fn lookup_dir(rel: &str) -> Option<&'static [&'static str]> {
 }
 
 /// Lê um arquivo embutido como bytes.
-pub fn read(path: &Path) -> io::Result<Vec<u8>> {
+pub fn read(path: impl AsRef<Path>) -> io::Result<Vec<u8>> {
+    let path = path.as_ref();
     let rel = relative(path)?;
     lookup_file(&rel).map(<[u8]>::to_vec).ok_or_else(|| missing(path))
 }
 
 /// Lê um arquivo embutido como texto UTF-8.
-pub fn read_to_string(path: &Path) -> io::Result<String> {
+pub fn read_to_string(path: impl AsRef<Path>) -> io::Result<String> {
     let bytes = read(path)?;
     String::from_utf8(bytes).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
 }
 
 /// Indica se o caminho virtual corresponde a um diretório embutido.
-pub fn is_dir(path: &Path) -> bool {
-    relative(path)
+pub fn is_dir(path: impl AsRef<Path>) -> bool {
+    relative(path.as_ref())
         .ok()
         .and_then(|rel| lookup_dir(&rel).map(|_| ()))
         .is_some()
@@ -95,7 +96,8 @@ impl Iterator for ReadDir {
 }
 
 /// Lista os filhos de um diretório virtual, com caminhos completos a partir de [`ROOT`].
-pub fn read_dir(path: &Path) -> io::Result<ReadDir> {
+pub fn read_dir(path: impl AsRef<Path>) -> io::Result<ReadDir> {
+    let path = path.as_ref();
     let rel = relative(path)?;
     let children = lookup_dir(&rel).ok_or_else(|| missing(path))?;
     let entries = children
