@@ -156,7 +156,10 @@ mod tests {
         assert_eq!(loaded_v2, data_v2);
 
         // Caminhos físicos são diferentes
-        assert_ne!(cache_v1.tile_path(Seed(42), Dimension::Overworld, pos), cache_v2.tile_path(Seed(42), Dimension::Overworld, pos));
+        assert_ne!(
+            cache_v1.tile_path(Seed(42), Dimension::Overworld, pos),
+            cache_v2.tile_path(Seed(42), Dimension::Overworld, pos)
+        );
 
         let _ = fs::remove_dir_all(dir);
     }
