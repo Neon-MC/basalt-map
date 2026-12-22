@@ -17,4 +17,4 @@ basalt-2d = ["dep:basalt-worldgen"]
 
 [dependencies]
 bm-core.workspace = true
-basalt-worldgen = { workspace = true, optional = true }
+basalt-worldgen = { path = "../basalt-worldgen", optional = true }

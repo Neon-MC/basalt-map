@@ -1,17 +1,17 @@
 [package]
 name = "basalt-worldgen"
 description = "Vanilla Bedrock world generation, ported from Helix's worldgen"
-version.workspace = true
+version = "1.0.0"
 edition = "2024"
 license = "GPL-3.0-only"
 
 [dependencies]
-basalt-protocol.workspace = true
-bytes.workspace = true
-flate2.workspace = true
+basalt-protocol = { path = "../basalt-protocol" }
+bytes = "1"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 md-5 = "0.10"
-serde.workspace = true
-serde_json.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 # The disc bench's threads building ahead, at the lowest priority as the server runs them.
