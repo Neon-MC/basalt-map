@@ -229,7 +229,11 @@ mod enabled {
 }
 
 #[cfg(feature = "perf-probe")]
-pub use enabled::{FrameProbe, PerfProbe};
+// FrameProbe reexportado apenas quando a feature perf-probe está ligada; em builds
+// sem a feature o alias no-op é usado.
+#[cfg(feature = "perf-probe")]
+pub use enabled::FrameProbe;
+pub use enabled::PerfProbe;
 
 /// Sonda no-op usada quando a feature `perf-probe` está desligada.
 #[cfg(not(feature = "perf-probe"))]
