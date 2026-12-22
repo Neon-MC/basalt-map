@@ -50,7 +50,10 @@ Notas:
 |---|---|---|---|---|
 | Sombra de relevo no tile pela altura do vizinho noroeste | UI & Mapa | PR #24 | Integrado; CI verde | Só aparece com relevo real; depende do gerador Overworld |
 | Auditoria do corte 2D e limite do `basalt-worldgen` | Worldgen | PR #25 | Integrado; CI verde (ADR 0006 e referências) | Porte real depende da extração upstream |
-| Porte real do Overworld atrás de `basalt-2d` | Worldgen | a definir | Autorizado o porte maior: cadeia de ruído/terreno/bioma e dados embutidos, sem caminho de dados em runtime | Validar contra servidor Basalt 1.26.70 real e medir em ARM/Android |
+| Cache de tiles isolado por versão do gerador (v2) | UI & Mapa | PR #27 | Integrado; CI verde | Nenhuma |
+| Motor Basalt upstream vendorizado e dados 1.26.70 atrás de `basalt-2d` | Worldgen | PR #28 | Integrado; CI verde (`Basalt 2D Feature Check`) | Adaptador real e embutimento dos dados no binário |
+| Check de CI para a feature `basalt-2d` e fmt restrito ao workspace | Android, CI & QA | PRs #29 e #30 | Integrados; CI verde e check `Basalt 2D Feature Check` obrigatório na `main` | Nenhuma |
+| Adaptador `WorldGenerator` real do Overworld e dados embutidos | Worldgen | a definir | Em andamento (slice 2) | Validar contra servidor Basalt 1.26.70 real e medir em ARM/Android |
 
 Notas:
 - O `ChunkLoader` tem apenas um classificador aproximado por ruído próprio; não é usado como fonte de fidelidade Bedrock.
