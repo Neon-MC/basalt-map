@@ -22,6 +22,7 @@ required-features = ["desktop"]
 default = []
 desktop = ["slint/backend-winit", "slint/renderer-femtovg", "slint/std", "slint/compat-1-2"]
 android = ["slint/backend-android-activity-06", "slint/renderer-femtovg", "slint/std", "slint/compat-1-2"]
+basalt-2d = ["bm-worldgen/basalt-2d"]
 
 [lints]
 workspace = true
