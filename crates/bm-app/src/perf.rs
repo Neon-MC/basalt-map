@@ -234,8 +234,8 @@ mod enabled {
 pub use enabled::FrameProbe;
 pub use enabled::PerfProbe;
 
-/// Sonda no-op usada quando a feature `perf-probe` está desligada.
 #[cfg(not(feature = "perf-probe"))]
+/// Sonda no-op usada quando a feature `perf-probe` está desligada.
 pub struct PerfProbe;
 
 #[cfg(not(feature = "perf-probe"))]
