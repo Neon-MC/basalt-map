@@ -97,7 +97,7 @@ impl AppController {
         let settings_store = FileSettingsStore::new(data_dir.join("settings.json"));
         let settings = settings_store.load().unwrap_or_default();
         let seed = settings.seed.unwrap_or(Seed(0));
-        let disk_cache = FileTileDiskCache::new(data_dir.join("tile_cache"));
+        let disk_cache = FileTileDiskCache::new(data_dir.join("tile_cache"), "v2");
         let next_waypoint_id = settings
             .waypoints
             .iter()
