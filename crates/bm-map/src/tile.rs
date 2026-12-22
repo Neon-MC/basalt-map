@@ -191,7 +191,7 @@ mod tests {
         ) -> SurfaceSample {
             SurfaceSample {
                 biome_id: 0,
-                height: if (x, z) == (8, 8) {
+                height: if (x, z) == (4, 4) {
                     self.northwest_height
                 } else {
                     64
