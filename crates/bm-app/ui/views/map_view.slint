@@ -1,13 +1,45 @@
 import { Theme } from "../theme.slint";
 import { ActionButton, AppCard } from "../components/primitives.slint";
 
+export struct MapTile {
+    tx: int,
+    tz: int,
+    img: image,
+}
+
+export struct PlayerMarker {
+    tx: int,
+    tz: int,
+    ox: float,
+    oz: float,
+    color: color,
+}
+
+export struct WaypointMarker {
+    tx: int,
+    tz: int,
+    ox: float,
+    oz: float,
+    color: color,
+}
+
 export component MapView inherits Rectangle {
-    in property <image> map-image;
-    in property <image> overlay-image;
+    in property <[MapTile]> tiles: [];
+    in property <[PlayerMarker]> player-markers: [];
+    in property <[WaypointMarker]> waypoint-markers: [];
+    // Câmera em coordenadas de tile + fração local [0, 256) para manter
+    // precisão em coordenadas de mundo distantes (o Slint usa float de 32 bits).
+    in property <int> camera-tx: 0;
+    in property <float> camera-frac-x: 0.0;
+    in property <int> camera-tz: 0;
+    in property <float> camera-frac-z: 0.0;
+    in property <float> zoom-ppb: 1.0;
+    in property <bool> show-terrain: true;
     in property <string> coords-text: "X: 0  Z: 0";
     in property <string> zoom-text: "1.00x";
     in property <int> active-dimension: 0;
     in property <string> status-text: "Offline (seed local)";
+    in property <string> perf-text: "";
 
     property <length> last-drag-x: 0px;
     property <length> last-drag-y: 0px;
@@ -22,26 +54,105 @@ export component MapView inherits Rectangle {
     callback pinch-end();
     callback viewport-resized(float, float);
 
-    background: #0b0d10;
+    background: #101318;
     clip: true;
 
-    // Mantém a viewport e o overlay no mesmo tamanho lógico da área do mapa.
+    // Mantém a viewport e os marcadores no mesmo tamanho lógico da área do mapa.
     changed width => { root.viewport-resized(root.width / 1px, root.height / 1px); }
     changed height => { root.viewport-resized(root.width / 1px, root.height / 1px); }
 
-    Image {
+    // Tiles: uma imagem Slint por tile, posicionada e escalada pela câmera.
+    // As bordas são arredondadas em pixels de tela a partir da mesma coordenada
+    // de mundo, então tiles vizinhos compartilham exatamente a mesma borda
+    // (sem frestas) em qualquer zoom.
+    Rectangle {
+        x: 0;
+        y: 0;
         width: 100%;
         height: 100%;
-        source: root.map-image;
-        image-fit: fill;
-        image-rendering: pixelated;
+        visible: root.show-terrain;
+
+        for tile in root.tiles : Image {
+            property <float> world-left: (tile.tx - root.camera-tx) * 256.0 - root.camera-frac-x;
+            property <float> world-top: (tile.tz - root.camera-tz) * 256.0 - root.camera-frac-z;
+            property <float> world-right: (tile.tx + 1 - root.camera-tx) * 256.0 - root.camera-frac-x;
+            property <float> world-bottom: (tile.tz + 1 - root.camera-tz) * 256.0 - root.camera-frac-z;
+            property <float> vw: root.width / 1px;
+            property <float> vh: root.height / 1px;
+            property <float> sx: Math.round(self.world-left * root.zoom-ppb + self.vw * 0.5);
+            property <float> sy: Math.round(self.world-top * root.zoom-ppb + self.vh * 0.5);
+            property <float> ex: Math.round(self.world-right * root.zoom-ppb + self.vw * 0.5);
+            property <float> ey: Math.round(self.world-bottom * root.zoom-ppb + self.vh * 0.5);
+
+            x: self.sx * 1px;
+            y: self.sy * 1px;
+            width: (self.ex - self.sx) * 1px;
+            height: (self.ey - self.sy) * 1px;
+            source: tile.img;
+            image-fit: fill;
+            image-rendering: pixelated;
+            visible: self.ex > 0 && self.sx < self.vw && self.ey > 0 && self.sy < self.vh;
+        }
     }
 
-    Image {
-        width: 100%;
-        height: 100%;
-        source: root.overlay-image;
-        image-fit: fill;
+    // Overlay de marcadores como elementos Slint: a câmera reposiciona os
+    // mesmos itens, sem compor uma imagem RGBA por evento.
+    for marker in root.waypoint-markers : Rectangle {
+        property <float> vw: root.width / 1px;
+        property <float> vh: root.height / 1px;
+        property <float> cx: ((marker.tx - root.camera-tx) * 256.0 + marker.ox - root.camera-frac-x) * root.zoom-ppb + self.vw * 0.5;
+        property <float> cy: ((marker.tz - root.camera-tz) * 256.0 + marker.oz - root.camera-frac-z) * root.zoom-ppb + self.vh * 0.5;
+
+        width: 10px;
+        height: 10px;
+        x: Math.round(self.cx) * 1px - 5px;
+        y: Math.round(self.cy) * 1px - 5px;
+        border-radius: 2px;
+        background: marker.color;
+        border-width: 2px;
+        border-color: #101216;
+        visible: self.cx > -10.0 && self.cx < self.vw + 10.0 && self.cy > -10.0 && self.cy < self.vh + 10.0;
+    }
+
+    for marker in root.player-markers : Rectangle {
+        property <float> vw: root.width / 1px;
+        property <float> vh: root.height / 1px;
+        property <float> cx: ((marker.tx - root.camera-tx) * 256.0 + marker.ox - root.camera-frac-x) * root.zoom-ppb + self.vw * 0.5;
+        property <float> cy: ((marker.tz - root.camera-tz) * 256.0 + marker.oz - root.camera-frac-z) * root.zoom-ppb + self.vh * 0.5;
+
+        width: 10px;
+        height: 10px;
+        x: Math.round(self.cx) * 1px - 5px;
+        y: Math.round(self.cy) * 1px - 5px;
+        border-radius: 5px;
+        background: marker.color;
+        border-width: 2px;
+        border-color: #101216;
+        visible: self.cx > -10.0 && self.cx < self.vw + 10.0 && self.cy > -10.0 && self.cy < self.vh + 10.0;
+    }
+
+    // HUD de diagnóstico da sonda `perf-probe`; fica vazia e invisível no build normal.
+    if root.perf-text != "": Rectangle {
+        x: 8px;
+        y: 58px;
+        width: root.width - 16px;
+        height: 88px;
+        border-radius: 6px;
+        background: #0b0d10E6;
+        border-width: 1px;
+        border-color: #ffffff33;
+
+        VerticalLayout {
+            padding: 8px;
+            spacing: 1px;
+
+            Text {
+                text: root.perf-text;
+                color: #f5f7fa;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+        }
     }
 
     // Área de arraste (1 dedo / mouse) abaixo dos controles do HUD.
