@@ -273,8 +273,8 @@ impl AppController {
         let mut missing_visible = 0usize;
         for pos in &visible {
             let key = TileKey::new(self.seed, self.dimension, *pos);
-            if self.tiles.contains(key) {
-                self.tiles.touch(key);
+            if self.tiles.contains(&key) {
+                self.tiles.touch(&key);
             } else {
                 missing_visible += 1;
                 self.queue.enqueue(key);
@@ -283,7 +283,7 @@ impl AppController {
 
         // 2) Anel de prefetch só se não houver visíveis faltando
         if missing_visible == 0 {
-            let ring = prefetch_ring(&visible, PREFETCH_RING_TILES);
+            let ring = bm_map::prefetch_ring(&visible, PREFETCH_RING_TILES);
             for pos in ring {
                 let key = TileKey::new(self.seed, self.dimension, pos);
                 if !self.tiles.contains(&key) {
