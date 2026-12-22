@@ -5,6 +5,7 @@
 
 #![allow(missing_docs)]
 
+mod perf;
 mod sync_worker;
 mod worker;
 
@@ -24,6 +25,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
+use perf::PerfProbe;
 use sync_worker::{SyncUpdate, SyncWorker};
 use worker::{TileJob, TileWorker};
 
@@ -88,6 +90,7 @@ pub struct AppController {
     status_ui_cache: Option<String>,
     dimension_ui_cache: Option<Dimension>,
     seed_ui_cache: Option<Seed>,
+    perf: PerfProbe,
 }
 
 /// Versão do cache em disco; o gerador real usa um namespace próprio para não
@@ -140,6 +143,7 @@ impl AppController {
             status_ui_cache: None,
             dimension_ui_cache: None,
             seed_ui_cache: None,
+            perf: PerfProbe::new(),
         }
     }
 
@@ -163,7 +167,15 @@ impl AppController {
         }
     }
 
+    fn tick_perf(&mut self, window: &MainWindow) {
+        if let Some(report) = self.perf.tick(self.cache.len()) {
+            eprintln!("PERF {}", report.replace('\n', " | "));
+            window.set_perf_text(report.into());
+        }
+    }
+
     fn poll_worker(&mut self, window: &MainWindow) {
+        self.tick_perf(window);
         let updates = self.sync_worker.drain_updates();
         let mut sync_changed = false;
         for update in updates {
@@ -226,6 +238,8 @@ impl AppController {
     }
 
     fn render_viewport(&mut self) -> Image {
+        #[cfg(feature = "perf-probe")]
+        let compose_started = std::time::Instant::now();
         let frame = compose_viewport(
             &self.camera,
             self.seed,
@@ -234,6 +248,11 @@ impl AppController {
             self.viewport_w,
             self.viewport_h,
             self.show_terrain,
+        );
+        #[cfg(feature = "perf-probe")]
+        self.perf.record_compose_viewport(
+            compose_started.elapsed(),
+            frame.missing_tiles.len(),
         );
 
         for pos in frame.missing_tiles {
@@ -277,6 +296,8 @@ impl AppController {
         if self.overlay_inputs.as_ref() == Some(&inputs) {
             return;
         }
+        #[cfg(feature = "perf-probe")]
+        let overlay_started = std::time::Instant::now();
         let frame = compose_overlay(
             &inputs.camera,
             inputs.dimension,
@@ -285,6 +306,8 @@ impl AppController {
             inputs.width,
             inputs.height,
         );
+        #[cfg(feature = "perf-probe")]
+        self.perf.record_compose_overlay(overlay_started.elapsed());
         let pixel_buffer = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
             &frame.pixels,
             frame.width,
@@ -301,6 +324,8 @@ impl AppController {
     }
 
     fn sync_ui(&mut self, window: &MainWindow) {
+        #[cfg(feature = "perf-probe")]
+        let sync_started = std::time::Instant::now();
         window.set_map_image(self.render_viewport());
         self.refresh_overlay(window);
         window.set_coords_text(
@@ -364,6 +389,8 @@ impl AppController {
             window.set_players(ModelRc::new(VecModel::from(players)));
             self.players_ui_cache.clone_from(&self.sync.players);
         }
+        #[cfg(feature = "perf-probe")]
+        self.perf.record_sync_ui(sync_started.elapsed());
     }
 }
 
@@ -437,6 +464,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
         let handle = window.as_weak();
         window.on_pan_by(move |dx, dy| {
             let mut state = ctrl.borrow_mut();
+            state.perf.record_pan_event();
             state.camera.pan_by_pixels(f64::from(dx), f64::from(dy));
             if let Some(win) = handle.upgrade() {
                 state.sync_ui(&win);
@@ -449,6 +477,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
         let handle = window.as_weak();
         window.on_zoom_by(move |factor| {
             let mut state = ctrl.borrow_mut();
+            state.perf.record_zoom_event();
             let next = state.camera.pixels_per_block * f64::from(factor);
             state.camera.set_zoom(next);
             if let Some(win) = handle.upgrade() {
@@ -657,6 +686,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
             let Some(anchor) = state.pinch_anchor else {
                 return;
             };
+            state.perf.record_pinch_event();
             state.camera.apply_pinch(
                 &anchor,
                 f64::from(scale),

@@ -8,6 +8,7 @@ export component MapView inherits Rectangle {
     in property <string> zoom-text: "1.00x";
     in property <int> active-dimension: 0;
     in property <string> status-text: "Offline (seed local)";
+    in property <string> perf-text: "";
 
     property <length> last-drag-x: 0px;
     property <length> last-drag-y: 0px;
@@ -42,6 +43,30 @@ export component MapView inherits Rectangle {
         height: 100%;
         source: root.overlay-image;
         image-fit: fill;
+    }
+
+    // HUD de diagnóstico da sonda `perf-probe`; fica vazia e invisível no build normal.
+    if root.perf-text != "": Rectangle {
+        x: 8px;
+        y: 58px;
+        width: root.width - 16px;
+        height: 66px;
+        border-radius: 6px;
+        background: #0b0d10E6;
+        border-width: 1px;
+        border-color: #ffffff33;
+
+        VerticalLayout {
+            padding: 8px;
+            spacing: 1px;
+
+            Text {
+                text: root.perf-text;
+                color: #f5f7fa;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+        }
     }
 
     // Área de arraste (1 dedo / mouse) abaixo dos controles do HUD.

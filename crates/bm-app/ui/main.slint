@@ -19,6 +19,7 @@ export component MainWindow inherits Window {
     in property <string> zoom-text: "1.00x";
     in property <int> active-dimension: 0;
     in property <string> status-text: "Offline (seed local)";
+    in property <string> perf-text: "";
     in property <[WaypointItem]> waypoints: [];
     in property <[PlayerItem]> players: [];
     in-out property <string> endpoint-input: "";
@@ -56,6 +57,7 @@ export component MainWindow inherits Window {
                 zoom-text: root.zoom-text;
                 active-dimension: root.active-dimension;
                 status-text: root.status-text;
+                perf-text: root.perf-text;
                 select-dimension(idx) => { root.select-dimension(idx); }
                 pan-by(dx, dy) => { root.pan-by(dx, dy); }
                 zoom-by(factor) => { root.zoom-by(factor); }

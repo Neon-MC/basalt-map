@@ -89,6 +89,62 @@ jobs:
       - name: Check bm-app (desktop, basalt-2d)
         run: cargo check -p bm-app --features desktop,basalt-2d
 
+  map-perf-probe:
+    name: Map Perf Probe (desktop release)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Slint, X11 and GL dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev \
+            libwayland-dev libx11-dev libgl1-mesa-dev libgl1-mesa-dri libegl1 \
+            pkg-config xvfb xdotool
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release probe
+        run: cargo build --release -p bm-app --features desktop,perf-probe
+
+      - name: Run drag probe under Xvfb
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 90s xvfb-run -a -s "-screen 0 1280x1024x24" bash -c '
+            set -euo pipefail
+            export LIBGL_ALWAYS_SOFTWARE=1
+            ./target/release/basalt-map > /tmp/app.log 2>&1 &
+            app=$!
+            sleep 6
+            wid=$(xdotool search --name "Basalt Map" | head -n1)
+            xdotool getwindowgeometry --shell "$wid"
+            eval "$(xdotool getwindowgeometry --shell "$wid")"
+            cx=$((X + WIDTH / 2))
+            cy=$((Y + HEIGHT / 3))
+            xdotool mousemove "$cx" "$cy"
+            xdotool mousedown 1
+            for i in $(seq 1 240); do
+              xdotool mousemove_relative --sync -- 2 0
+              sleep 0.012
+            done
+            xdotool mouseup 1
+            sleep 2
+            kill "$app" 2>/dev/null || true
+            wait "$app" 2>/dev/null || true
+          ' || true
+          echo "--- PERF LINES ---"
+          grep "PERF" /tmp/app.log || { echo "Nenhuma linha PERF"; tail -100 /tmp/app.log; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-perf-probe-log
+          path: /tmp/app.log
+
   addon-check:
     name: Addon TypeScript Check
     runs-on: ubuntu-latest
