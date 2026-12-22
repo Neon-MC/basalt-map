@@ -21,8 +21,8 @@ use bm_storage::{
 use bm_sync::{ConnectionState, SyncState};
 use perf::PerfProbe;
 use slint::{
-    Color, ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, Timer,
-    TimerMode, VecModel,
+    Color, ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, Timer, TimerMode,
+    VecModel,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -259,7 +259,11 @@ impl AppController {
     /// apenas os ausentes. Alterar a câmera não modifica o modelo de tiles.
     fn update_visible_tiles(&mut self) {
         let visible = if self.show_terrain {
-            visible_tiles(&self.camera, f64::from(self.viewport_w), f64::from(self.viewport_h))
+            visible_tiles(
+                &self.camera,
+                f64::from(self.viewport_w),
+                f64::from(self.viewport_h),
+            )
         } else {
             Vec::new()
         };
