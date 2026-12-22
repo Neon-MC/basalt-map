@@ -1,10 +1,10 @@
-//! Funções auxiliares para anel de prefetch ao redor dos tiles visíveis.
+//! Funcoes auxiliares para anel de prefetch ao redor dos tiles visiveis.
 
 use bm_core::TilePos;
 use std::collections::HashSet;
 
-/// Retorna todos os tiles do anel de `ring` camadas ao redor dos tiles visíveis.
-/// Não inclui os próprios tiles visíveis.
+/// Retorna todos os tiles do anel de `ring` camadas ao redor dos tiles visiveis.
+/// Nao inclui os proprios tiles visiveis.
 pub fn prefetch_ring(visible: &[TilePos], ring: usize) -> Vec<TilePos> {
     if ring == 0 || visible.is_empty() {
         return Vec::new();
@@ -17,7 +17,7 @@ pub fn prefetch_ring(visible: &[TilePos], ring: usize) -> Vec<TilePos> {
                     if tx == pos.x && tz == pos.z {
                         continue;
                     }
-                    // Inclui apenas a "borda" do anel atual (distância Chebyshev == r)
+                    // Inclui apenas a "borda" do anel atual (distancia Chebyshev == r)
                     let dist_x = (tx - pos.x).abs() as usize;
                     let dist_z = (tz - pos.z).abs() as usize;
                     if dist_x.max(dist_z) == r {
@@ -27,7 +27,7 @@ pub fn prefetch_ring(visible: &[TilePos], ring: usize) -> Vec<TilePos> {
             }
         }
     }
-    // Remove tiles que já estão na lista de visíveis
+    // Remove tiles que ja estao na lista de visiveis
     for v in visible {
         set.remove(v);
     }
@@ -73,8 +73,8 @@ mod tests {
     fn ring_handles_multiple_visible_tiles() {
         let visible = vec![TilePos::new(0, 0), TilePos::new(0, 1)];
         let ring = prefetch_ring(&visible, 1);
-        // União dos anéis menos os visíveis
-        assert!(ring.len() <= 14); // 8 + 8 - 2 overivos
+        // Uniao dos aneis menos os visiveis
+        assert!(ring.len() <= 14); // 8 + 8 - 2 sobreposicao
     }
 
     #[test]
