@@ -183,7 +183,7 @@ fn run(
             }
 
             // Espera o backoff sem descartar mensagens novas nem ignorar o shutdown.
-            let mut sleep = Box::pin(tokio::time::sleep(Duration::from_millis(backoff)));
+            let mut sleep = std::pin::pin!(tokio::time::sleep(Duration::from_millis(backoff)));
             loop {
                 let next_outgoing = Box::pin(outgoing.recv());
                 match select(sleep.as_mut(), next_outgoing).await {
