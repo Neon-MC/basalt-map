@@ -255,8 +255,9 @@ impl AppController {
         }
     }
 
-    /// Percorre os tiles visíveis: promove os já carregados na LRU e enfileira
-    /// apenas os ausentes. Alterar a câmera não modifica o modelo de tiles.
+    /// Percorre os tiles visíveis + anel de prefetch: promove os já carregados na
+    /// LRU e enfileira apenas os ausentes. Visíveis têm prioridade; anel só
+    /// entra na fila quando não falta nenhum visível.
     fn update_visible_tiles(&mut self) {
         let visible = if self.show_terrain {
             visible_tiles(
@@ -267,17 +268,31 @@ impl AppController {
         } else {
             Vec::new()
         };
-        let mut missing = 0usize;
-        for pos in visible {
-            let key = TileKey::new(self.seed, self.dimension, pos);
+
+        // 1) Promove visíveis e enfileira ausentes (prioridade)
+        let mut missing_visible = 0usize;
+        for pos in &visible {
+            let key = TileKey::new(self.seed, self.dimension, *pos);
             if self.tiles.contains(&key) {
                 self.tiles.touch(&key);
             } else {
-                missing += 1;
+                missing_visible += 1;
                 self.queue.enqueue(key);
             }
         }
-        self.perf.record_visible_check(missing);
+
+        // 2) Anel de prefetch só se não houver visíveis faltando
+        if missing_visible == 0 {
+            let ring = bm_map::prefetch_ring(&visible, PREFETCH_RING_TILES);
+            for pos in ring {
+                let key = TileKey::new(self.seed, self.dimension, pos);
+                if !self.tiles.contains(&key) {
+                    self.queue.enqueue(key);
+                }
+            }
+        }
+
+        self.perf.record_visible_check(missing_visible);
         self.dispatch_pending();
     }
 
