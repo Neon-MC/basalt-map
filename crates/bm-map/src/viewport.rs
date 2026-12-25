@@ -3,7 +3,7 @@
 use crate::cache::TileCache;
 use crate::camera::Camera;
 use crate::tile::{tile_span_blocks, TileBuffer, TileKey, MAX_TILE_LEVEL, TILE_SIDE};
-use bm_core::{Dimension, Seed, TilePos};
+use bm_core::{Dimension, Seed, TilePos, TILE_BLOCKS};
 use std::collections::HashMap;
 
 /// Cor de fundo para áreas cujo tile ainda está sendo gerado em background.
