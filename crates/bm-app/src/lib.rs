@@ -316,13 +316,14 @@ impl AppController {
     }
 
     /// Troca o nível de escala ativo: tiles do nível novo já em cache viram
-    /// ativos, tiles do nível anterior viram fallback (desenhados por baixo até
-    /// o novo nível cobrir a tela) e níveis mais antigos são descartados.
+    /// ativos; tiles de qualquer outro nível em cache viram reserva, desenhados
+    /// do mais grosso (fundo) para o mais fino (topo) por baixo do nível ativo
+    /// até o novo nível cobrir todos os visíveis. Isso evita tela preta quando
+    /// o zoom atravessa vários níveis de uma vez (ex.: 0 -> 1 -> 2 -> 3).
     fn switch_tile_level(&mut self, new_level: u8) {
         if new_level == self.tile_level {
             return;
         }
-        let old_level = self.tile_level;
         self.tile_level = new_level;
         self.queue.clear_pending();
 
@@ -331,25 +332,35 @@ impl AppController {
         self.map_tiles.clear();
         self.fallback_model_keys.clear();
         self.fallback_tiles.clear();
+
+        let mut fallback_keys: Vec<TileKey> = keys
+            .iter()
+            .copied()
+            .filter(|key| key.level != new_level)
+            .collect();
+        // Nível maior é mais grosso: fica embaixo; o mais fino por cima.
+        fallback_keys.sort_by(|a, b| b.level.cmp(&a.level));
+
         for key in keys {
             let Some(image) = self.tiles.peek(&key).cloned() else {
                 continue;
             };
-            let item = map_tile_item(&key, image);
             if key.level == new_level {
                 self.tile_model_keys.push(key);
-                self.map_tiles.push(item);
-            } else if key.level == old_level {
-                self.fallback_model_keys.push(key);
-                self.fallback_tiles.push(item);
-            } else {
-                self.tiles.invalidate(&key);
+                self.map_tiles.push(map_tile_item(&key, image));
             }
+        }
+        for key in fallback_keys {
+            let Some(image) = self.tiles.peek(&key).cloned() else {
+                continue;
+            };
+            self.fallback_model_keys.push(key);
+            self.fallback_tiles.push(map_tile_item(&key, image));
         }
         self.update_cache_capacity();
     }
 
-    /// Descarta o fallback do nível anterior quando o nível ativo já cobre
+    /// Descarta a reserva dos níveis anteriores quando o nível ativo já cobre
     /// todos os tiles visíveis, liberando a capacidade extra do cache.
     fn drop_fallback_tiles(&mut self) {
         if self.fallback_model_keys.is_empty() {

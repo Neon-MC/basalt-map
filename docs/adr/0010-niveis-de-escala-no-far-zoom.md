@@ -17,10 +17,13 @@ sem aumentar o número de tiles visíveis nem o custo de composição.
 1. `TileKey` ganha `level: u8` (`0` = 256 blocos/tile, `1` = 512, `2` = 1024,
    `3` = 2048; `MAX_TILE_LEVEL = 3`). Os tiles continuam `256×256` RGBA; a
    coordenada `pos` passa a ser a grade do nível (`div_euclid`).
-2. `compose_tile` no nível `N` cobre `256 << N` blocos:
-   - níveis `1` e `2` continuam amostrando células de `4×4` blocos
-     (`129×129` e `257×257` amostras), pintando `2×2` ou `1` pixel por célula;
-   - nível `3` amostra uma célula a cada `2` células (`8` blocos/pixel);
+2. `compose_tile` no nível `N` cobre `256 << N` blocos e mantém o mesmo custo
+   do nível `0` (revisão 3.1, ver abaixo):
+   - todos os níveis amostram uma grade fixa de `65×65` células de `4×4`
+     blocos, com passo de `2^N` células entre amostras (`4 · 2^N` blocos por
+     amostra);
+   - cada amostra pinta um bloco de `4×4` pixels, então cada pixel cobre
+     `2^N` blocos (1, 2, 4 ou 8);
    - deltas de bloco são projetados no pixel do nível (`bloco / 2^N`).
 3. A câmera escolhe o nível por `tile_level_for_zoom` com histerese:
    engrossa quando o tile cai abaixo de `128 px` de tela e refina quando passa
@@ -29,21 +32,25 @@ sem aumentar o número de tiles visíveis nem o custo de composição.
    refinar, o novo tile tem pelo menos `144 px`), que é o pior caso já usado
    por `recommended_cache_capacity`; o zoom mínimo desce para
    `0.0625 px/bloco` (`2048 × 0.0625 = 128 px`) sem estourar o cache.
-4. Enquanto os tiles do novo nível são gerados, os tiles do nível anterior
-   continuam na tela (escalados por `factor = 1 << level`), desenhados por baixo
-   do nível ativo (`fallback-tiles`). Quando não falta nenhum tile visível do
-   nível ativo, o fallback é descartado. Resultados em voo de um nível que saiu
-   da tela são ignorados.
+4. Enquanto os tiles do novo nível são gerados, os tiles de outros níveis que
+   estiverem em cache continuam na tela (escalados por `factor = 1 << level`)
+   como reserva (`fallback-tiles`), desenhados do mais grosso (fundo) para o
+   mais fino (topo) por baixo do nível ativo. Se o zoom atravessar 0→1→2→3 de
+   uma vez, o nível 0 (ou o mais fino disponível) fica na tela até o nível 3
+   chegar. Quando não falta nenhum tile visível do nível ativo, a reserva é
+   descartada. Resultados em voo de um nível que saiu da tela são ignorados.
 5. O anel de prefetch (1 tile) e a prioridade "visíveis primeiro" continuam
    valendo para o nível ativo. Deltas recebidos invalidam o tile em todos os
    níveis que cobrem o tile base afetado.
 6. `FileTileDiskCache` mantém o layout antigo para o nível `0`
    (`.../seed_{seed}/{dimensão}/{tx}_{tz}.rgba`) e grava níveis mais grossos em
-   subpastas `lN` (`.../l{level}/{tx}_{tz}.rgba`), sem exigir limpeza do cache
-   já existente no aparelho.
+   `coarse-v2/lN` (`.../coarse-v2/l{level}/{tx}_{tz}.rgba`), sem exigir
+   limpeza do cache já existente no aparelho. O `v2` isola os tiles grossos da
+   amostragem antiga (129²/257²) usada no primeiro APK de teste.
 7. Memória: cada tile continua com `256 KiB` de pixels RGBA. Durante a troca de
-   nível o cache dobra de capacidade (nível ativo + fallback do anterior) e
-   volta ao tamanho base assim que o fallback é descartado:
+   nível o cache dobra de capacidade (nível ativo + reserva dos níveis
+   anteriores, que somada não passa do cache anterior) e volta ao tamanho base
+   assim que a reserva é descartada:
    - 412×820: 70 tiles = 17,5 MiB (até ~35 MiB com cópia de textura); em troca,
      140 tiles = 35 MiB (até ~70 MiB).
    - 1024×1366: 168 tiles = 42 MiB (até ~84 MiB); em troca, 336 tiles = 84 MiB
@@ -51,11 +58,26 @@ sem aumentar o número de tiles visíveis nem o custo de composição.
    A HUD `perf-probe` passa a mostrar `nível N` junto de `tiles usado/capacidade`
    e MiB.
 
+## Revisão 3.1 (após teste em aparelho do primeiro APK)
+O primeiro APK do PASSO 3 (commit `9c35d75`) amostrava `129²`/`257²` células
+nos níveis 1–3: até 16× mais trabalho por tile que o nível 0. No aparelho isso
+apareceu como `sem_cache` alto durante o pan no nível 3 e áreas pretas até os
+tiles chegarem; numa pinça que atravessava vários níveis, a reserva vazia
+também deixava a tela preta. A revisão 3.1:
+- troca a amostragem para a grade fixa de `65×65` em todos os níveis (custo de
+  geração igual ao do nível 0; níveis afastados ficam com blocos de `4×4`
+  pixels, mais "blocados");
+- mantém como reserva todos os níveis em cache, não só o imediatamente
+  anterior;
+- move os níveis grossos para `coarse-v2/lN` para ignorar tiles gerados com a
+  amostragem antiga.
+
 ## Consequências
 - É possível afastar o zoom até `0.0625 px/bloco` mantendo dezenas de tiles
-  visíveis em vez de centenas.
-- Tiles de nível 1–3 têm custo de amostragem maior que o nível 0 (mais células
-  por tile), pago na worker thread e cacheado em disco; o nível 0 permanece
-  inalterado.
+  visíveis em vez de centenas, com custo de geração por tile igual ao do nível
+  0 em qualquer nível.
+- Nos níveis 1–3 cada amostra cobre `4 · 2^N` blocos pintados em `4×4` pixels,
+  então o mapa afastado é mais "blocado" que o nível 0; construções pequenas só
+  ficam nítidas ao aproximar o zoom.
 - Deltas em níveis grossos aparecem no pixel correspondente (`2^N` blocos por
-  pixel), então construções pequenas só ficam nítidas ao aproximar o zoom.
+  pixel).

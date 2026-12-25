@@ -9,12 +9,20 @@ use std::path::{Path, PathBuf};
 /// Tamanho esperado em bytes de um tile RGBA `256×256`.
 pub const RAW_TILE_BYTES: usize = 256 * 256 * 4;
 
+/// Revisão do algoritmo de amostragem dos níveis mais grossos (`level > 0`).
+///
+/// Entra no caminho em disco dos níveis grossos para que tiles gerados por uma
+/// amostragem antiga não sejam misturados com a atual, sem invalidar o cache
+/// do nível `0`.
+pub const COARSE_TILE_FORMAT: &str = "coarse-v2";
+
 /// Cache em disco de tiles RGBA organizados por
-/// `versão_gerador/seed/dimensão/[lN/]tx_tz.rgba`.
+/// `versão_gerador/seed/dimensão/[coarse-v2/lN/]tx_tz.rgba`.
 ///
 /// O nível `0` mantém o layout antigo (`tx_tz.rgba` direto na dimensão), então
-/// arquivos já gravados continuam válidos. Níveis mais grossos usam uma
-/// subpasta `lN` (`l1`, `l2`, ...) para não colidir com o nível base.
+/// arquivos já gravados continuam válidos. Níveis mais grossos usam
+/// `coarse-v2/lN` (`l1`, `l2`, ...) para não colidir com o nível base nem com
+/// tiles de amostragem antiga.
 #[derive(Clone, Debug)]
 pub struct FileTileDiskCache {
     root: PathBuf,
@@ -38,7 +46,7 @@ impl FileTileDiskCache {
     /// Caminho exato onde o tile do nível de escala informado é salvo.
     ///
     /// O nível `0` fica em `dimensão/tx_tz.rgba` (layout antigo); níveis
-    /// maiores ficam em `dimensão/lN/tx_tz.rgba`.
+    /// maiores ficam em `dimensão/coarse-v2/lN/tx_tz.rgba`.
     pub fn tile_path_at_level(
         &self,
         seed: Seed,
@@ -59,7 +67,7 @@ impl FileTileDiskCache {
         let dir = if level == 0 {
             dir
         } else {
-            dir.join(format!("l{level}"))
+            dir.join(COARSE_TILE_FORMAT).join(format!("l{level}"))
         };
         dir.join(format!("{}_{}.rgba", pos.x, pos.z))
     }
@@ -236,7 +244,13 @@ mod tests {
 
         let level2 = cache.tile_path_at_level(Seed(42), Dimension::Overworld, pos, 2);
         assert_ne!(level0, level2);
-        assert_eq!(level2.parent().unwrap().file_name().unwrap(), "l2");
+        let level2_dir = level2.parent().unwrap();
+        assert_eq!(level2_dir.file_name().unwrap(), "l2");
+        assert_eq!(
+            level2_dir.parent().unwrap().file_name().unwrap(),
+            COARSE_TILE_FORMAT
+        );
+        assert!(!level2.starts_with(level0.parent().unwrap().join("l2")));
 
         let data = vec![0xCDu8; RAW_TILE_BYTES];
         cache

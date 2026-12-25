@@ -174,86 +174,50 @@ const CELL_BLOCKS: usize = 4;
 
 /// Compõe um tile combinando a camada base da seed com os deltas pertencentes ao tile.
 ///
-/// No nível `0` a base é amostrada numa grade de células 4×4 (com uma célula
-/// extra a noroeste para o sombreamento) e cada célula pinta um bloco de 4×4
-/// pixels. No nível `1` a mesma célula pinta 2×2 pixels e no nível `2` pinta um
-/// pixel; acima disso cada pixel amostra uma célula espaçada por `2^(level-2)`
-/// células. Os deltas continuam sendo aplicados na resolução de 1 bloco,
-/// projetados para o pixel correspondente no nível do tile.
+/// Em todos os níveis a base é amostrada numa grade fixa de `65×65` células
+/// (uma a mais a noroeste para o sombreamento), com passo de `2^level` células
+/// de 4 blocos entre amostras. Cada amostra pinta um bloco de `4×4` pixels,
+/// então cada pixel cobre `2^level` blocos e o custo de geração é o mesmo do
+/// nível `0` em qualquer nível. Os deltas continuam sendo aplicados na
+/// resolução de 1 bloco, projetados para o pixel correspondente no nível.
 pub fn compose_tile(
     generator: &dyn WorldGenerator,
     key: TileKey,
     deltas: &[BlockDelta],
 ) -> TileBuffer {
     let level = usize::from(key.level.min(MAX_TILE_LEVEL));
-    let pixel_blocks = 1usize << level;
+    // Passo entre amostras em células de 4 blocos: 4 * 2^level blocos por amostra.
+    let stride = 1usize << level;
     let (origin_x, origin_z) = key.origin_block();
     let origin_cell_x = origin_x.div_euclid(CELL_BLOCKS as i32);
     let origin_cell_z = origin_z.div_euclid(CELL_BLOCKS as i32);
     let mut buffer = TileBuffer::filled(0x0000_00FF);
 
-    if level <= 2 {
-        // Células de 4 blocos; cada célula pinta `pixels_per_cell` pixels por lado.
-        let cells_per_side = (TILE_SIDE * pixel_blocks) / CELL_BLOCKS;
-        let sample_side = cells_per_side + 1;
-        let mut cells = Vec::with_capacity(sample_side * sample_side);
-        for gz in 0..sample_side {
-            let cell_z = origin_cell_z + gz as i32 - 1;
-            for gx in 0..sample_side {
-                let cell_x = origin_cell_x + gx as i32 - 1;
-                cells.push(generator.sample_surface_cell(key.seed, key.dimension, cell_x, cell_z));
-            }
+    let cells_per_side = TILE_SIDE / CELL_BLOCKS;
+    let sample_side = cells_per_side + 1;
+    let mut cells = Vec::with_capacity(sample_side * sample_side);
+    for gz in 0..sample_side {
+        let cell_z = origin_cell_z + (gz as i32 - 1) * stride as i32;
+        for gx in 0..sample_side {
+            let cell_x = origin_cell_x + (gx as i32 - 1) * stride as i32;
+            cells.push(generator.sample_surface_cell(key.seed, key.dimension, cell_x, cell_z));
         }
+    }
 
-        let cell_at = |row: usize, col: usize| -> SurfaceSample { cells[row * sample_side + col] };
-        let pixels_per_cell = CELL_BLOCKS / pixel_blocks;
-        for lz in 0..TILE_SIDE {
-            let cz = lz / pixels_per_cell;
-            let nw_cz = if lz % pixels_per_cell == 0 {
-                cz
-            } else {
-                cz + 1
-            };
-            for lx in 0..TILE_SIDE {
-                let cx = lx / pixels_per_cell;
-                let sample = cell_at(cz + 1, cx + 1);
-                let nw_cx = if lx % pixels_per_cell == 0 {
-                    cx
-                } else {
-                    cx + 1
-                };
-                let northwest = cell_at(nw_cz, nw_cx);
-                buffer.set_pixel(
-                    lx,
-                    lz,
-                    shade_terrain(sample.base_color_rgba, sample.height, northwest.height),
-                );
-            }
-        }
-    } else {
-        // Níveis >= 3: uma amostra por pixel, saltando células conforme o pixel.
-        let stride = pixel_blocks / CELL_BLOCKS;
-        let sample_side = TILE_SIDE + 1;
-        let mut cells = Vec::with_capacity(sample_side * sample_side);
-        for gz in 0..sample_side {
-            let cell_z = origin_cell_z + (gz as i32 - 1) * stride as i32;
-            for gx in 0..sample_side {
-                let cell_x = origin_cell_x + (gx as i32 - 1) * stride as i32;
-                cells.push(generator.sample_surface_cell(key.seed, key.dimension, cell_x, cell_z));
-            }
-        }
-
-        let cell_at = |row: usize, col: usize| -> SurfaceSample { cells[row * sample_side + col] };
-        for lz in 0..TILE_SIDE {
-            for lx in 0..TILE_SIDE {
-                let sample = cell_at(lz + 1, lx + 1);
-                let northwest = cell_at(lz, lx);
-                buffer.set_pixel(
-                    lx,
-                    lz,
-                    shade_terrain(sample.base_color_rgba, sample.height, northwest.height),
-                );
-            }
+    let cell_at = |row: usize, col: usize| -> SurfaceSample { cells[row * sample_side + col] };
+    for lz in 0..TILE_SIDE {
+        let cz = lz / CELL_BLOCKS;
+        let nw_cz = if lz % CELL_BLOCKS == 0 { cz } else { cz + 1 };
+        for lx in 0..TILE_SIDE {
+            let cx = lx / CELL_BLOCKS;
+            let sample = cell_at(cz + 1, cx + 1);
+            let nw_cx = if lx % CELL_BLOCKS == 0 { cx } else { cx + 1 };
+            let northwest = cell_at(nw_cz, nw_cx);
+            buffer.set_pixel(
+                lx,
+                lz,
+                shade_terrain(sample.base_color_rgba, sample.height, northwest.height),
+            );
         }
     }
 
@@ -412,15 +376,19 @@ mod tests {
     }
 
     #[test]
-    fn level_one_and_two_sample_full_4_block_grids() {
-        for (level, side) in [(1u8, 129usize), (2u8, 257usize)] {
+    fn every_level_samples_the_same_65_by_65_cell_grid() {
+        for level in 0..=MAX_TILE_LEVEL {
             let key = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(0, 0), level);
             let generator = GridCountingGenerator {
                 cells: AtomicUsize::new(0),
                 blocks: AtomicUsize::new(0),
             };
             let tile = compose_tile(&generator, key, &[]);
-            assert_eq!(generator.cells.load(Ordering::Relaxed), side * side);
+            assert_eq!(
+                generator.cells.load(Ordering::Relaxed),
+                65 * 65,
+                "nível {level} deve manter o custo de 65x65 amostras"
+            );
             assert_eq!(generator.blocks.load(Ordering::Relaxed), 0);
             assert_eq!(tile.get_pixel(0, 0), Some(0x4080_40FF));
             assert_eq!(tile.get_pixel(255, 255), Some(0x4080_40FF));
@@ -428,16 +396,57 @@ mod tests {
     }
 
     #[test]
-    fn coarse_levels_cap_sampling_at_257_cells() {
-        let key = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(0, 0), 3);
-        let generator = GridCountingGenerator {
-            cells: AtomicUsize::new(0),
-            blocks: AtomicUsize::new(0),
-        };
-        let tile = compose_tile(&generator, key, &[]);
-        assert_eq!(generator.cells.load(Ordering::Relaxed), 257 * 257);
-        assert_eq!(generator.blocks.load(Ordering::Relaxed), 0);
-        assert_eq!(tile.get_pixel(255, 255), Some(0x4080_40FF));
+    fn coarse_level_samples_stride_cells_proportional_to_level() {
+        #[derive(Default)]
+        struct RecordingGenerator {
+            cells: std::sync::Mutex<Vec<(i32, i32)>>,
+        }
+        impl WorldGenerator for RecordingGenerator {
+            fn sample_surface(
+                &self,
+                _seed: Seed,
+                _dimension: Dimension,
+                _x: i32,
+                _z: i32,
+            ) -> SurfaceSample {
+                panic!("compose_tile não deve amostrar bloco a bloco no caminho do mapa");
+            }
+
+            fn sample_surface_cell(
+                &self,
+                _seed: Seed,
+                _dimension: Dimension,
+                cell_x: i32,
+                cell_z: i32,
+            ) -> SurfaceSample {
+                self.cells.lock().unwrap().push((cell_x, cell_z));
+                SurfaceSample {
+                    biome_id: 1,
+                    height: 64,
+                    base_color_rgba: 0x4080_40FF,
+                }
+            }
+        }
+
+        for (level, origin, last) in [
+            (0u8, -1i32, 63i32),
+            (1, -2, 126),
+            (2, -4, 252),
+            (3, -8, 504),
+        ] {
+            let key = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(0, 0), level);
+            let generator = RecordingGenerator::default();
+            let _ = compose_tile(&generator, key, &[]);
+            let cells = generator.cells.lock().unwrap();
+            assert_eq!(cells.len(), 65 * 65);
+            assert_eq!(
+                cells[0],
+                (origin, origin),
+                "primeira amostra do nível {level}"
+            );
+            assert_eq!(cells[64], (last, origin), "coluna 64 da 1a linha");
+            assert_eq!(cells.last().copied(), Some((last, last)));
+        }
     }
 
     #[test]
