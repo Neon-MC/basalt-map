@@ -44,7 +44,7 @@ impl TileImageCache {
 
     /// Chaves atualmente em cache, da menos para a mais recente na ordem LRU.
     pub fn keys(&self) -> Vec<TileKey> {
-        self.order.clone()
+        self.order.iter().copied().collect()
     }
 
     /// Consulta a imagem de uma chave sem alterar a ordem LRU.

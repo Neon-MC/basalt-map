@@ -13,8 +13,13 @@ pub const LEVEL_COARSEN_BELOW_PX: f64 = 128.0;
 
 /// Tamanho em pixels de tela acima do qual o tile deve ficar mais fino ao
 /// aproximar o zoom (fim da histerese). Ao refinar, o novo tile tem metade do
-/// lado em pixels, ou seja, pelo menos `LEVEL_REFINE_ABOVE_PX / 2 = 128 px`.
-pub const LEVEL_REFINE_ABOVE_PX: f64 = 256.0;
+/// lado em pixels, ou seja, pelo menos `LEVEL_REFINE_ABOVE_PX / 2 = 144 px`,
+/// ainda acima dos `128 px` usados por [`crate::recommended_cache_capacity`].
+///
+/// O limiar é maior que `2 × LEVEL_COARSEN_BELOW_PX` de propósito: isso cria
+/// uma faixa morta de zoom em que o nível atual é mantido, evitando trocar de
+/// nível a cada pequeno movimento perto do limite.
+pub const LEVEL_REFINE_ABOVE_PX: f64 = 288.0;
 
 /// Escolhe o nível de escala para o zoom atual, com histerese para não trocar
 /// de nível a cada pequeno movimento perto do limite.
@@ -232,9 +237,13 @@ mod tests {
         // Dentro da faixa de histerese o nível atual é mantido.
         assert_eq!(tile_level_for_zoom(1, 0.40), 1);
         assert_eq!(tile_level_for_zoom(1, 0.49), 1);
-        assert_eq!(tile_level_for_zoom(0, 0.49), 0);
-        // Acima de 256 px o nível atual refina.
-        assert_eq!(tile_level_for_zoom(1, 0.51), 0);
+        assert_eq!(tile_level_for_zoom(1, 0.50), 1);
+        // Faixa morta: nível 1 (256–288 px) e nível 0 (128–144 px) estáveis.
+        assert_eq!(tile_level_for_zoom(1, 0.56), 1);
+        assert_eq!(tile_level_for_zoom(0, 0.56), 0);
+        // Acima de 288 px o nível atual refina; nível 0 fica com 145 px.
+        assert_eq!(tile_level_for_zoom(1, 0.57), 0);
+        assert_eq!(tile_level_for_zoom(0, 0.57), 0);
         assert_eq!(tile_level_for_zoom(0, Camera::MIN_ZOOM), MAX_TILE_LEVEL);
         assert_eq!(
             tile_level_for_zoom(MAX_TILE_LEVEL, Camera::MIN_ZOOM),

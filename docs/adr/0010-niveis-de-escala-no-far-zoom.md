@@ -24,8 +24,10 @@ sem aumentar o número de tiles visíveis nem o custo de composição.
    - deltas de bloco são projetados no pixel do nível (`bloco / 2^N`).
 3. A câmera escolhe o nível por `tile_level_for_zoom` com histerese:
    engrossa quando o tile cai abaixo de `128 px` de tela e refina quando passa
-   de `256 px`. Assim o tile ativo nunca fica menor que `128 px`, que é o pior
-   caso já usado por `recommended_cache_capacity`; o zoom mínimo desce para
+   de `288 px` (faixa morta maior que 2× para não trocar de nível a cada
+   pequeno movimento). Assim o tile ativo nunca fica menor que `128 px` (ao
+   refinar, o novo tile tem pelo menos `144 px`), que é o pior caso já usado
+   por `recommended_cache_capacity`; o zoom mínimo desce para
    `0.0625 px/bloco` (`2048 × 0.0625 = 128 px`) sem estourar o cache.
 4. Enquanto os tiles do novo nível são gerados, os tiles do nível anterior
    continuam na tela (escalados por `factor = 1 << level`), desenhados por baixo
