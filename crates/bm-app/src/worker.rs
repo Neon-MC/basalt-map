@@ -57,25 +57,30 @@ impl TileWorker {
                 let generator = make_generator();
                 while let Ok(job) = job_rx.recv() {
                     let buffer = if job.deltas.is_empty() {
-                        if let Some(raw) =
-                            disk_cache.load(job.key.seed, job.key.dimension, job.key.pos)
-                        {
+                        if let Some(raw) = disk_cache.load_at_level(
+                            job.key.seed,
+                            job.key.dimension,
+                            job.key.pos,
+                            job.key.level,
+                        ) {
                             TileBuffer::from_raw(raw).unwrap_or_else(|| {
                                 let fresh = compose_tile(generator.as_ref(), job.key, &[]);
-                                let _ = disk_cache.save(
+                                let _ = disk_cache.save_at_level(
                                     job.key.seed,
                                     job.key.dimension,
                                     job.key.pos,
+                                    job.key.level,
                                     fresh.as_bytes(),
                                 );
                                 fresh
                             })
                         } else {
                             let fresh = compose_tile(generator.as_ref(), job.key, &[]);
-                            let _ = disk_cache.save(
+                            let _ = disk_cache.save_at_level(
                                 job.key.seed,
                                 job.key.dimension,
                                 job.key.pos,
+                                job.key.level,
                                 fresh.as_bytes(),
                             );
                             fresh

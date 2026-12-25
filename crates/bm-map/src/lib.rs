@@ -10,9 +10,15 @@ pub mod tile;
 pub mod viewport;
 
 pub use cache::TileCache;
-pub use camera::{Camera, PinchAnchor};
+pub use camera::{tile_level_for_zoom, Camera, PinchAnchor};
 pub use overlay::{compose_overlay, OverlayFrame};
 pub use prefetch::prefetch_ring;
 pub use queue::TileRequestQueue;
-pub use tile::{compose_tile, delta_color_rgba, TileBuffer, TileKey, TILE_SIDE};
-pub use viewport::{compose_viewport, recommended_cache_capacity, visible_tiles, ViewportFrame};
+pub use tile::{
+    compose_tile, delta_color_rgba, tile_base_factor, tile_span_blocks, TileBuffer, TileKey,
+    MAX_TILE_LEVEL, TILE_SIDE,
+};
+pub use viewport::{
+    compose_viewport, recommended_cache_capacity, visible_tiles, visible_tiles_at_level,
+    ViewportFrame,
+};

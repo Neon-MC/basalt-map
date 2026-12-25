@@ -1,5 +1,44 @@
 //! Câmera 2D do mapa com conversões entre coordenadas de tela e mundo.
 
+use crate::tile::{tile_span_blocks, MAX_TILE_LEVEL};
+
+/// Tamanho em pixels de tela abaixo do qual o tile deve ficar mais grosso ao
+/// afastar o zoom (início da histerese).
+///
+/// O valor é o mesmo usado por [`crate::recommended_cache_capacity`] como pior
+/// caso (`tile_span(MAX_TILE_LEVEL) * Camera::MIN_ZOOM = 128 px`): assim o
+/// nível ativo nunca deixa tiles menores que isso na tela e a capacidade base
+/// do cache continua cobrindo visíveis + anel em qualquer nível.
+pub const LEVEL_COARSEN_BELOW_PX: f64 = 128.0;
+
+/// Tamanho em pixels de tela acima do qual o tile deve ficar mais fino ao
+/// aproximar o zoom (fim da histerese). Ao refinar, o novo tile tem metade do
+/// lado em pixels, ou seja, pelo menos `LEVEL_REFINE_ABOVE_PX / 2 = 128 px`.
+pub const LEVEL_REFINE_ABOVE_PX: f64 = 256.0;
+
+/// Escolhe o nível de escala para o zoom atual, com histerese para não trocar
+/// de nível a cada pequeno movimento perto do limite.
+///
+/// `current_level` é o nível já ativo; o resultado só fica mais grosso quando o
+/// tile atual cai abaixo de [`LEVEL_COARSEN_BELOW_PX`] e só fica mais fino
+/// quando o tile atual passa de [`LEVEL_REFINE_ABOVE_PX`].
+pub fn tile_level_for_zoom(current_level: u8, pixels_per_block: f64) -> u8 {
+    let mut level = current_level.min(MAX_TILE_LEVEL);
+    if !pixels_per_block.is_finite() || pixels_per_block <= 0.0 {
+        return level;
+    }
+    while level < MAX_TILE_LEVEL
+        && f64::from(tile_span_blocks(level)) * pixels_per_block < LEVEL_COARSEN_BELOW_PX
+    {
+        level += 1;
+    }
+    while level > 0 && f64::from(tile_span_blocks(level)) * pixels_per_block > LEVEL_REFINE_ABOVE_PX
+    {
+        level -= 1;
+    }
+    level
+}
+
 /// Estado da câmera do mapa no espaço contínuo de blocos.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera {
@@ -33,11 +72,13 @@ impl Default for Camera {
 }
 
 impl Camera {
-    /// Zoom mínimo permitido (visão afastada).
+    /// Zoom mínimo permitido (visão bem afastada, com tiles de nível
+    /// [`MAX_TILE_LEVEL`]).
     ///
-    /// Mantém a quantidade de tiles visíveis dentro do cache de 128 tiles em
-    /// telas de celular/tablet; abaixo disso o app gerava e descartava tiles sem parar.
-    pub const MIN_ZOOM: f64 = 0.5;
+    /// Com o nível mais grosso cada tile cobre `2048` blocos e continua com
+    /// `128` pixels de tela neste zoom, mantendo a quantidade de tiles visíveis
+    /// dentro do cache dimensionado por tela + anel.
+    pub const MIN_ZOOM: f64 = 0.0625;
     /// Zoom máximo permitido (visão próxima de blocos individuais).
     pub const MAX_ZOOM: f64 = 16.0;
 
@@ -182,6 +223,25 @@ mod tests {
         let (wx, wz) = cam.screen_to_world(250.0, 150.0, view_w, view_h);
         assert!((wx - anchor.world_x).abs() < 1e-9);
         assert!((wz - anchor.world_z).abs() < 1e-9);
+    }
+
+    #[test]
+    fn level_selection_coarsens_when_zooming_out_and_uses_hysteresis() {
+        assert_eq!(tile_level_for_zoom(0, 0.5), 0);
+        assert_eq!(tile_level_for_zoom(0, 0.37), 1);
+        // Dentro da faixa de histerese o nível atual é mantido.
+        assert_eq!(tile_level_for_zoom(1, 0.40), 1);
+        assert_eq!(tile_level_for_zoom(1, 0.49), 1);
+        assert_eq!(tile_level_for_zoom(0, 0.49), 0);
+        // Acima de 256 px o nível atual refina.
+        assert_eq!(tile_level_for_zoom(1, 0.51), 0);
+        assert_eq!(tile_level_for_zoom(0, Camera::MIN_ZOOM), MAX_TILE_LEVEL);
+        assert_eq!(
+            tile_level_for_zoom(MAX_TILE_LEVEL, Camera::MIN_ZOOM),
+            MAX_TILE_LEVEL
+        );
+        assert_eq!(tile_level_for_zoom(2, 16.0), 0);
+        assert_eq!(tile_level_for_zoom(2, f64::NAN), 2);
     }
 
     #[test]

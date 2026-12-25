@@ -14,6 +14,7 @@ export component MainWindow inherits Window {
     background: Theme.bg;
 
     in property <[MapTile]> map-tiles: [];
+    in property <[MapTile]> fallback-tiles: [];
     in property <[PlayerMarker]> player-markers: [];
     in property <[WaypointMarker]> waypoint-markers: [];
     in property <int> camera-tx: 0;
@@ -59,6 +60,7 @@ export component MainWindow inherits Window {
                 width: 100%;
                 height: 100%;
                 tiles: root.map-tiles;
+                fallback-tiles: root.fallback-tiles;
                 player-markers: root.player-markers;
                 waypoint-markers: root.waypoint-markers;
                 camera-tx: root.camera-tx;

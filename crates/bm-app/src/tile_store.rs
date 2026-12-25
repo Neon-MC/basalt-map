@@ -42,6 +42,16 @@ impl TileImageCache {
         self.entries.contains_key(key)
     }
 
+    /// Chaves atualmente em cache, da menos para a mais recente na ordem LRU.
+    pub fn keys(&self) -> Vec<TileKey> {
+        self.order.clone()
+    }
+
+    /// Consulta a imagem de uma chave sem alterar a ordem LRU.
+    pub fn peek(&self, key: &TileKey) -> Option<&Image> {
+        self.entries.get(key)
+    }
+
     /// Promove a chave na ordem LRU, se presente.
     pub fn touch(&mut self, key: &TileKey) {
         if self.entries.contains_key(key) {

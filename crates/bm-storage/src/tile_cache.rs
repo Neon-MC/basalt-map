@@ -9,7 +9,12 @@ use std::path::{Path, PathBuf};
 /// Tamanho esperado em bytes de um tile RGBA `256×256`.
 pub const RAW_TILE_BYTES: usize = 256 * 256 * 4;
 
-/// Cache em disco de tiles RGBA organizados por `versão_gerador/seed/dimensão/tx_tz.rgba`.
+/// Cache em disco de tiles RGBA organizados por
+/// `versão_gerador/seed/dimensão/[lN/]tx_tz.rgba`.
+///
+/// O nível `0` mantém o layout antigo (`tx_tz.rgba` direto na dimensão), então
+/// arquivos já gravados continuam válidos. Níveis mais grossos usam uma
+/// subpasta `lN` (`l1`, `l2`, ...) para não colidir com o nível base.
 #[derive(Clone, Debug)]
 pub struct FileTileDiskCache {
     root: PathBuf,
@@ -25,33 +30,76 @@ impl FileTileDiskCache {
         }
     }
 
-    /// Caminho exato onde o tile informado é salvo.
+    /// Caminho exato onde o tile de nível `0` é salvo.
     pub fn tile_path(&self, seed: Seed, dimension: Dimension, pos: TilePos) -> PathBuf {
+        self.tile_path_at_level(seed, dimension, pos, 0)
+    }
+
+    /// Caminho exato onde o tile do nível de escala informado é salvo.
+    ///
+    /// O nível `0` fica em `dimensão/tx_tz.rgba` (layout antigo); níveis
+    /// maiores ficam em `dimensão/lN/tx_tz.rgba`.
+    pub fn tile_path_at_level(
+        &self,
+        seed: Seed,
+        dimension: Dimension,
+        pos: TilePos,
+        level: u8,
+    ) -> PathBuf {
         let dim = match dimension {
             Dimension::Overworld => "overworld",
             Dimension::Nether => "nether",
             Dimension::TheEnd => "the_end",
         };
-        self.root
+        let dir = self
+            .root
             .join(&self.generator_version)
             .join(format!("seed_{}", seed.as_i64()))
-            .join(dim)
-            .join(format!("{}_{}.rgba", pos.x, pos.z))
+            .join(dim);
+        let dir = if level == 0 {
+            dir
+        } else {
+            dir.join(format!("l{level}"))
+        };
+        dir.join(format!("{}_{}.rgba", pos.x, pos.z))
     }
 
-    /// Lê um tile RGBA salvo em disco, validando o tamanho esperado.
+    /// Lê um tile RGBA de nível `0` salvo em disco, validando o tamanho esperado.
     pub fn load(&self, seed: Seed, dimension: Dimension, pos: TilePos) -> Option<Vec<u8>> {
-        let path = self.tile_path(seed, dimension, pos);
+        self.load_at_level(seed, dimension, pos, 0)
+    }
+
+    /// Lê um tile RGBA do nível de escala informado, validando o tamanho esperado.
+    pub fn load_at_level(
+        &self,
+        seed: Seed,
+        dimension: Dimension,
+        pos: TilePos,
+        level: u8,
+    ) -> Option<Vec<u8>> {
+        let path = self.tile_path_at_level(seed, dimension, pos, level);
         let bytes = fs::read(path).ok()?;
         (bytes.len() == RAW_TILE_BYTES).then_some(bytes)
     }
 
-    /// Grava atomicamente um tile RGBA (`256×256×4` bytes).
+    /// Grava atomicamente um tile RGBA (`256×256×4` bytes) de nível `0`.
     pub fn save(
         &self,
         seed: Seed,
         dimension: Dimension,
         pos: TilePos,
+        rgba: &[u8],
+    ) -> Result<(), StorageError> {
+        self.save_at_level(seed, dimension, pos, 0, rgba)
+    }
+
+    /// Grava atomicamente um tile RGBA (`256×256×4` bytes) no nível de escala informado.
+    pub fn save_at_level(
+        &self,
+        seed: Seed,
+        dimension: Dimension,
+        pos: TilePos,
+        level: u8,
         rgba: &[u8],
     ) -> Result<(), StorageError> {
         if rgba.len() != RAW_TILE_BYTES {
@@ -60,18 +108,29 @@ impl FileTileDiskCache {
                 actual: rgba.len(),
             });
         }
-        let path = self.tile_path(seed, dimension, pos);
+        let path = self.tile_path_at_level(seed, dimension, pos, level);
         atomic_write(&path, rgba)
     }
 
-    /// Remove um tile específico do cache em disco (ex.: após receber novo delta).
+    /// Remove um tile de nível `0` do cache em disco (ex.: após receber novo delta).
     pub fn invalidate(
         &self,
         seed: Seed,
         dimension: Dimension,
         pos: TilePos,
     ) -> Result<(), StorageError> {
-        let path = self.tile_path(seed, dimension, pos);
+        self.invalidate_at_level(seed, dimension, pos, 0)
+    }
+
+    /// Remove um tile do nível de escala informado do cache em disco.
+    pub fn invalidate_at_level(
+        &self,
+        seed: Seed,
+        dimension: Dimension,
+        pos: TilePos,
+        level: u8,
+    ) -> Result<(), StorageError> {
+        let path = self.tile_path_at_level(seed, dimension, pos, level);
         if path.exists() {
             fs::remove_file(path)?;
         }
@@ -160,6 +219,46 @@ mod tests {
             cache_v1.tile_path(Seed(42), Dimension::Overworld, pos),
             cache_v2.tile_path(Seed(42), Dimension::Overworld, pos)
         );
+
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn level_paths_isolate_coarse_tiles_and_keep_level_zero_layout() {
+        let dir = temp_dir("levels");
+        let cache = FileTileDiskCache::new(&dir, "v2");
+        let pos = TilePos::new(1, -2);
+
+        // Nível 0 continua no layout antigo, sem subpasta de nível.
+        let level0 = cache.tile_path_at_level(Seed(42), Dimension::Overworld, pos, 0);
+        assert_eq!(level0, cache.tile_path(Seed(42), Dimension::Overworld, pos));
+        assert_eq!(level0.file_name().unwrap(), "1_-2.rgba");
+
+        let level2 = cache.tile_path_at_level(Seed(42), Dimension::Overworld, pos, 2);
+        assert_ne!(level0, level2);
+        assert_eq!(level2.parent().unwrap().file_name().unwrap(), "l2");
+
+        let data = vec![0xCDu8; RAW_TILE_BYTES];
+        cache
+            .save_at_level(Seed(42), Dimension::Overworld, pos, 2, &data)
+            .unwrap();
+        assert_eq!(
+            cache
+                .load_at_level(Seed(42), Dimension::Overworld, pos, 2)
+                .unwrap(),
+            data
+        );
+        assert!(cache
+            .load_at_level(Seed(42), Dimension::Overworld, pos, 1)
+            .is_none());
+        assert!(cache.load(Seed(42), Dimension::Overworld, pos).is_none());
+
+        cache
+            .invalidate_at_level(Seed(42), Dimension::Overworld, pos, 2)
+            .unwrap();
+        assert!(cache
+            .load_at_level(Seed(42), Dimension::Overworld, pos, 2)
+            .is_none());
 
         let _ = fs::remove_dir_all(dir);
     }
