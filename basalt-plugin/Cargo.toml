@@ -1,0 +1,28 @@
+[package]
+name = "bm-basalt-plugin"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Plugin nativo do Basalt BDS que expõe o mundo ao basalt-map por WebSocket autenticado."
+publish = false
+
+# Crate standalone: é copiado como path dependency para o workspace do Basalt.
+[workspace]
+
+[lib]
+name = "bm_basalt_plugin"
+path = "src/lib.rs"
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "net", "sync", "time", "io-util"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+toml = "0.9"
+tracing = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake", "connect"] }
