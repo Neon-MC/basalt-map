@@ -263,7 +263,9 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bm_protocol::{AuthToken, ClientMessage, Envelope};
+    use crate::{ConnectionState, SyncConfig, SyncState};
+    use bm_core::{Dimension, Seed};
+    use bm_protocol::{AuthToken, ClientMessage, Envelope, ServerMessage};
     use std::net::TcpListener;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;
@@ -415,6 +417,86 @@ mod tests {
             received.push(text);
         }
         assert_eq!(received, vec!["primeira", "segunda", "terceira"]);
+        transport.shutdown();
+    }
+
+    #[test]
+    fn connecting_websocket_sends_one_hello_while_server_is_silent() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let hello_count = Arc::new(AtomicUsize::new(0));
+        let server_count = Arc::clone(&hello_count);
+        let server = std::thread::spawn(move || {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            runtime.block_on(async move {
+                let listener = tokio::net::TcpListener::from_std(listener).unwrap();
+                let (stream, _) = listener.accept().await.unwrap();
+                let mut socket = tokio_tungstenite::accept_async(stream).await.unwrap();
+                let deadline = tokio::time::Instant::now() + Duration::from_millis(500);
+                while tokio::time::Instant::now() < deadline {
+                    match tokio::time::timeout_at(deadline, socket.next()).await {
+                        Ok(Some(Ok(Message::Text(text)))) => {
+                            if serde_json::from_str::<Envelope<ClientMessage>>(text.as_str())
+                                .is_ok_and(|envelope| {
+                                    matches!(envelope.payload, ClientMessage::Hello { .. })
+                                })
+                            {
+                                server_count.fetch_add(1, Ordering::SeqCst);
+                            }
+                        }
+                        Ok(Some(Ok(_))) => {}
+                        Ok(Some(Err(_))) | Ok(None) | Err(_) => break,
+                    }
+                }
+                let response = Envelope::new(
+                    500,
+                    ServerMessage::WorldInfo {
+                        server_name: "Servidor de teste".to_string(),
+                        seed: Seed(5),
+                        default_dimension: Dimension::Overworld,
+                        bedrock_version: "1.26.70".to_string(),
+                    },
+                );
+                let _ = socket
+                    .send(Message::Text(
+                        serde_json::to_string(&response).unwrap().into(),
+                    ))
+                    .await;
+                tokio::time::sleep(Duration::from_millis(250)).await;
+            });
+        });
+
+        let mut transport = WebSocketTransport::connect(format!("ws://{addr}/")).unwrap();
+        let config = SyncConfig::new(
+            bm_storage::ConnectionMode::Relay,
+            format!("ws://{addr}/"),
+            AuthToken::parse("bm_secret_token_123456").unwrap(),
+        );
+        let mut state = SyncState::default();
+        let started = Instant::now();
+        while started.elapsed() < Duration::from_millis(500) {
+            state
+                .tick(
+                    &mut transport,
+                    &config,
+                    started.elapsed().as_millis() as i64,
+                )
+                .unwrap();
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let response_deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < response_deadline && state.connection != ConnectionState::Connected {
+            state.poll_all(&mut transport, &config, 1_000).unwrap();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        server.join().unwrap();
+
+        assert_eq!(hello_count.load(Ordering::SeqCst), 1);
+        assert_eq!(state.connection, ConnectionState::Connected);
         transport.shutdown();
     }
 }

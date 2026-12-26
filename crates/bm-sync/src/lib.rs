@@ -25,6 +25,8 @@ pub const DEFAULT_HEARTBEAT_TIMEOUT_MS: i64 = 45_000;
 pub const DEFAULT_RECONNECT_INITIAL_MS: i64 = 1_000;
 /// Teto do atraso entre tentativas de reconexão.
 pub const DEFAULT_RECONNECT_MAX_MS: i64 = 30_000;
+/// Interval between `hello` retries while waiting for the server to answer.
+pub const HELLO_RETRY_MS: i64 = 1_000;
 
 /// Erros de sincronização.
 #[derive(Debug, Error)]
@@ -337,7 +339,8 @@ impl SyncState {
             .is_none_or(|retry_at| now_ms >= retry_at);
         if due {
             self.connection = ConnectionState::Connecting;
-            return self.send_hello(transport, config, now_ms);
+            self.send_hello(transport, config, now_ms)?;
+            self.next_retry_at_ms = Some(now_ms.saturating_add(HELLO_RETRY_MS));
         }
         Ok(())
     }
@@ -531,6 +534,58 @@ mod tests {
         state.poll_all(&mut transport, &config, 47_500).unwrap();
         assert_eq!(state.connection, ConnectionState::Connected);
         assert_eq!(state.reconnect_attempts, 0);
+        assert_eq!(state.next_retry_at_ms, None);
+    }
+
+    #[test]
+    fn connecting_tick_sends_one_hello_until_retry_interval_expires() {
+        let mut state = SyncState::default();
+        let config = test_config();
+        let mut transport = MockTransport::with([]);
+
+        state.tick(&mut transport, &config, 100).unwrap();
+        for now_ms in [200, 500, 1_099] {
+            state.tick(&mut transport, &config, now_ms).unwrap();
+        }
+
+        assert_eq!(transport.outgoing.len(), 1);
+        assert_eq!(state.next_retry_at_ms, Some(100 + HELLO_RETRY_MS));
+    }
+
+    #[test]
+    fn connecting_tick_retries_hello_after_interval() {
+        let mut state = SyncState::default();
+        let config = test_config();
+        let mut transport = MockTransport::with([]);
+
+        state.tick(&mut transport, &config, 100).unwrap();
+        state
+            .tick(&mut transport, &config, 100 + HELLO_RETRY_MS - 1)
+            .unwrap();
+        assert_eq!(transport.outgoing.len(), 1);
+        state
+            .tick(&mut transport, &config, 100 + HELLO_RETRY_MS)
+            .unwrap();
+
+        assert_eq!(transport.outgoing.len(), 2);
+        assert_eq!(state.next_retry_at_ms, Some(100 + 2 * HELLO_RETRY_MS));
+    }
+
+    #[test]
+    fn world_info_stops_connecting_hello_retries() {
+        let mut state = SyncState::default();
+        let config = test_config();
+        let mut transport = MockTransport::with([]);
+
+        state.tick(&mut transport, &config, 100).unwrap();
+        transport.incoming.push_back(world_info(200, 5));
+        state.poll_all(&mut transport, &config, 200).unwrap();
+        state
+            .tick(&mut transport, &config, 100 + HELLO_RETRY_MS * 10)
+            .unwrap();
+
+        assert_eq!(state.connection, ConnectionState::Connected);
+        assert_eq!(transport.outgoing.len(), 1);
         assert_eq!(state.next_retry_at_ms, None);
     }
 
