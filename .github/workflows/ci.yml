@@ -165,3 +165,23 @@ jobs:
 
       - name: Typecheck, tests and bundle
         run: npm run check
+
+  basalt-plugin:
+    name: Basalt Native Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: basalt-plugin -> target
+          cache-directories: /tmp/basalt-bds-src/target
+
+      - name: Test standalone plugin crate
+        run: cargo test --manifest-path basalt-plugin/Cargo.toml
+
+      - name: Test plugin inside pinned Basalt source
+        run: bash scripts/build-basalt-plugin.sh
