@@ -1,0 +1,30 @@
+diff --git a/crates/basalt-server/Cargo.toml b/crates/basalt-server/Cargo.toml
+--- a/crates/basalt-server/Cargo.toml
++++ b/crates/basalt-server/Cargo.toml
+@@ -11,5 +11,6 @@
+ [dependencies]
+ md-5 = "0.10"
++bm-basalt-plugin = { path = "../bm-basalt-plugin" }
+ basalt-protocol.workspace = true
+ basalt-worldgen.workspace = true
+ base64.workspace = true
+diff --git a/crates/basalt-server/src/plugin/mod.rs b/crates/basalt-server/src/plugin/mod.rs
+--- a/crates/basalt-server/src/plugin/mod.rs
++++ b/crates/basalt-server/src/plugin/mod.rs
+@@ -7,6 +7,7 @@
+ //! at run time is out of scope: Rust has no stable ABI to load them by.
+ 
+ pub mod data;
++pub mod basalt_map;
+ pub mod desk;
+ pub mod entity;
+ pub mod event;
+@@ -33,7 +34,7 @@ pub trait Plugin: Send {
+ 
+ /// The plugins built into this server.
+ pub fn builtin() -> Vec<Box<dyn Plugin>> {
+-    Vec::new()
++    vec![Box::new(basalt_map::BasaltMap::new())]
+ }
+ 
+ /// What a plugin asks of one player's connection.
