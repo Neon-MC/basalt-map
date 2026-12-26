@@ -1,0 +1,30 @@
+# Configuração do plugin nativo basalt-map-net (basalt-map).
+# Copie para "basalt-map.toml" no diretório de trabalho do Basalt (ao lado de basalt.toml).
+# Permissões recomendadas: chmod 600 basalt-map.toml
+
+# Endereço de escuta do WebSocket. "0.0.0.0:8787" aceita conexões da LAN/VPN;
+# use "127.0.0.1:8787" se o acesso for somente por um proxy reverso na mesma host.
+listen = "0.0.0.0:8787"
+
+# Token compartilhado com o app basalt-map. Mínimo de 16 caracteres.
+# Gere um valor forte e único (ex.: openssl rand -hex 32) e nunca o exponha em logs.
+# O app envia exatamente este valor no primeiro hello da conexão.
+token = "troque-por-um-token-forte-com-32-caracteres"
+
+# Nome exibido no app.
+server_name = "Servidor Basalt"
+
+# Versão alvo do Bedrock informada ao app.
+bedrock_version = "1.26.70"
+
+# Máximo de deltas retidos em memória para reconexão pelo cursor (o mais antigo sai primeiro).
+max_history = 4096
+
+# Intervalo entre heartbeats, em segundos.
+heartbeat_seconds = 15
+
+# Intervalo máximo de agrupamento de deltas em um delta_batch, em milissegundos (1..=1024 deltas).
+flush_interval_ms = 500
+
+# Máximo de conexões WebSocket simultâneas.
+max_connections = 16

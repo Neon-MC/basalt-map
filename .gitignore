@@ -1,5 +1,7 @@
 # Rust
 /target/
+/basalt-plugin/target/
+/basalt-plugin/Cargo.lock
 
 # Slint / Android
 /android/.gradle/
