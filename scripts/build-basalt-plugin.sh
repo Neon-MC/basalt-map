@@ -34,7 +34,8 @@ git -C "$SRC" checkout --quiet --force --detach "$REV"
 PLUGIN_CRATE="$SRC/crates/bm-basalt-plugin"
 rm -rf "$PLUGIN_CRATE/src"
 mkdir -p "$PLUGIN_CRATE"
-cp "$PLUGIN_DIR/Cargo.toml" "$PLUGIN_CRATE/Cargo.toml"
+# A raiz do Basalt e um workspace: a copia nao pode conter outro [workspace].
+grep -v '^\[workspace\]$' "$PLUGIN_DIR/Cargo.toml" > "$PLUGIN_CRATE/Cargo.toml"
 cp -a "$PLUGIN_DIR/src" "$PLUGIN_CRATE/src"
 cp "$PLUGIN_DIR/basalt_adapter.rs" "$SRC/crates/basalt-server/src/plugin/basalt_map.rs"
 
