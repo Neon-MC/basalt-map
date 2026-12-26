@@ -13,18 +13,21 @@ O `basalt-map` é um aplicativo Android nativo em **Rust + Slint** que combina:
 
 ```mermaid
 flowchart LR
-    Addon["Addon Basalt (TypeScript)"]
-    Relay["Relay opcional (HTTPS / WSS)"]
+    subgraph HOST["Host única do Basalt BDS"]
+        World["Mundo, jogadores e eventos de bloco"]
+        Plugin["Plugin nativo basalt-map-net\n(WebSocket :8787/ws + histórico)"]
+        World -->|"eventos e consultas"| Plugin
+    end
+    App["bm-app (Slint UI + Android/Desktop)"]
     Sync["bm-sync (SyncTransport / SyncState)"]
     Proto["bm-protocol (Envelope v1 + AuthToken)"]
     Store["bm-storage (Settings / Deltas LWW)"]
     Worldgen["bm-worldgen (Seed -> SurfaceSample)"]
     Map["bm-map (TileBuffer 256x256 + Camera + LRU)"]
-    App["bm-app (Slint UI + Android/Desktop)"]
 
-    Addon -->|"WorldInfo + DeltaBatch + PlayerSnapshot"| Relay
-    Relay -->|"WSS / HTTPS (Token)"| Sync
-    Addon -.->|"LAN direta / Tailscale"| Sync
+    App --> Sync
+    Sync -->|"ws:// ou wss:// + hello(token)"| Plugin
+    Plugin -->|"WorldInfo + DeltaBatch + PlayerSnapshot"| Sync
     Sync --> Proto
     Sync --> Store
     Worldgen --> Map
@@ -39,9 +42,7 @@ flowchart LR
 2. **Thread de UI leve:** geração de tiles pela seed e I/O de rede rodarão fora da thread de UI (worker threads / runtime assíncrono nas próximas fases); o Slint recebe apenas imagens de tiles prontas e propriedades leves.
 3. **Protocolo único e versionado:** `bm-protocol` define o envelope `v1` com validação de versão e mascaramento de token em logs (`AuthToken`).
 4. **Híbrido Seed + Deltas (LWW):** `bm-storage` resolve conflitos de delta por `(dimension, pos)` usando `updated_at_ms` (*last-write-wins*). O `bm-map` sobrepõe deltas sobre o tile gerado pela seed.
-5. **Dois modos de rede suportados pelo mesmo contrato:**
-   - **Relay:** recomendado quando o Basalt está em uma host externa (contorna NAT/CGNAT e evita perda de deltas quando o celular está fechado).
-   - **LAN Direta:** útil para servidores locais ou redes privadas (Tailscale/WireGuard).
+5. **Host única, sem relay (ADR 0011):** o plugin nativo roda dentro do processo do Basalt e escuta o WebSocket que o app acessa direto. Em LAN/VPN confiável usa-se `ws://`; fora dela, `wss://` por proxy reverso na mesma host. O app não abre conexão para o celular, então NAT/CGNAT não é contornado.
 
 ## Decisões registradas
 

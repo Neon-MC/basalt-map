@@ -9,7 +9,7 @@ Aplicativo Android nativo (em **Rust + Slint**) para visualização de mapa ao v
 Substituir soluções pesadas baseadas em WebMap/WebView/Python por uma arquitetura híbrida e enxuta:
 
 1. **Seed local no aplicativo (estilo Chunkbase):** o terreno base é gerado em Rust no próprio celular a partir de `world.seed`, evitando que o servidor precise enviar milhares de chunks virgens.
-2. **Deltas ao vivo:** o addon do Basalt envia apenas o que realmente mudou (blocos colocados/quebrados, explosões, pistões, líquidos) e a posição dos jogadores.
+2. **Deltas ao vivo:** o plugin nativo `basalt-map-net`, compilado dentro do Basalt, envia apenas o que realmente mudou (blocos colocados/quebrados, explosões, líquidos) e a posição dos jogadores por um WebSocket direto na própria host, autenticado por token.
 3. **Interface nativa em Slint:** menus, configuração de token/endpoint, busca de seed, lista de jogadores e waypoints em `.slint`, com renderização de tiles RGBA em Rust.
 
 ## Estrutura do repositório
@@ -25,7 +25,9 @@ basalt-map/
 │   ├── bm-sync/        # Máquina de estado de sincronização e trait SyncTransport
 │   └── bm-app/         # Casca Rust + Slint (Desktop e Android cdylib)
 ├── android/            # Projeto Gradle (NativeActivity + cargo-ndk, arm64-v8a)
-├── addon/              # Espaço reservado para o plugin TypeScript do Basalt
+├── addon/              # Behavior pack TypeScript legado (substituído pelo plugin nativo)
+├── basalt-plugin/      # Plugin nativo basalt-map-net: servidor WebSocket + adaptador Basalt
+├── scripts/            # Clone pinado do Basalt, patch do plugin e build
 ├── docs/               # Arquitetura, módulos, protocolo, referências open-source, roadmap e ADRs
 ├── AGENTS.md           # Guia operacional detalhado para agentes de IA
 ├── CLAUDE.md           # Ponteiro rápido para agentes de IA
@@ -49,6 +51,21 @@ cargo run -p bm-app --features desktop
 ```
 
 Para compilar o APK Android, siga [`docs/android-build.md`](docs/android-build.md).
+
+### Servidor Basalt com o plugin nativo
+
+O plugin roda dentro do próprio Basalt (ADR 0011), sem relay e sem segundo processo. Na host do servidor:
+
+```sh
+cp basalt-plugin/basalt-map.toml.example basalt-map.toml
+# edite o token (mínimo 16 caracteres) e proteja o arquivo:
+chmod 600 basalt-map.toml
+
+bash scripts/build-basalt-plugin.sh   # clona o Basalt pinado, aplica o patch e compila
+# execute o binário gerado em /tmp/basalt-bds-src/target/release/basalt ao lado de basalt.toml e basalt-map.toml
+```
+
+No app, informe o endpoint `ws://<ip-da-host>:8787/ws` (LAN ou VPN confiável) ou `wss://<dominio>/ws` por proxy reverso na mesma host, e o mesmo token do `basalt-map.toml`. Detalhes em [`basalt-plugin/README.md`](basalt-plugin/README.md) e [`docs/protocol.md`](docs/protocol.md).
 
 ## Documentação
 

@@ -9,6 +9,7 @@
 | `bm-storage` | `AppSettings`, `ConnectionMode`, `SettingsStore`, `FileSettingsStore` (escrita atômica), `InMemoryDeltaStore`, `FileDeltaStore` (LWW em disco) e `FileTileDiskCache` (tiles RGBA crus em disco). | `bm-core` | Qualquer |
 | `bm-sync` | `ConnectionState`, `SyncConfig`, trait `SyncTransport`, `SyncState` (`apply`, `poll_all`) e rastreamento de `dirty_tiles`. | `bm-core`, `bm-protocol`, `bm-storage` | Qualquer |
 | `bm-app` | Interface Slint (`ui/`), `AppController`, binário desktop (`--features desktop`) e entrypoint Android `cdylib` (`--features android`). | Todas acima | Desktop / Android |
+| `basalt-plugin` (`bm-basalt-plugin`) | Crate standalone fora do workspace: servidor WebSocket do plugin nativo, protocolo `v1`, autenticação por token, histórico limitado e adaptador `basalt_adapter.rs` compilado dentro do Basalt pinado (ADR 0011). | Nenhuma (não depende de crates internas) | Linux/Windows/macOS (host do Basalt) |
 
 ## Direção de dependências
 
