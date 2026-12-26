@@ -39,7 +39,6 @@ slint::include_modules!();
 const DEFAULT_VIEWPORT_W: u32 = 384;
 const DEFAULT_VIEWPORT_H: u32 = 512;
 const MAX_VIEWPORT_DIM: u32 = 2048;
-const MAX_IN_FLIGHT_JOBS: usize = 4;
 /// Anel de tiles considerado no dimensionamento do cache.
 const PREFETCH_RING_TILES: usize = 1;
 /// Fator de capacidade durante a troca de nível: o nível anterior continua
@@ -219,7 +218,8 @@ impl AppController {
         let center_tx = self.camera.center_x / span;
         let center_tz = self.camera.center_z / span;
 
-        while self.in_flight < MAX_IN_FLIGHT_JOBS {
+        let max_in_flight = self.worker.max_in_flight();
+        while self.in_flight < max_in_flight {
             let Some(key) = self.queue.pop_nearest(center_tx, center_tz) else {
                 break;
             };
@@ -295,6 +295,9 @@ impl AppController {
     }
 
     fn clear_tiles(&mut self) {
+        // Cancela pedidos em voo da seed/dimensão anterior: o pool os descarta
+        // sem gerar tiles que seriam jogados fora.
+        self.worker.bump_epoch();
         let _ = self.tiles.clear();
         self.tile_model_keys.clear();
         self.map_tiles.clear();
@@ -326,6 +329,9 @@ impl AppController {
         }
         self.tile_level = new_level;
         self.queue.clear_pending();
+        // Pedidos do nível anterior que já estavam em voo são cancelados no
+        // pool, liberando os trabalhadores para gerar o nível novo.
+        self.worker.bump_epoch();
 
         let keys = self.tiles.keys();
         self.tile_model_keys.clear();
@@ -438,6 +444,10 @@ impl AppController {
             self.in_flight = self.in_flight.saturating_sub(1);
             self.queue.mark_done(&item.key);
             let submitted_revision = self.job_revisions.remove(&item.key).unwrap_or(0);
+            let Some(buffer) = item.buffer else {
+                // Pedido cancelado por troca de nível, seed ou dimensão.
+                continue;
+            };
             if item.key.level != self.tile_level {
                 // Resultado de um nível que saiu da tela durante a troca; a
                 // revisão é mantida para invalidar um retorno rápido ao nível.
@@ -446,7 +456,7 @@ impl AppController {
             let current_revision = *self.tile_revisions.get(&item.key).unwrap_or(&0);
             let current_world = item.key.seed == self.seed && item.key.dimension == self.dimension;
             if submitted_revision == current_revision && current_world {
-                let image = tile_image(&item.buffer);
+                let image = tile_image(&buffer);
                 self.insert_tile(item.key, image);
                 self.tile_revisions.remove(&item.key);
             } else if current_world {

@@ -72,6 +72,32 @@ também deixava a tela preta. A revisão 3.1:
 - move os níveis grossos para `coarse-v2/lN` para ignorar tiles gerados com a
   amostragem antiga.
 
+## Revisão 3.2 (velocidade de carregamento no aparelho)
+Depois do 3.1, o gargalo restante deixou de ser a amostragem e passou a ser a
+fila: um único `bm-tile-worker` gerava os tiles um por vez, com a gravação em
+disco no mesmo fluxo. A revisão 3.2:
+- troca a thread única por um pool de `N = mínimo(4, núcleos - 1)` trabalhadores
+  (pelo menos 1), deixando um núcleo para a UI e o sync; o limite de pedidos em
+  voo vira `2N`, para todos os trabalhadores ficarem ocupados entre duas
+  drenagens de resultados;
+- compartilha uma única instância do `Generator` Bedrock em `Arc` entre os
+  trabalhadores: o adaptador `Basalt2dGenerator` agora tira o `Arc` sob a trava
+  e amostra fora dela (o `Generator` do Basalt já tem caches internos seguros
+  para várias threads), sem multiplicar a memória do motor por trabalhador;
+- move a gravação dos tiles novos em disco para uma thread própria com fila
+  limitada (32 tiles); se a fila encher, a gravação é descartada e o tile
+  continua chegando à UI (o cache é recriado no próximo uso se preciso);
+- adiciona uma época de trabalho (`bump_epoch`) incrementada ao trocar de nível,
+  seed ou dimensão. Pedidos enfileirados ou em voo de uma época antiga são
+  descartados pelo trabalhador sem amostrar nem gravar, e voltam à UI como
+  cancelados para liberar o contador de pedidos em voo.
+
+Testes: `worker_count_for_cores` (núcleos → trabalhadores), amostragem
+concorrente real com dois trabalhadores e persistência assíncrona, e
+cancelamento por época sem amostrar nenhuma célula. O benchmark manual
+`benchmark_real_generator_throughput` (ignorado por padrão) mede tiles/s com
+1 e 4 trabalhadores usando o gerador real.
+
 ## Consequências
 - É possível afastar o zoom até `0.0625 px/bloco` mantendo dezenas de tiles
   visíveis em vez de centenas, com custo de geração por tile igual ao do nível

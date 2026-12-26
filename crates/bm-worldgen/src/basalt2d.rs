@@ -6,7 +6,7 @@ use basalt_worldgen::vfs;
 use bm_core::{Dimension, Seed};
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 type BiomeIds = HashMap<&'static str, u16>;
 
@@ -14,15 +14,25 @@ struct Cached {
     seed: i64,
     generator: Generator,
     biome_ids: BiomeIds,
+    biome_colors: HashMap<&'static str, u32>,
 }
+
+// O pool de tiles amostra o mesmo gerador em várias threads; o `Generator`
+// do Basalt foi feito para isso (caches internos com trava por chunk).
+const _: fn() = || {
+    fn assert_send_sync<T: Send + Sync>() {}
+    assert_send_sync::<Cached>();
+};
 
 /// Gerador Overworld apoiado no motor Bedrock do Basalt, com dados embutidos no binário.
 ///
 /// O `Generator` upstream depende de um seed fixo, então ele é mantido em cache e
-/// recriado apenas quando o seed solicitado muda. Nether e End continuam delegando ao
+/// recriado apenas quando o seed solicitado muda. A trava protege só a troca de
+/// seed e a cópia do `Arc`; a amostragem roda fora dela, então vários
+/// trabalhadores podem amostrar em paralelo. Nether e End continuam delegando ao
 /// [`PlaceholderWorldGenerator`].
 pub struct Basalt2dGenerator {
-    cached: Mutex<Option<Cached>>,
+    cached: Mutex<Option<Arc<Cached>>>,
 }
 
 impl Default for Basalt2dGenerator {
@@ -39,40 +49,47 @@ impl Basalt2dGenerator {
         Self::default()
     }
 
-    fn with_generator<R>(
-        &self,
-        seed: i64,
-        sample: impl FnOnce(&Generator, &BiomeIds) -> R,
-    ) -> Option<R> {
-        let mut guard = match self.cached.lock() {
-            Ok(guard) => guard,
-            Err(poisoned) => poisoned.into_inner(),
+    fn with_generator<R>(&self, seed: i64, sample: impl FnOnce(&Cached) -> R) -> Option<R> {
+        let cached = {
+            let mut guard = match self.cached.lock() {
+                Ok(guard) => guard,
+                Err(poisoned) => poisoned.into_inner(),
+            };
+            let stale = guard.as_ref().is_none_or(|cached| cached.seed != seed);
+            if stale {
+                let data = Path::new(vfs::ROOT);
+                let generator = Generator::new(seed, data).ok()?;
+                let biome_ids = load_biome_ids(data).ok()?;
+                let biome_colors = biome_ids
+                    .keys()
+                    .map(|name| (*name, biome_color(name)))
+                    .collect();
+                *guard = Some(Arc::new(Cached {
+                    seed,
+                    generator,
+                    biome_ids,
+                    biome_colors,
+                }));
+            }
+            Arc::clone(guard.as_ref()?)
         };
-        let stale = guard.as_ref().is_none_or(|cached| cached.seed != seed);
-        if stale {
-            let data = Path::new(vfs::ROOT);
-            let generator = Generator::new(seed, data).ok()?;
-            let biome_ids = load_biome_ids(data).ok()?;
-            *guard = Some(Cached {
-                seed,
-                generator,
-                biome_ids,
-            });
-        }
-        guard
-            .as_ref()
-            .map(|cached| sample(&cached.generator, &cached.biome_ids))
+        Some(sample(&cached))
     }
 
     fn sample_overworld_cell(&self, seed: Seed, cell_x: i32, cell_z: i32) -> Option<SurfaceSample> {
-        self.with_generator(seed.as_i64(), |generator, biome_ids| {
-            let (biome_name, raw_height) = generator.approx_surface_cell(cell_x, cell_z);
+        self.with_generator(seed.as_i64(), |cached| {
+            let (biome_name, raw_height) = cached.generator.approx_surface_cell(cell_x, cell_z);
             let height = raw_height.clamp(-64, 320) as i16;
-            let biome_id = biome_ids.get(biome_name).copied().unwrap_or(0);
+            let biome_id = cached.biome_ids.get(biome_name).copied().unwrap_or(0);
+            let base_color_rgba = cached
+                .biome_colors
+                .get(biome_name)
+                .copied()
+                .unwrap_or_else(|| biome_color(biome_name));
             SurfaceSample {
                 biome_id,
                 height,
-                base_color_rgba: biome_color(biome_name),
+                base_color_rgba,
             }
         })
     }
