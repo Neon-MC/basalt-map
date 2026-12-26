@@ -162,11 +162,13 @@ async fn player_poll_loop(
             _ = ticker.tick() => {
                 let mut entries = Vec::new();
                 for player in server.players() {
-                    match timeout(PLAYER_INFO_TIMEOUT, player.info().get()).await {
+                    // `PlayerRef` só traz identidade; posição/dimensão vêm de `PlayerHandle::info`.
+                    let player_handle = server.player_handle(player.runtime_id);
+                    match timeout(PLAYER_INFO_TIMEOUT, player_handle.info().get()).await {
                         Ok(Some(info)) => entries.push(player_entry(info)),
                         Ok(None) => {}
                         Err(_) => warn!(
-                            runtime_id = player.runtime_id(),
+                            runtime_id = player.runtime_id,
                             "basalt-map-net: timeout ao consultar jogador"
                         ),
                     }
