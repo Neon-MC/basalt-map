@@ -10,10 +10,11 @@ mod sync_worker;
 mod tile_store;
 mod worker;
 
-use bm_core::{BlockPos, Dimension, PlayerState, Seed, Waypoint, TILE_BLOCKS};
+use bm_core::{BlockPos, Dimension, PlayerState, Seed, TilePos, Waypoint, TILE_BLOCKS};
 use bm_map::{
-    recommended_cache_capacity, visible_tiles, Camera, PinchAnchor, TileBuffer, TileKey,
-    TileRequestQueue, TILE_SIDE,
+    recommended_cache_capacity, tile_base_factor, tile_level_for_zoom, tile_span_blocks,
+    visible_tiles_at_level, Camera, PinchAnchor, TileBuffer, TileKey, TileRequestQueue,
+    MAX_TILE_LEVEL, TILE_SIDE,
 };
 use bm_storage::{
     AppSettings, ConnectionMode, FileSettingsStore, FileTileDiskCache, SettingsStore,
@@ -38,19 +39,42 @@ slint::include_modules!();
 const DEFAULT_VIEWPORT_W: u32 = 384;
 const DEFAULT_VIEWPORT_H: u32 = 512;
 const MAX_VIEWPORT_DIM: u32 = 2048;
-const MAX_IN_FLIGHT_JOBS: usize = 4;
-/// Anel de tiles considerado no dimensionamento do cache (reservado para o PASSO 2).
+/// Anel de tiles considerado no dimensionamento do cache.
 const PREFETCH_RING_TILES: usize = 1;
+/// Fator de capacidade durante a troca de nível: o nível anterior continua
+/// visível como fallback enquanto os tiles do novo nível são gerados.
+const LEVEL_TRANSITION_CAPACITY_FACTOR: usize = 2;
 const PLAYER_RGBA: u32 = 0x3BA5_5DFF;
 
 fn viewport_dim(value: f32) -> Option<u32> {
     (value.is_finite() && value >= 1.0).then(|| (value.round() as u32).clamp(1, MAX_VIEWPORT_DIM))
 }
 
-/// Capacidade do cache de imagens para a viewport atual, no zoom mínimo, já
-/// incluindo o anel de prefetch reservado para o PASSO 2.
+/// Capacidade do cache de imagens para um nível de escala na viewport atual,
+/// no zoom mínimo, já incluindo o anel de prefetch.
 fn cache_capacity_for_viewport(width: u32, height: u32) -> usize {
     recommended_cache_capacity(f64::from(width), f64::from(height), PREFETCH_RING_TILES)
+}
+
+/// Capacidade durante a troca de nível (nível ativo + fallback do anterior).
+fn transition_cache_capacity(base: usize) -> usize {
+    base.saturating_mul(LEVEL_TRANSITION_CAPACITY_FACTOR)
+}
+
+fn map_tile_item(key: &TileKey, image: Image) -> MapTile {
+    MapTile {
+        tx: key.pos.x,
+        tz: key.pos.z,
+        factor: key.base_factor(),
+        img: image,
+    }
+}
+
+fn remove_from_model(keys: &mut Vec<TileKey>, model: &Rc<VecModel<MapTile>>, key: &TileKey) {
+    if let Some(idx) = keys.iter().position(|k| k == key) {
+        keys.remove(idx);
+        let _ = model.remove(idx);
+    }
 }
 
 /// Separa uma coordenada de mundo em índice de tile e posição local `[0, 256)`,
@@ -102,9 +126,12 @@ pub struct AppController {
     dimension: Dimension,
     seed: Seed,
     show_terrain: bool,
+    tile_level: u8,
     tiles: TileImageCache,
     map_tiles: Rc<VecModel<MapTile>>,
     tile_model_keys: Vec<TileKey>,
+    fallback_tiles: Rc<VecModel<MapTile>>,
+    fallback_model_keys: Vec<TileKey>,
     queue: TileRequestQueue,
     in_flight: usize,
     tile_revisions: HashMap<TileKey, u64>,
@@ -157,9 +184,12 @@ impl AppController {
             dimension: Dimension::Overworld,
             seed,
             show_terrain: true,
+            tile_level: 0,
             tiles: TileImageCache::new(capacity),
             map_tiles: Rc::new(VecModel::from(Vec::<MapTile>::new())),
             tile_model_keys: Vec::new(),
+            fallback_tiles: Rc::new(VecModel::from(Vec::<MapTile>::new())),
+            fallback_model_keys: Vec::new(),
             queue: TileRequestQueue::default(),
             in_flight: 0,
             tile_revisions: HashMap::new(),
@@ -184,14 +214,19 @@ impl AppController {
     }
 
     fn dispatch_pending(&mut self) {
-        let center_tx = self.camera.center_x / f64::from(TILE_BLOCKS);
-        let center_tz = self.camera.center_z / f64::from(TILE_BLOCKS);
+        let span = f64::from(tile_span_blocks(self.tile_level));
+        let center_tx = self.camera.center_x / span;
+        let center_tz = self.camera.center_z / span;
 
-        while self.in_flight < MAX_IN_FLIGHT_JOBS {
+        let max_in_flight = self.worker.max_in_flight();
+        while self.in_flight < max_in_flight {
             let Some(key) = self.queue.pop_nearest(center_tx, center_tz) else {
                 break;
             };
-            let deltas = self.sync.deltas.for_tile(key.dimension, key.pos);
+            let deltas = self
+                .sync
+                .deltas
+                .for_tile_at_level(key.dimension, key.pos, key.level);
             if self.worker.submit(TileJob { key, deltas }) {
                 let revision = *self.tile_revisions.get(&key).unwrap_or(&0);
                 self.job_revisions.insert(key, revision);
@@ -204,66 +239,162 @@ impl AppController {
     }
 
     fn tick_perf(&mut self, window: &MainWindow) {
-        if let Some(report) = self.perf.tick(self.tiles.len(), self.tiles.capacity()) {
+        if let Some(report) =
+            self.perf
+                .tick(self.tiles.len(), self.tiles.capacity(), self.tile_level)
+        {
             eprintln!("PERF {}", report.replace('\n', " | "));
             window.set_perf_text(report.into());
         }
     }
 
-    fn remove_tile_from_model(&mut self, key: &TileKey) {
-        if let Some(idx) = self.tile_model_keys.iter().position(|k| k == key) {
-            self.tile_model_keys.remove(idx);
-            let _ = self.map_tiles.remove(idx);
-        }
+    fn remove_tile_from_models(&mut self, key: &TileKey) {
+        remove_from_model(&mut self.tile_model_keys, &self.map_tiles, key);
+        remove_from_model(&mut self.fallback_model_keys, &self.fallback_tiles, key);
     }
 
     fn insert_tile(&mut self, key: TileKey, image: Image) {
         let evicted = self.tiles.insert(key, image.clone());
         for old in evicted {
-            self.remove_tile_from_model(&old);
+            self.remove_tile_from_models(&old);
         }
-        let item = MapTile {
-            tx: key.pos.x,
-            tz: key.pos.z,
-            img: image,
-        };
-        if let Some(idx) = self.tile_model_keys.iter().position(|k| *k == key) {
-            self.map_tiles.set_row_data(idx, item);
+        let item = map_tile_item(&key, image);
+        if key.level == self.tile_level {
+            if let Some(idx) = self.tile_model_keys.iter().position(|k| *k == key) {
+                self.map_tiles.set_row_data(idx, item);
+            } else {
+                self.tile_model_keys.push(key);
+                self.map_tiles.push(item);
+            }
+        } else if let Some(idx) = self.fallback_model_keys.iter().position(|k| *k == key) {
+            self.fallback_tiles.set_row_data(idx, item);
         } else {
-            self.tile_model_keys.push(key);
-            self.map_tiles.push(item);
+            self.fallback_model_keys.push(key);
+            self.fallback_tiles.push(item);
         }
     }
 
     fn invalidate_tile(&mut self, key: &TileKey) {
         if self.tiles.invalidate(key) {
-            self.remove_tile_from_model(key);
+            self.remove_tile_from_models(key);
+        }
+    }
+
+    /// Invalida o tile em todos os níveis de escala que cobrem o tile base
+    /// informado (usado quando chegam deltas de blocos).
+    fn invalidate_block_tile(&mut self, dimension: Dimension, base_pos: TilePos) {
+        for level in 0..=MAX_TILE_LEVEL {
+            let factor = tile_base_factor(level);
+            let pos = TilePos::new(base_pos.x.div_euclid(factor), base_pos.z.div_euclid(factor));
+            let key = TileKey::with_level(self.seed, dimension, pos, level);
+            self.invalidate_tile(&key);
+            if self.job_revisions.contains_key(&key) {
+                *self.tile_revisions.entry(key).or_default() += 1;
+            }
         }
     }
 
     fn clear_tiles(&mut self) {
+        // Cancela pedidos em voo da seed/dimensão anterior: o pool os descarta
+        // sem gerar tiles que seriam jogados fora.
+        self.worker.bump_epoch();
         let _ = self.tiles.clear();
         self.tile_model_keys.clear();
         self.map_tiles.clear();
+        self.fallback_model_keys.clear();
+        self.fallback_tiles.clear();
     }
 
     fn update_cache_capacity(&mut self) {
-        let capacity = cache_capacity_for_viewport(self.viewport_w, self.viewport_h);
+        let base = cache_capacity_for_viewport(self.viewport_w, self.viewport_h);
+        let capacity = if self.fallback_model_keys.is_empty() {
+            base
+        } else {
+            transition_cache_capacity(base)
+        };
         let evicted = self.tiles.set_capacity(capacity);
         for key in evicted {
-            self.remove_tile_from_model(&key);
+            self.remove_tile_from_models(&key);
         }
+    }
+
+    /// Troca o nível de escala ativo: tiles do nível novo já em cache viram
+    /// ativos; tiles de qualquer outro nível em cache viram reserva, desenhados
+    /// do mais grosso (fundo) para o mais fino (topo) por baixo do nível ativo
+    /// até o novo nível cobrir todos os visíveis. Isso evita tela preta quando
+    /// o zoom atravessa vários níveis de uma vez (ex.: 0 -> 1 -> 2 -> 3).
+    fn switch_tile_level(&mut self, new_level: u8) {
+        if new_level == self.tile_level {
+            return;
+        }
+        self.tile_level = new_level;
+        self.queue.clear_pending();
+        // Pedidos do nível anterior que já estavam em voo são cancelados no
+        // pool, liberando os trabalhadores para gerar o nível novo.
+        self.worker.bump_epoch();
+
+        let keys = self.tiles.keys();
+        self.tile_model_keys.clear();
+        self.map_tiles.clear();
+        self.fallback_model_keys.clear();
+        self.fallback_tiles.clear();
+
+        let mut fallback_keys: Vec<TileKey> = keys
+            .iter()
+            .copied()
+            .filter(|key| key.level != new_level)
+            .collect();
+        // Nível maior é mais grosso: fica embaixo; o mais fino por cima.
+        fallback_keys.sort_by(|a, b| b.level.cmp(&a.level));
+
+        for key in keys {
+            let Some(image) = self.tiles.peek(&key).cloned() else {
+                continue;
+            };
+            if key.level == new_level {
+                self.tile_model_keys.push(key);
+                self.map_tiles.push(map_tile_item(&key, image));
+            }
+        }
+        for key in fallback_keys {
+            let Some(image) = self.tiles.peek(&key).cloned() else {
+                continue;
+            };
+            self.fallback_model_keys.push(key);
+            self.fallback_tiles.push(map_tile_item(&key, image));
+        }
+        self.update_cache_capacity();
+    }
+
+    /// Descarta a reserva dos níveis anteriores quando o nível ativo já cobre
+    /// todos os tiles visíveis, liberando a capacidade extra do cache.
+    fn drop_fallback_tiles(&mut self) {
+        if self.fallback_model_keys.is_empty() {
+            return;
+        }
+        let keys: Vec<TileKey> = self.fallback_model_keys.drain(..).collect();
+        for key in keys {
+            self.tiles.invalidate(&key);
+        }
+        self.fallback_tiles.clear();
+        self.update_cache_capacity();
     }
 
     /// Percorre os tiles visíveis + anel de prefetch: promove os já carregados na
     /// LRU e enfileira apenas os ausentes. Visíveis têm prioridade; anel só
     /// entra na fila quando não falta nenhum visível.
     fn update_visible_tiles(&mut self) {
+        let desired = tile_level_for_zoom(self.tile_level, self.camera.pixels_per_block);
+        if desired != self.tile_level {
+            self.switch_tile_level(desired);
+        }
+
         let visible = if self.show_terrain {
-            visible_tiles(
+            visible_tiles_at_level(
                 &self.camera,
                 f64::from(self.viewport_w),
                 f64::from(self.viewport_h),
+                self.tile_level,
             )
         } else {
             Vec::new()
@@ -272,7 +403,7 @@ impl AppController {
         // 1) Promove visíveis e enfileira ausentes (prioridade)
         let mut missing_visible = 0usize;
         for pos in &visible {
-            let key = TileKey::new(self.seed, self.dimension, *pos);
+            let key = TileKey::with_level(self.seed, self.dimension, *pos, self.tile_level);
             if self.tiles.contains(&key) {
                 self.tiles.touch(&key);
             } else {
@@ -281,11 +412,12 @@ impl AppController {
             }
         }
 
-        // 2) Anel de prefetch só se não houver visíveis faltando
+        // 2) Sem visíveis faltando: descarta o fallback e enfileira o anel
         if missing_visible == 0 {
+            self.drop_fallback_tiles();
             let ring = bm_map::prefetch_ring(&visible, PREFETCH_RING_TILES);
             for pos in ring {
-                let key = TileKey::new(self.seed, self.dimension, pos);
+                let key = TileKey::with_level(self.seed, self.dimension, pos, self.tile_level);
                 if !self.tiles.contains(&key) {
                     self.queue.enqueue(key);
                 }
@@ -312,10 +444,19 @@ impl AppController {
             self.in_flight = self.in_flight.saturating_sub(1);
             self.queue.mark_done(&item.key);
             let submitted_revision = self.job_revisions.remove(&item.key).unwrap_or(0);
+            let Some(buffer) = item.buffer else {
+                // Pedido cancelado por troca de nível, seed ou dimensão.
+                continue;
+            };
+            if item.key.level != self.tile_level {
+                // Resultado de um nível que saiu da tela durante a troca; a
+                // revisão é mantida para invalidar um retorno rápido ao nível.
+                continue;
+            }
             let current_revision = *self.tile_revisions.get(&item.key).unwrap_or(&0);
             let current_world = item.key.seed == self.seed && item.key.dimension == self.dimension;
             if submitted_revision == current_revision && current_world {
-                let image = tile_image(&item.buffer);
+                let image = tile_image(&buffer);
                 self.insert_tile(item.key, image);
                 self.tile_revisions.remove(&item.key);
             } else if current_world {
@@ -350,11 +491,7 @@ impl AppController {
             self.sync_world_initialized = true;
         }
         for (dimension, pos) in &update.dirty_tiles {
-            let key = TileKey::new(self.seed, *dimension, *pos);
-            self.invalidate_tile(&key);
-            if self.job_revisions.contains_key(&key) {
-                *self.tile_revisions.entry(key).or_default() += 1;
-            }
+            self.invalidate_block_tile(*dimension, *pos);
         }
         self.sync.connection = update.connection;
         self.sync.server_name = update.server_name;
@@ -547,6 +684,7 @@ pub fn build_ui() -> Result<MainWindow, slint::PlatformError> {
     {
         let mut state = controller.borrow_mut();
         window.set_map_tiles(ModelRc::from(state.map_tiles.clone()));
+        window.set_fallback_tiles(ModelRc::from(state.fallback_tiles.clone()));
         window.set_player_markers(ModelRc::new(VecModel::from(Vec::<PlayerMarker>::new())));
         window.set_waypoint_markers(ModelRc::new(VecModel::from(Vec::<WaypointMarker>::new())));
         window.set_endpoint_input(state.settings.endpoint_url.clone().into());

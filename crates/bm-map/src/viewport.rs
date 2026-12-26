@@ -2,7 +2,7 @@
 
 use crate::cache::TileCache;
 use crate::camera::Camera;
-use crate::tile::{TileBuffer, TileKey, TILE_SIDE};
+use crate::tile::{tile_span_blocks, TileBuffer, TileKey, MAX_TILE_LEVEL, TILE_SIDE};
 use bm_core::{Dimension, Seed, TilePos, TILE_BLOCKS};
 use std::collections::HashMap;
 
@@ -12,22 +12,35 @@ pub const LOADING_TILE_BG_RGBA: u32 = 0x1013_18FF;
 /// Cor sutil das linhas de grade para tiles em carregamento.
 pub const LOADING_GRID_RGBA: u32 = 0x1D22_2BFF;
 
-/// Retorna todos os tiles que intersectam a viewport, ordenados por proximidade do centro.
+/// Retorna todos os tiles de nível `0` que intersectam a viewport, ordenados
+/// por proximidade do centro.
 pub fn visible_tiles(camera: &Camera, view_w: f64, view_h: f64) -> Vec<TilePos> {
+    visible_tiles_at_level(camera, view_w, view_h, 0)
+}
+
+/// Retorna todos os tiles do nível de escala `level` que intersectam a
+/// viewport, ordenados por proximidade do centro.
+pub fn visible_tiles_at_level(
+    camera: &Camera,
+    view_w: f64,
+    view_h: f64,
+    level: u8,
+) -> Vec<TilePos> {
     if view_w <= 0.0 || view_h <= 0.0 {
         return Vec::new();
     }
 
+    let span = tile_span_blocks(level);
     let (min_wx, min_wz) = camera.screen_to_world(0.0, 0.0, view_w, view_h);
     let (max_wx, max_wz) = camera.screen_to_world(view_w, view_h, view_w, view_h);
 
-    let tx0 = (min_wx.floor() as i32).div_euclid(TILE_BLOCKS);
-    let tz0 = (min_wz.floor() as i32).div_euclid(TILE_BLOCKS);
-    let tx1 = (max_wx.ceil() as i32).div_euclid(TILE_BLOCKS);
-    let tz1 = (max_wz.ceil() as i32).div_euclid(TILE_BLOCKS);
+    let tx0 = (min_wx.floor() as i32).div_euclid(span);
+    let tz0 = (min_wz.floor() as i32).div_euclid(span);
+    let tx1 = (max_wx.ceil() as i32).div_euclid(span);
+    let tz1 = (max_wz.ceil() as i32).div_euclid(span);
 
-    let center_tx = camera.center_x / f64::from(TILE_BLOCKS);
-    let center_tz = camera.center_z / f64::from(TILE_BLOCKS);
+    let center_tx = camera.center_x / f64::from(span);
+    let center_tz = camera.center_z / f64::from(span);
 
     let mut tiles = Vec::new();
     for tz in tz0..=tz1 {
@@ -146,13 +159,14 @@ pub fn compose_viewport(
 ///
 /// O cálculo usa o pior caso de alinhamento da câmera (um tile extra em cada
 /// eixo) somado a `ring_tiles` de cada lado, para que nenhum tile visível seja
-/// despejado enquanto ainda aparece na tela. Cada tile ocupa `256×256×4`
-/// (`262_144` bytes) de pixels RGBA.
+/// despejado enquanto ainda aparece na tela. No zoom mínimo o app usa o nível
+/// mais grosso ([`MAX_TILE_LEVEL`]), cujo tile cobre `2048` blocos. Cada tile
+/// ocupa `256×256×4` (`262_144` bytes) de pixels RGBA.
 pub fn recommended_cache_capacity(view_w: f64, view_h: f64, ring_tiles: usize) -> usize {
     if !view_w.is_finite() || !view_h.is_finite() || view_w <= 0.0 || view_h <= 0.0 {
         return 1;
     }
-    let tile_px = f64::from(TILE_BLOCKS) * Camera::MIN_ZOOM;
+    let tile_px = f64::from(tile_span_blocks(MAX_TILE_LEVEL)) * Camera::MIN_ZOOM;
     let ring = ring_tiles.saturating_mul(2);
     let cols = (view_w / tile_px).floor() as usize + 2 + ring;
     let rows = (view_h / tile_px).floor() as usize + 2 + ring;
@@ -186,13 +200,28 @@ mod tests {
             ..Camera::default()
         };
         for (w, h) in [(412.0, 820.0), (1024.0, 1366.0)] {
-            let tiles = visible_tiles(&cam, w, h);
+            let tiles = visible_tiles_at_level(&cam, w, h, MAX_TILE_LEVEL);
             assert!(
                 tiles.len() <= 128,
                 "zoom mínimo pediu {} tiles para {w}x{h}",
                 tiles.len()
             );
         }
+    }
+
+    #[test]
+    fn coarse_level_covers_same_world_area_with_fewer_tiles() {
+        let cam = Camera {
+            center_x: 0.0,
+            center_z: 0.0,
+            pixels_per_block: 0.125,
+        };
+        let base = visible_tiles(&cam, 412.0, 820.0);
+        let coarse = visible_tiles_at_level(&cam, 412.0, 820.0, MAX_TILE_LEVEL);
+        assert!(base.len() > 100);
+        assert!(coarse.len() <= 16);
+        assert!(coarse.contains(&TilePos::new(-1, -1)));
+        assert!(coarse.contains(&TilePos::new(0, 0)));
     }
 
     #[test]
@@ -211,7 +240,7 @@ mod tests {
                         center_z: -offset * 0.75,
                         pixels_per_block: Camera::MIN_ZOOM,
                     };
-                    let visible = visible_tiles(&cam, w, h).len();
+                    let visible = visible_tiles_at_level(&cam, w, h, MAX_TILE_LEVEL).len();
                     assert!(
                         visible <= capacity,
                         "{visible} tiles visíveis excedem a capacidade {capacity} para {w}x{h} (anel {ring})"
@@ -223,6 +252,36 @@ mod tests {
             recommended_cache_capacity(412.0, 820.0, 1)
                 > recommended_cache_capacity(412.0, 820.0, 0)
         );
+    }
+
+    #[test]
+    fn active_level_plus_ring_fits_cache_capacity_at_every_level() {
+        use crate::camera::{tile_level_for_zoom, LEVEL_COARSEN_BELOW_PX};
+        let ring = 1usize;
+        for (w, h) in [(412.0, 820.0), (1024.0, 1366.0), (384.0, 512.0)] {
+            let capacity = recommended_cache_capacity(w, h, ring);
+            for level in 0..=MAX_TILE_LEVEL {
+                // Menor zoom em que este nível continua ativo (limiar de engrossar).
+                let min_ppb = (LEVEL_COARSEN_BELOW_PX / f64::from(tile_span_blocks(level)))
+                    .max(Camera::MIN_ZOOM);
+                assert_eq!(tile_level_for_zoom(level, min_ppb), level);
+                for offset in [0.0, 37.0, 127.0, -64.5] {
+                    let cam = Camera {
+                        center_x: offset,
+                        center_z: -offset * 0.75,
+                        pixels_per_block: min_ppb,
+                    };
+                    let visible = visible_tiles_at_level(&cam, w, h, level);
+                    let extra = crate::prefetch_ring(&visible, ring);
+                    assert!(
+                        visible.len() + extra.len() <= capacity,
+                        "nível {level} em {w}x{h} com ppb {min_ppb} pede {} + {} tiles > capacidade {capacity}",
+                        visible.len(),
+                        extra.len()
+                    );
+                }
+            }
+        }
     }
 
     #[test]

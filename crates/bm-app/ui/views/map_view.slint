@@ -4,6 +4,8 @@ import { ActionButton, AppCard } from "../components/primitives.slint";
 export struct MapTile {
     tx: int,
     tz: int,
+    // Fator do nível de escala: 1 = 256 blocos, 2 = 512, 4 = 1024, 8 = 2048.
+    factor: int,
     img: image,
 }
 
@@ -25,6 +27,8 @@ export struct WaypointMarker {
 
 export component MapView inherits Rectangle {
     in property <[MapTile]> tiles: [];
+    // Nível anterior, desenhado por baixo enquanto o nível ativo é gerado.
+    in property <[MapTile]> fallback-tiles: [];
     in property <[PlayerMarker]> player-markers: [];
     in property <[WaypointMarker]> waypoint-markers: [];
     // Câmera em coordenadas de tile + fração local [0, 256) para manter
@@ -72,11 +76,33 @@ export component MapView inherits Rectangle {
         height: 100%;
         visible: root.show-terrain;
 
+        for tile in root.fallback-tiles : Image {
+            property <float> world-left: (tile.tx * tile.factor - root.camera-tx) * 256.0 - root.camera-frac-x;
+            property <float> world-top: (tile.tz * tile.factor - root.camera-tz) * 256.0 - root.camera-frac-z;
+            property <float> world-right: ((tile.tx + 1) * tile.factor - root.camera-tx) * 256.0 - root.camera-frac-x;
+            property <float> world-bottom: ((tile.tz + 1) * tile.factor - root.camera-tz) * 256.0 - root.camera-frac-z;
+            property <float> vw: root.width / 1px;
+            property <float> vh: root.height / 1px;
+            property <float> sx: Math.round(self.world-left * root.zoom-ppb + self.vw * 0.5);
+            property <float> sy: Math.round(self.world-top * root.zoom-ppb + self.vh * 0.5);
+            property <float> ex: Math.round(self.world-right * root.zoom-ppb + self.vw * 0.5);
+            property <float> ey: Math.round(self.world-bottom * root.zoom-ppb + self.vh * 0.5);
+
+            x: self.sx * 1px;
+            y: self.sy * 1px;
+            width: (self.ex - self.sx) * 1px;
+            height: (self.ey - self.sy) * 1px;
+            source: tile.img;
+            image-fit: fill;
+            image-rendering: pixelated;
+            visible: self.ex > 0 && self.sx < self.vw && self.ey > 0 && self.sy < self.vh;
+        }
+
         for tile in root.tiles : Image {
-            property <float> world-left: (tile.tx - root.camera-tx) * 256.0 - root.camera-frac-x;
-            property <float> world-top: (tile.tz - root.camera-tz) * 256.0 - root.camera-frac-z;
-            property <float> world-right: (tile.tx + 1 - root.camera-tx) * 256.0 - root.camera-frac-x;
-            property <float> world-bottom: (tile.tz + 1 - root.camera-tz) * 256.0 - root.camera-frac-z;
+            property <float> world-left: (tile.tx * tile.factor - root.camera-tx) * 256.0 - root.camera-frac-x;
+            property <float> world-top: (tile.tz * tile.factor - root.camera-tz) * 256.0 - root.camera-frac-z;
+            property <float> world-right: ((tile.tx + 1) * tile.factor - root.camera-tx) * 256.0 - root.camera-frac-x;
+            property <float> world-bottom: ((tile.tz + 1) * tile.factor - root.camera-tz) * 256.0 - root.camera-frac-z;
             property <float> vw: root.width / 1px;
             property <float> vh: root.height / 1px;
             property <float> sx: Math.round(self.world-left * root.zoom-ppb + self.vw * 0.5);

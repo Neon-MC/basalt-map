@@ -6,7 +6,7 @@
 pub mod fs_util;
 pub mod tile_cache;
 
-use bm_core::{BlockDelta, BlockPos, Dimension, Seed, TilePos, Waypoint};
+use bm_core::{BlockDelta, BlockPos, Dimension, Seed, TilePos, Waypoint, TILE_BLOCKS};
 use fs_util::atomic_write;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -125,11 +125,34 @@ impl InMemoryDeltaStore {
         true
     }
 
-    /// Retorna todos os deltas que pertencem a um tile específico.
+    /// Retorna todos os deltas que pertencem a um tile específico de nível `0`.
     pub fn for_tile(&self, dimension: Dimension, tile: TilePos) -> Vec<BlockDelta> {
+        self.for_tile_at_level(dimension, tile, 0)
+    }
+
+    /// Retorna todos os deltas que caem na área de um tile do nível de escala
+    /// informado (`level = 0` cobre `256` blocos; cada nível dobra o lado).
+    pub fn for_tile_at_level(
+        &self,
+        dimension: Dimension,
+        tile: TilePos,
+        level: u8,
+    ) -> Vec<BlockDelta> {
+        let span = i64::from(TILE_BLOCKS) << u32::from(level.min(31));
+        let x0 = i64::from(tile.x) * span;
+        let z0 = i64::from(tile.z) * span;
+        let x1 = x0 + span;
+        let z1 = z0 + span;
         self.entries
             .values()
-            .filter(|d| d.dimension == dimension && d.pos.tile() == tile)
+            .filter(|d| {
+                if d.dimension != dimension {
+                    return false;
+                }
+                let x = i64::from(d.pos.x);
+                let z = i64::from(d.pos.z);
+                x >= x0 && x < x1 && z >= z0 && z < z1
+            })
             .cloned()
             .collect()
     }
@@ -188,9 +211,20 @@ impl FileDeltaStore {
         atomic_write(&self.path, &raw)
     }
 
-    /// Retorna todos os deltas que pertencem a um tile específico.
+    /// Retorna todos os deltas que pertencem a um tile específico de nível `0`.
     pub fn for_tile(&self, dimension: Dimension, tile: TilePos) -> Vec<BlockDelta> {
         self.inner.for_tile(dimension, tile)
+    }
+
+    /// Retorna todos os deltas que caem na área de um tile do nível de escala
+    /// informado.
+    pub fn for_tile_at_level(
+        &self,
+        dimension: Dimension,
+        tile: TilePos,
+        level: u8,
+    ) -> Vec<BlockDelta> {
+        self.inner.for_tile_at_level(dimension, tile, level)
     }
 
     /// Caminho do arquivo JSON.
@@ -240,6 +274,29 @@ mod tests {
         }));
         let found = store.for_tile(Dimension::Overworld, pos.tile());
         assert_eq!(found[0].block_id, "minecraft:dirt");
+    }
+
+    #[test]
+    fn delta_store_filters_by_coarse_tile_area() {
+        let mut store = InMemoryDeltaStore::default();
+        for (x, z) in [(300, 260), (-1, 0), (512, 0)] {
+            store.upsert(BlockDelta {
+                dimension: Dimension::Overworld,
+                pos: BlockPos::new(x, 64, z),
+                block_id: "minecraft:stone_bricks".to_string(),
+                updated_at_ms: 100,
+            });
+        }
+        let level1_origin = store.for_tile_at_level(Dimension::Overworld, TilePos::new(0, 0), 1);
+        assert_eq!(level1_origin.len(), 1);
+        assert_eq!(level1_origin[0].pos, BlockPos::new(300, 64, 260));
+
+        let level1_negative = store.for_tile_at_level(Dimension::Overworld, TilePos::new(-1, 0), 1);
+        assert_eq!(level1_negative.len(), 1);
+        assert_eq!(level1_negative[0].pos, BlockPos::new(-1, 64, 0));
+
+        let level2 = store.for_tile_at_level(Dimension::Overworld, TilePos::new(0, 0), 2);
+        assert_eq!(level2.len(), 2);
     }
 
     #[test]

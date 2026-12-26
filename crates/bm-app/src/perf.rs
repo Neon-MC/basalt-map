@@ -192,7 +192,12 @@ mod enabled {
         ///
         /// Devolve o resumo de quatro linhas (HUD). O chamador decide como
         /// publicá-lo; sem atividade devolve `None` e reinicia o intervalo.
-        pub fn tick(&mut self, cache_len: usize, cache_capacity: usize) -> Option<String> {
+        pub fn tick(
+            &mut self,
+            cache_len: usize,
+            cache_capacity: usize,
+            tile_level: u8,
+        ) -> Option<String> {
             let elapsed = self.period_started.elapsed();
             if elapsed < REPORT_INTERVAL {
                 return None;
@@ -215,7 +220,7 @@ mod enabled {
             let capacity_mib = (cache_capacity * 262_144) as f64 / (1024.0 * 1024.0);
             let report = format!(
                 "pan {pan_per_s:.1}/s · zoom {zoom_per_s:.1}/s · pinça {pinch_per_s:.1}/s · sem_cache {}\n\
-                tiles {cache_len}/{cache_capacity} ({mem_mib:.1}/{capacity_mib:.1} MiB) · \
+                tiles {cache_len}/{cache_capacity} ({mem_mib:.1}/{capacity_mib:.1} MiB) · nível {tile_level} · \
                 compose_viewport 0 · compose_overlay 0\n\
                 sync_ui {ui_avg:.2}/{:.2} ms (avg/máx) · {} eventos\n\
                 quadro {frame_avg:.2}/{:.2} ms · passo {step_avg:.2}/{:.2} ms · {}q",
@@ -268,7 +273,12 @@ impl PerfProbe {
     pub fn record_sync_ui(&mut self, _elapsed: Duration) {}
 
     /// Nunca emite relatório.
-    pub fn tick(&mut self, _cache_len: usize, _cache_capacity: usize) -> Option<String> {
+    pub fn tick(
+        &mut self,
+        _cache_len: usize,
+        _cache_capacity: usize,
+        _tile_level: u8,
+    ) -> Option<String> {
         None
     }
 }

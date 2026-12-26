@@ -6,6 +6,34 @@ use bm_worldgen::{SurfaceSample, WorldGenerator};
 /// Largura e altura de um tile em pixels (`256`, 1 pixel por bloco no zoom base).
 pub const TILE_SIDE: usize = TILE_BLOCKS as usize;
 
+/// Nível de escala mais grosso suportado.
+///
+/// No nível `0` cada tile cobre `256` blocos (`1` bloco por pixel); cada nível
+/// seguinte dobra a área coberta (`512`, `1024`, `2048` blocos por lado).
+pub const MAX_TILE_LEVEL: u8 = 3;
+
+/// Quantidade de blocos por lado de um tile no nível de escala informado
+/// (`256 << level`, limitado a [`MAX_TILE_LEVEL`]).
+pub const fn tile_span_blocks(level: u8) -> i32 {
+    let level = if level > MAX_TILE_LEVEL {
+        MAX_TILE_LEVEL
+    } else {
+        level
+    };
+    TILE_BLOCKS << level
+}
+
+/// Fator em relação à grade base no nível informado (`1 << level`): quantos
+/// tiles de nível `0` cabem por lado de um tile desse nível.
+pub const fn tile_base_factor(level: u8) -> i32 {
+    let level = if level > MAX_TILE_LEVEL {
+        MAX_TILE_LEVEL
+    } else {
+        level
+    };
+    1 << level
+}
+
 /// Chave única de identificação de um tile renderizado.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct TileKey {
@@ -13,18 +41,53 @@ pub struct TileKey {
     pub seed: Seed,
     /// Dimensão do tile.
     pub dimension: Dimension,
-    /// Coordenada discreta do tile.
+    /// Coordenada discreta do tile na grade do nível `level`.
     pub pos: TilePos,
+    /// Nível de escala (`0` = 256 blocos por tile; até [`MAX_TILE_LEVEL`]).
+    pub level: u8,
 }
 
 impl TileKey {
-    /// Cria uma nova chave de tile.
+    /// Cria uma nova chave de tile no nível base (`level = 0`).
     pub const fn new(seed: Seed, dimension: Dimension, pos: TilePos) -> Self {
         Self {
             seed,
             dimension,
             pos,
+            level: 0,
         }
+    }
+
+    /// Cria uma chave de tile no nível de escala informado (limitado a
+    /// [`MAX_TILE_LEVEL`]).
+    pub const fn with_level(seed: Seed, dimension: Dimension, pos: TilePos, level: u8) -> Self {
+        let level = if level > MAX_TILE_LEVEL {
+            MAX_TILE_LEVEL
+        } else {
+            level
+        };
+        Self {
+            seed,
+            dimension,
+            pos,
+            level,
+        }
+    }
+
+    /// Quantidade de blocos por lado do tile neste nível (`256 << level`).
+    pub const fn blocks_per_side(&self) -> i32 {
+        tile_span_blocks(self.level)
+    }
+
+    /// Fator em relação à grade base (`1 << level`).
+    pub const fn base_factor(&self) -> i32 {
+        tile_base_factor(self.level)
+    }
+
+    /// Bloco mínimo `(x, z)` (canto noroeste) coberto por este tile neste nível.
+    pub const fn origin_block(&self) -> (i32, i32) {
+        let span = self.blocks_per_side();
+        (self.pos.x * span, self.pos.z * span)
     }
 }
 
@@ -109,48 +172,46 @@ fn shade_terrain(rgba: u32, height: i16, northwest_height: i16) -> u32 {
 /// Lado de uma célula de amostragem em blocos.
 const CELL_BLOCKS: usize = 4;
 
-/// Células por lado de um tile (`256 / 4 = 64`).
-const CELLS_PER_SIDE: usize = TILE_SIDE / CELL_BLOCKS;
-
-/// Células por lado na grade de amostragem, incluindo a borda noroeste usada
-/// pelo sombreamento (`64 + 1 = 65`).
-const SAMPLE_GRID_SIDE: usize = CELLS_PER_SIDE + 1;
-
 /// Compõe um tile combinando a camada base da seed com os deltas pertencentes ao tile.
 ///
-/// A base é amostrada numa grade de células 4×4 (com uma célula extra a noroeste
-/// para o sombreamento) e cada célula pinta um bloco de 4×4 pixels. Os deltas
-/// continuam sendo aplicados na resolução de 1 bloco.
+/// Em todos os níveis a base é amostrada numa grade fixa de `65×65` células
+/// (uma a mais a noroeste para o sombreamento), com passo de `2^level` células
+/// de 4 blocos entre amostras. Cada amostra pinta um bloco de `4×4` pixels,
+/// então cada pixel cobre `2^level` blocos e o custo de geração é o mesmo do
+/// nível `0` em qualquer nível. Os deltas continuam sendo aplicados na
+/// resolução de 1 bloco, projetados para o pixel correspondente no nível.
 pub fn compose_tile(
     generator: &dyn WorldGenerator,
     key: TileKey,
     deltas: &[BlockDelta],
 ) -> TileBuffer {
-    let (origin_x, origin_z) = key.pos.origin_block();
+    let level = usize::from(key.level.min(MAX_TILE_LEVEL));
+    // Passo entre amostras em células de 4 blocos: 4 * 2^level blocos por amostra.
+    let stride = 1usize << level;
+    let (origin_x, origin_z) = key.origin_block();
     let origin_cell_x = origin_x.div_euclid(CELL_BLOCKS as i32);
     let origin_cell_z = origin_z.div_euclid(CELL_BLOCKS as i32);
-    let mut cells = [[None; SAMPLE_GRID_SIDE]; SAMPLE_GRID_SIDE];
+    let mut buffer = TileBuffer::filled(0x0000_00FF);
 
-    for (gz, row) in cells.iter_mut().enumerate() {
-        let cell_z = origin_cell_z + gz as i32 - 1;
-        for (gx, slot) in row.iter_mut().enumerate() {
-            let cell_x = origin_cell_x + gx as i32 - 1;
-            *slot = Some(generator.sample_surface_cell(key.seed, key.dimension, cell_x, cell_z));
+    let cells_per_side = TILE_SIDE / CELL_BLOCKS;
+    let sample_side = cells_per_side + 1;
+    let mut cells = Vec::with_capacity(sample_side * sample_side);
+    for gz in 0..sample_side {
+        let cell_z = origin_cell_z + (gz as i32 - 1) * stride as i32;
+        for gx in 0..sample_side {
+            let cell_x = origin_cell_x + (gx as i32 - 1) * stride as i32;
+            cells.push(generator.sample_surface_cell(key.seed, key.dimension, cell_x, cell_z));
         }
     }
 
-    let cell_at = |row: usize, col: usize| -> SurfaceSample {
-        cells[row][col].expect("célula da grade sempre preenchida")
-    };
-
-    let mut buffer = TileBuffer::filled(0x0000_00FF);
+    let cell_at = |row: usize, col: usize| -> SurfaceSample { cells[row * sample_side + col] };
     for lz in 0..TILE_SIDE {
         let cz = lz / CELL_BLOCKS;
+        let nw_cz = if lz % CELL_BLOCKS == 0 { cz } else { cz + 1 };
         for lx in 0..TILE_SIDE {
             let cx = lx / CELL_BLOCKS;
             let sample = cell_at(cz + 1, cx + 1);
             let nw_cx = if lx % CELL_BLOCKS == 0 { cx } else { cx + 1 };
-            let nw_cz = if lz % CELL_BLOCKS == 0 { cz } else { cz + 1 };
             let northwest = cell_at(nw_cz, nw_cx);
             buffer.set_pixel(
                 lx,
@@ -160,11 +221,20 @@ pub fn compose_tile(
         }
     }
 
+    let span = i64::from(key.blocks_per_side());
+    let pixel_step = i64::from(key.base_factor());
     for delta in deltas {
-        if delta.dimension == key.dimension && delta.pos.tile() == key.pos {
-            let (lx, lz) = delta.pos.tile_local();
-            buffer.set_pixel(lx, lz, delta_color_rgba(&delta.block_id));
+        if delta.dimension != key.dimension {
+            continue;
         }
+        let dx = i64::from(delta.pos.x) - i64::from(origin_x);
+        let dz = i64::from(delta.pos.z) - i64::from(origin_z);
+        if !(0..span).contains(&dx) || !(0..span).contains(&dz) {
+            continue;
+        }
+        let lx = (dx / pixel_step) as usize;
+        let lz = (dz / pixel_step) as usize;
+        buffer.set_pixel(lx, lz, delta_color_rgba(&delta.block_id));
     }
 
     buffer
@@ -286,5 +356,129 @@ mod tests {
         };
         let tile = compose_tile(&PlaceholderWorldGenerator, key, &[delta]);
         assert_eq!(tile.get_pixel(12, 34), Some(0x8A8E_94FF));
+    }
+
+    #[test]
+    fn tile_key_level_scales_span_origin_and_factor() {
+        let base = TileKey::new(Seed(7), Dimension::Overworld, TilePos::new(-1, 2));
+        assert_eq!(base.blocks_per_side(), 256);
+        assert_eq!(base.origin_block(), (-256, 512));
+
+        let coarse = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(-1, 2), 2);
+        assert_eq!(coarse.blocks_per_side(), 1024);
+        assert_eq!(coarse.origin_block(), (-1024, 2048));
+        assert_eq!(coarse.base_factor(), 4);
+        assert_ne!(base, coarse);
+
+        let clamped = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(0, 0), 99);
+        assert_eq!(clamped.level, MAX_TILE_LEVEL);
+        assert_eq!(clamped.blocks_per_side(), tile_span_blocks(MAX_TILE_LEVEL));
+    }
+
+    #[test]
+    fn every_level_samples_the_same_65_by_65_cell_grid() {
+        for level in 0..=MAX_TILE_LEVEL {
+            let key = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(0, 0), level);
+            let generator = GridCountingGenerator {
+                cells: AtomicUsize::new(0),
+                blocks: AtomicUsize::new(0),
+            };
+            let tile = compose_tile(&generator, key, &[]);
+            assert_eq!(
+                generator.cells.load(Ordering::Relaxed),
+                65 * 65,
+                "nível {level} deve manter o custo de 65x65 amostras"
+            );
+            assert_eq!(generator.blocks.load(Ordering::Relaxed), 0);
+            assert_eq!(tile.get_pixel(0, 0), Some(0x4080_40FF));
+            assert_eq!(tile.get_pixel(255, 255), Some(0x4080_40FF));
+        }
+    }
+
+    #[test]
+    fn coarse_level_samples_stride_cells_proportional_to_level() {
+        #[derive(Default)]
+        struct RecordingGenerator {
+            cells: std::sync::Mutex<Vec<(i32, i32)>>,
+        }
+        impl WorldGenerator for RecordingGenerator {
+            fn sample_surface(
+                &self,
+                _seed: Seed,
+                _dimension: Dimension,
+                _x: i32,
+                _z: i32,
+            ) -> SurfaceSample {
+                panic!("compose_tile não deve amostrar bloco a bloco no caminho do mapa");
+            }
+
+            fn sample_surface_cell(
+                &self,
+                _seed: Seed,
+                _dimension: Dimension,
+                cell_x: i32,
+                cell_z: i32,
+            ) -> SurfaceSample {
+                self.cells.lock().unwrap().push((cell_x, cell_z));
+                SurfaceSample {
+                    biome_id: 1,
+                    height: 64,
+                    base_color_rgba: 0x4080_40FF,
+                }
+            }
+        }
+
+        for (level, origin, last) in [
+            (0u8, -1i32, 63i32),
+            (1, -2, 126),
+            (2, -4, 252),
+            (3, -8, 504),
+        ] {
+            let key = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(0, 0), level);
+            let generator = RecordingGenerator::default();
+            let _ = compose_tile(&generator, key, &[]);
+            let cells = generator.cells.lock().unwrap();
+            assert_eq!(cells.len(), 65 * 65);
+            assert_eq!(
+                cells[0],
+                (origin, origin),
+                "primeira amostra do nível {level}"
+            );
+            assert_eq!(cells[64], (last, origin), "coluna 64 da 1a linha");
+            assert_eq!(cells.last().copied(), Some((last, last)));
+        }
+    }
+
+    #[test]
+    fn delta_lands_in_scaled_pixel_at_coarse_level() {
+        let key = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(0, 0), 1);
+        let inside = BlockDelta {
+            dimension: Dimension::Overworld,
+            pos: BlockPos::new(300, 70, 260),
+            block_id: "minecraft:stone_bricks".to_string(),
+            updated_at_ms: 100,
+        };
+        let outside = BlockDelta {
+            dimension: Dimension::Overworld,
+            pos: BlockPos::new(512, 70, 0),
+            block_id: "minecraft:stone_bricks".to_string(),
+            updated_at_ms: 100,
+        };
+        let tile = compose_tile(&PlaceholderWorldGenerator, key, &[inside, outside]);
+        assert_eq!(tile.get_pixel(150, 130), Some(0x8A8E_94FF));
+        assert_ne!(tile.get_pixel(0, 0), Some(0x8A8E_94FF));
+    }
+
+    #[test]
+    fn delta_at_negative_coarse_tile_maps_to_last_pixel() {
+        let key = TileKey::with_level(Seed(7), Dimension::Overworld, TilePos::new(-1, 0), 1);
+        let delta = BlockDelta {
+            dimension: Dimension::Overworld,
+            pos: BlockPos::new(-1, 70, 0),
+            block_id: "minecraft:stone_bricks".to_string(),
+            updated_at_ms: 100,
+        };
+        let tile = compose_tile(&PlaceholderWorldGenerator, key, &[delta]);
+        assert_eq!(tile.get_pixel(255, 0), Some(0x8A8E_94FF));
     }
 }
