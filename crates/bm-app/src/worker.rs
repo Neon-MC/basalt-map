@@ -181,7 +181,7 @@ impl TileWorker {
         generator: Arc<dyn WorldGenerator>,
         workers: usize,
     ) -> Self {
-        let workers = workers.max(1);
+        let requested_workers = workers.max(1);
         let (job_tx, job_rx) = mpsc::channel::<QueuedJob>();
         let (res_tx, res_rx) = mpsc::channel::<TileResult>();
         let (disk_tx, disk_rx) = mpsc::sync_channel::<DiskWrite>(DISK_WRITE_QUEUE);
@@ -202,7 +202,8 @@ impl TileWorker {
             }
         }
 
-        for index in 0..workers {
+        let mut spawned_workers = 0usize;
+        for index in 0..requested_workers {
             let generator = Arc::clone(&generator);
             let disk_cache = disk_cache.clone();
             let job_rx = Arc::clone(&job_rx);
@@ -216,6 +217,7 @@ impl TileWorker {
                 });
             if let Ok(handle) = spawned {
                 handles.push(handle);
+                spawned_workers += 1;
             }
         }
         drop(res_tx);
@@ -225,7 +227,9 @@ impl TileWorker {
             tx: job_tx,
             rx: res_rx,
             epoch,
-            workers,
+            // Se alguma thread não pôde ser criada, o limite de pedidos em voo
+            // segue os trabalhadores que existem de fato.
+            workers: spawned_workers,
             _handles: handles,
         }
     }
@@ -243,7 +247,13 @@ impl TileWorker {
     }
 
     /// Envia um trabalho de tile para a fila do pool, carimbando a época atual.
+    ///
+    /// Devolve `false` quando nenhum trabalhador foi criado, para a UI devolver
+    /// o tile à fila em vez de esperar por um resultado que não viria.
     pub fn submit(&self, job: TileJob) -> bool {
+        if self.workers == 0 {
+            return false;
+        }
         let queued = QueuedJob {
             epoch: self.epoch.load(Ordering::Acquire),
             job,
