@@ -1,6 +1,6 @@
 # ADR 0004 — Modos de Conexão Relay e LAN Direta
 
-- **Status:** Aceito
+- **Status:** Substituído pela [ADR 0011](0011-plugin-nativo-basalt-em-host-unico.md)
 - **Data:** 2026-12-19
 
 ## Contexto

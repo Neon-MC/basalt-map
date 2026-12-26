@@ -17,11 +17,12 @@
 - [x] Zoom ancorado e pinça no `MapView` (`ScaleRotateGestureHandler`) e overlay RGBA de jogadores/waypoints no canvas (`compose_overlay`)
 - [ ] Validar a pinça em aparelho Android real (o backend `android-activity` do Slint ainda não sintetiza eventos de pinça; ver ADR 0008)
 
-## Fase 2 — Sincronização real e Addon Basalt
-- [ ] Implementar `SyncTransport` real (WebSocket/HTTPS) em `bm-sync`
-- [ ] Migrar/adaptar o addon TypeScript para `addon/` falando o protocolo `v1` (`world.seed` + deltas + jogadores)
-- [ ] Especificar e criar relay leve opcional (para hosts externas atrás de NAT/CGNAT)
-- [ ] Pareamento simples por token (e QR Code opcional) + armazenamento seguro no Android Keystore
+## Fase 2 — Sincronização real e plugin nativo no Basalt
+- [x] Implementar `SyncTransport` real (WebSocket/WSS) em `bm-sync`
+- [x] Plugin nativo `basalt-map-net` com WebSocket e token na mesma host do Basalt (ADR 0011; substitui o addon TypeScript e o relay)
+- [x] Pareamento por token no `basalt-map.toml`, histórico limitado e reconexão por cursor
+- [ ] Validar em servidor Basalt real + celular na mesma LAN/VPN e documentar `wss://` por proxy reverso
+- [ ] Armazenamento seguro do token no Android Keystore (hoje fica em `settings.json` local)
 
 ## Fase 3 — Geração Bedrock real pela seed (estilo Chunkbase)
 - [ ] Avaliar e integrar `basalt-worldgen` (ou subset 2D focado em biomas + altura) dentro de `bm-worldgen`

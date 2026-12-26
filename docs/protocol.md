@@ -1,6 +1,6 @@
 # Protocolo de Comunicação (`v1`)
 
-Todas as mensagens trafegadas entre o addon Basalt, o relay (opcional) e o aplicativo `basalt-map` usam um envelope JSON versionado (`PROTOCOL_VERSION = 1`), implementado em [`crates/bm-protocol`](../crates/bm-protocol/src/lib.rs).
+Todas as mensagens trafegadas entre o plugin nativo do Basalt (`basalt-map-net`) e o aplicativo `basalt-map` usam um envelope JSON versionado (`PROTOCOL_VERSION = 1`), implementado em [`crates/bm-protocol`](../crates/bm-protocol/src/lib.rs) e no crate do plugin [`basalt-plugin/`](../basalt-plugin/). O transporte é um WebSocket direto na host do Basalt (ADR 0011).
 
 ## Envelope
 
@@ -14,7 +14,7 @@ Todas as mensagens trafegadas entre o addon Basalt, o relay (opcional) e o aplic
 
 Mensagens com `version != 1` são rejeitadas com `ProtocolError::UnsupportedVersion`.
 
-## Mensagens do Servidor / Relay → App (`ServerMessage`)
+## Mensagens do Servidor (plugin) → App (`ServerMessage`)
 
 ### `world_info`
 Enviado na conexão inicial e sempre que o mundo muda.
@@ -73,10 +73,18 @@ Keepalive periódico:
 { "type": "heartbeat" }
 ```
 
-## Mensagens do App → Servidor / Relay (`ClientMessage`)
+## Mensagens do App → Servidor (`ClientMessage`)
 
-- `hello`: envia `token` (mínimo 16 caracteres) e `since_timestamp_ms` opcional para sincronizar apenas deltas novos.
+- `hello`: **deve ser a primeira mensagem da conexão**; envia `token` (mínimo 16 caracteres) e `since_timestamp_ms` opcional para sincronizar apenas deltas novos.
 - `request_snapshot`: solicita reenvio de `world_info` e `player_snapshot`.
+
+## Handshake e sessão no plugin nativo
+
+1. O app abre `ws://<host>:8787/ws` (LAN/VPN) ou `wss://<host>/ws` (proxy reverso na mesma host) e envia `hello`.
+2. O plugin compara o token em tempo constante. Token inválido, `hello` ausente ou versão diferente de `1` encerra a conexão com código WebSocket `1008`; o servidor não envia dados antes de autenticar.
+3. Autenticado, o app recebe `world_info`, o `player_snapshot` mais recente e, em lotes de até 1024, o histórico de deltas: com `since_timestamp_ms = c`, apenas `updated_at_ms > c`; sem cursor, todo o histórico retido (padrão de 4096 deltas, em memória).
+4. Um `hello` repetido com token válido na mesma conexão é idempotente; `request_snapshot` reenvia `world_info` e `player_snapshot`.
+5. O plugin envia `heartbeat` a cada 15 s e publica novos `delta_batch`/`player_snapshot` conforme os eventos e a consulta de jogadores (2 s). O app pode receber duplicatas após o handshake; a regra LWW por `updated_at_ms` as ignora.
 
 ## Segurança do token
 
@@ -86,8 +94,11 @@ Keepalive periódico:
 
 ## Regras de sessão e limites (ADR 0007)
 
-- **Cursor (`since_timestamp_ms`):** o app envia no `hello` o maior `updated_at_ms` de delta já aplicado; na primeira conexão o campo é omitido. O servidor deve reenviar deltas com `updated_at_ms` maior que o cursor.
+- **Cursor (`since_timestamp_ms`):** o app envia no `hello` o maior `updated_at_ms` de delta já aplicado; na primeira conexão o campo é omitido e o servidor envia todo o histórico retido. Com cursor, o servidor reenvia apenas deltas com `updated_at_ms` maior que o cursor.
+- **Timestamps do servidor:** o plugin atribui `updated_at_ms` estritamente crescente a cada delta (máximo entre o relógio e o último timestamp + 1), para que o cursor nunca pule eventos do mesmo milissegundo.
 - **Ordem:** deltas valem por LWW em `(dimension, pos)`; vence o maior `updated_at_ms` e empate é ignorado. A ordem de chegada não importa.
+- **Histórico:** limitado por `max_history` no `basalt-map.toml` (padrão 4096); deltas mais antigos são descartados. O app mantém localmente o que já aplicou, e o histórico do servidor é perdido ao reiniciar o Basalt.
+- **Limites do plugin:** no máximo 16 conexões simultâneas (configurável), 1 MiB por mensagem/quadro e 10 s para o `hello` inicial.
 - **Lote:** no máximo **1024 deltas** por `delta_batch`. Acima disso o app rejeita com `BatchTooLarge` e encerra a sessão.
 - **Quadro:** no máximo **1 MiB** por mensagem JSON. Acima disso o app rejeita com `FrameTooLarge` e encerra a sessão.
 - **Heartbeat:** o servidor envia `heartbeat` a cada ~15 s. O app tolera até 45 s sem nenhuma mensagem; depois disso considera a sessão morta e reconecta.

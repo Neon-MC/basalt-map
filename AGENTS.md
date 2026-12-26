@@ -17,6 +17,7 @@ bm-app (Slint + Desktop/Android)
   ├── bm-map      ──► bm-core, bm-worldgen
   ├── bm-sync     ──► bm-core, bm-protocol, bm-storage
   ├── bm-storage  ──► bm-core
+basalt-plugin (crate standalone) ──► sem crates internas; cópia pinada dentro do Basalt
   ├── bm-protocol ──► bm-core
   ├── bm-worldgen ──► bm-core
   └── bm-core     (sem dependências internas)
@@ -59,17 +60,15 @@ cargo check -p bm-app --features desktop
 5. [`docs/roadmap.md`](docs/roadmap.md)
 6. [`docs/adr/`](docs/adr/)
 
-## 6. O que ainda NÃO foi implementado (intencional nesta fase)
+## 6. Estado atual das integrações
 
-- Gerador Bedrock real pela seed (atualmente usa `PlaceholderWorldGenerator` determinístico).
-- Cliente HTTP/WebSocket real em `bm-sync` (atualmente usa apenas o trait `SyncTransport` + `MockTransport`).
-- Pinça nativa no Android (o backend `android-activity` do Slint 1.19.1 ainda não sintetiza eventos de pinça; ver ADR 0008).
-- `Android Keystore` para armazenamento seguro de tokens e passagem do `filesDir` via JNI.
-- Implementação do addon TypeScript em `addon/` adaptado para o protocolo `v1`.
+- O addon de produção é o **plugin nativo** em `basalt-plugin/` (`bm-basalt-plugin` + `basalt_adapter.rs`), compilado dentro do Basalt pinado por `scripts/build-basalt-plugin.sh` (ADR 0011). O antigo behavior pack em `addon/` é legado e não é mais o caminho de produção.
+- O app fala WebSocket/WSS direto com o plugin usando `bm-sync` (`features = ["ws"]`), protocolo `v1` e token no primeiro `hello`.
+- Ainda pendentes: validação em aparelho/servidor reais, `wss://` por proxy reverso na host, Keystore para o token, pinça nativa no Android (ADR 0008) e o adaptador final do gerador real na Fase 3.
 
 ## 7. Equipe multiagente
 
-- Papéis e donos de pasta: Tech Lead (docs/, contratos), Worldgen (bm-worldgen), Sync & Protocolo (bm-protocol, bm-sync), Addon & Relay (addon/, relay/), UI & Mapa (bm-app, bm-map), Android/CI/QA (android/, .github/).
+- Papéis e donos de pasta: Tech Lead (docs/, contratos), Worldgen (bm-worldgen), Sync & Protocolo (bm-protocol, bm-sync), Addon & Relay (basalt-plugin/, addon/ legado), UI & Mapa (bm-app, bm-map), Android/CI/QA (android/, scripts/, .github/).
 - Cada agente trabalha em seu próprio worktree e branch curta; PR obrigatório; só o Tech Lead faz merge.
 - Mudança de contrato (bm-core, bm-protocol, grafo de dependência) exige ADR aprovado antes do código.
 - Compilação e testes só no GitHub Actions; o agente só considera a tarefa pronta com o PR verde (`gh pr checks`).
