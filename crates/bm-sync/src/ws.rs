@@ -462,8 +462,11 @@ mod tests {
                     },
                 );
                 let _ = socket
-                    .send(Message::Text(serde_json::to_string(&response).unwrap().into()))
+                    .send(Message::Text(
+                        serde_json::to_string(&response).unwrap().into(),
+                    ))
                     .await;
+                tokio::time::sleep(Duration::from_millis(250)).await;
             });
         });
 
@@ -477,14 +480,16 @@ mod tests {
         let started = Instant::now();
         while started.elapsed() < Duration::from_millis(500) {
             state
-                .tick(&mut transport, &config, started.elapsed().as_millis() as i64)
+                .tick(
+                    &mut transport,
+                    &config,
+                    started.elapsed().as_millis() as i64,
+                )
                 .unwrap();
             std::thread::sleep(Duration::from_millis(50));
         }
         let response_deadline = Instant::now() + Duration::from_secs(2);
-        while Instant::now() < response_deadline
-            && state.connection != ConnectionState::Connected
-        {
+        while Instant::now() < response_deadline && state.connection != ConnectionState::Connected {
             state.poll_all(&mut transport, &config, 1_000).unwrap();
             std::thread::sleep(Duration::from_millis(10));
         }

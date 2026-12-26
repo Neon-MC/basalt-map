@@ -559,9 +559,13 @@ mod tests {
         let mut transport = MockTransport::with([]);
 
         state.tick(&mut transport, &config, 100).unwrap();
-        state.tick(&mut transport, &config, 100 + HELLO_RETRY_MS - 1).unwrap();
+        state
+            .tick(&mut transport, &config, 100 + HELLO_RETRY_MS - 1)
+            .unwrap();
         assert_eq!(transport.outgoing.len(), 1);
-        state.tick(&mut transport, &config, 100 + HELLO_RETRY_MS).unwrap();
+        state
+            .tick(&mut transport, &config, 100 + HELLO_RETRY_MS)
+            .unwrap();
 
         assert_eq!(transport.outgoing.len(), 2);
         assert_eq!(state.next_retry_at_ms, Some(100 + 2 * HELLO_RETRY_MS));
@@ -576,7 +580,9 @@ mod tests {
         state.tick(&mut transport, &config, 100).unwrap();
         transport.incoming.push_back(world_info(200, 5));
         state.poll_all(&mut transport, &config, 200).unwrap();
-        state.tick(&mut transport, &config, 100 + HELLO_RETRY_MS * 10).unwrap();
+        state
+            .tick(&mut transport, &config, 100 + HELLO_RETRY_MS * 10)
+            .unwrap();
 
         assert_eq!(state.connection, ConnectionState::Connected);
         assert_eq!(transport.outgoing.len(), 1);
